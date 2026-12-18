@@ -1,0 +1,33 @@
+// A function can't know which numbers its callers will pass. Of `n` below, the build knows only
+// that it's a `u8`, so it can't prove that `n - 1` stays at 0 or above.
+//
+// A `requires` clause lets a function ask for more. It states a fact that has to hold whenever
+// the function is called, and it stands between the function's header and its body:
+//
+//     fn count_down(n: u8) -> u8
+//         requires { .. }
+//     {
+//         n - 1
+//     }
+//
+// Inside the function, the build uses that fact in its proofs. In return, each caller has to
+// prove it. So the goal moves from the function to its calls, where more is known about `n`.
+//
+// What stands between a clause's braces isn't Rattle code, and it never runs. It's a statement
+// in AnTT, the language of Rattle's proofs, as `result ≡ 3` was. In it, `0 < n` says that `n`
+// is more than 0. Put a space on each side of a symbol like `<`, since `a<b` would be read as
+// a single name.
+
+// TODO: Give `count_down` a `requires` clause that says that `n` is more than 0.
+/// The number that a countdown says after `n`.
+fn count_down(n: u8) -> u8 {
+    n - 1
+}
+
+// This `main` claims nothing about its exit status. It can't yet, since `count_down` says
+// nothing about the number that it gives back. The next exercise is about that.
+fn main() -> u8 {
+    // TODO: Once `count_down` has its clause, the build stops at this call instead, since
+    // nothing proves that 0 is more than 0. Count down from 10.
+    count_down(0)
+}

@@ -1,0 +1,16 @@
+// The build proves `double`'s `ensures` once, from its body. After that, each caller gets the
+// clause as a fact about its own call: here, that the result is 21 + 21.
+
+/// Twice a number.
+fn double(n: u8) -> u8
+    requires { n < 128 }
+    ensures { result ≡ n + n }
+{
+    n + n
+}
+
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    double(21)
+}

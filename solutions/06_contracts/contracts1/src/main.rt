@@ -1,0 +1,15 @@
+// Inside `count_down`, the clause proves that `n - 1` doesn't go below 0. In `main`, the call
+// has to prove the clause, and `0 < 10` is easy. Nothing checks it when the program runs.
+
+/// The number that a countdown says after `n`.
+fn count_down(n: u8) -> u8
+    requires { 0 < n }
+{
+    n - 1
+}
+
+// This `main` claims nothing about its exit status. It can't yet, since `count_down` says
+// nothing about the number that it gives back. The next exercise is about that.
+fn main() -> u8 {
+    count_down(10)
+}

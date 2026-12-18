@@ -24,3 +24,8 @@
 05_arithmetic/arithmetic2
 05_arithmetic/arithmetic3
 05_arithmetic/arithmetic4
+06_contracts/contracts1
+06_contracts/contracts2
+06_contracts/contracts3
+06_contracts/contracts4
+06_contracts/contracts5

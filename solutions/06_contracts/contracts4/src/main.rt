@@ -1,0 +1,17 @@
+// The clause now says which price each age pays. So `main` knows that `price(8)` is 5 and
+// that `price(30)` is 9, and it can prove that the two tickets cost 14 together.
+
+/// The price of a ticket: 5 for a child under 12, and 9 for anyone else.
+#[total]
+fn price(age: u8) -> u8
+    ensures { (age < 12 → result ≡ 5) × (12 ≤ age → result ≡ 9) }
+{
+    if age < 12 { 5 } else { 9 }
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 14 }
+{
+    price(8) + price(30)
+}

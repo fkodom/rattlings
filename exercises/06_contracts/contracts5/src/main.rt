@@ -1,0 +1,32 @@
+// A function can have several clauses of one kind, and each of them is a goal of its own. A
+// clause can also have a name, which stands between `requires` or `ensures` and the `{`.
+//
+// The name shows up in the goal. An `ensures` clause called `at_most` gives a goal with that
+// name in it, `returns-clause-at_most`. So when the build can't prove a function, its error
+// says which of the promises the body breaks.
+
+// TODO: The build's error names one of `clamp`'s two promises. Find the block of the `if` that
+// breaks it, and mend that block. Leave the clauses as they are.
+/// Brings a number into the range from `low` to `high`. A number below the range becomes
+/// `low`, a number above it becomes `high`, and a number inside it stays as it is.
+#[total]
+fn clamp(n: u8, low: u8, high: u8) -> u8
+    requires { low ≤ high }
+    ensures at_least { low ≤ result }
+    ensures at_most { result ≤ high }
+{
+    if n < low {
+        low
+    } else if n > high {
+        n
+    } else {
+        n
+    }
+}
+
+#[total]
+fn main() -> u8
+    ensures { (20 ≤ result) × (result ≤ 100) }
+{
+    clamp(250, 20, 100)
+}

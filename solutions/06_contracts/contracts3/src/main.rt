@@ -1,0 +1,17 @@
+// The build now proves that `half` never panics and always finishes, which is easy for one
+// division by 2. `main` may rely on that, so it can promise the same.
+
+/// Half of a number, rounded down.
+#[total]
+fn half(n: u8) -> u8
+    ensures { result ≡ n / 2 }
+{
+    n / 2
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 21 }
+{
+    half(42)
+}

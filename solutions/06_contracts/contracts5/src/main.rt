@@ -1,0 +1,26 @@
+// Both promises now hold in each of the three blocks. A caller gets each clause as a fact of
+// its own, and `main` uses the two of them for its claim.
+
+/// Brings a number into the range from `low` to `high`. A number below the range becomes
+/// `low`, a number above it becomes `high`, and a number inside it stays as it is.
+#[total]
+fn clamp(n: u8, low: u8, high: u8) -> u8
+    requires { low ≤ high }
+    ensures at_least { low ≤ result }
+    ensures at_most { result ≤ high }
+{
+    if n < low {
+        low
+    } else if n > high {
+        high
+    } else {
+        n
+    }
+}
+
+#[total]
+fn main() -> u8
+    ensures { (20 ≤ result) × (result ≤ 100) }
+{
+    clamp(250, 20, 100)
+}

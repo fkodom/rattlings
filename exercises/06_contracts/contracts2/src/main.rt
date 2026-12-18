@@ -1,0 +1,25 @@
+// A `requires` clause says what a function needs. An `ensures` clause says what it promises: a
+// fact that holds whenever the function returns. In it, `result` is the value that the function
+// gives back, and `≡` means "is equal to". `main` has had such a clause since the intro.
+//
+// A function's header and its clauses are its contract. The build proves each function by
+// itself, and when it proves a caller, it never looks inside the functions that are called. It
+// uses only their contracts. So a function's body can change without breaking any caller's
+// proof, as long as it still keeps its contract.
+//
+// That's why this `main` can't prove its claim yet. Anyone can see that `double(21)` is 42,
+// but `double`'s contract doesn't say so.
+
+// TODO: Give `double` an `ensures` clause, below its `requires`, that says what its result is.
+/// Twice a number.
+fn double(n: u8) -> u8
+    requires { n < 128 }
+{
+    n + n
+}
+
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    double(21)
+}

@@ -1,0 +1,26 @@
+// `#[total]` above a function is a promise too, and a part of its contract. It says that the
+// function never panics and always finishes, whenever it's called as its `requires` asks.
+// (A panic stops the whole program at once, as a failed `assert!` does.) Without the mark, a
+// function promises neither of the two, even if its body plainly does both.
+//
+// The build proves this promise like any other. And since a caller sees only contracts, a
+// total function can call another function only if that one's contract promises the same.
+//
+// `main` had this mark in the first chapters. The last two exercises left it out, so that
+// their other functions could do without it.
+
+// TODO: `main` is total, but it calls `half`, which doesn't promise to finish or not to panic.
+// Mark `half` as total too.
+/// Half of a number, rounded down.
+fn half(n: u8) -> u8
+    ensures { result ≡ n / 2 }
+{
+    n / 2
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 21 }
+{
+    half(42)
+}

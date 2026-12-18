@@ -1,0 +1,30 @@
+// A clause can join several facts into one. Three symbols do most of that work:
+//
+//     P × Q    "and": both P and Q hold
+//     P ⊎ Q    "or": at least one of P and Q holds
+//     P → Q    "implies": if P holds, then Q holds too
+//
+// Parentheses around each part keep the meaning clear, as in `(a < b) × (b < c)`. Take care
+// with `×`. It isn't the letter x, and it isn't `*`, which multiplies in a clause as in code.
+//
+// A clause can be true and still say too little. `price`'s clause is true, since every price
+// is 5 or 9. But it doesn't say who pays which, so `main` can't prove what its two tickets
+// cost together.
+
+// TODO: Replace `price`'s clause by one that says when the price is 5 and when it is 9. It
+// joins two facts by "and": that `age < 12` implies the one result, and that `12 ≤ age`
+// (which says that `age` is at least 12) implies the other.
+/// The price of a ticket: 5 for a child under 12, and 9 for anyone else.
+#[total]
+fn price(age: u8) -> u8
+    ensures { (result ≡ 5) ⊎ (result ≡ 9) }
+{
+    if age < 12 { 5 } else { 9 }
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 14 }
+{
+    price(8) + price(30)
+}
