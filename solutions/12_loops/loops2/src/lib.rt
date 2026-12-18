@@ -1,0 +1,34 @@
+// This time the loop is right, and you write its invariant.
+//
+// An invariant says how far the loop has come: what its variables hold when some values are
+// done and the others are still to come. In `loops1` it had this shape: "what I have so far,
+// put together with the answer for the values that are still to come, is the answer for all
+// the values". That shape fits most loops over a slice. It's true before the first turn, when
+// every value is still to come. And when none is left, it says what the function ensures.
+//
+// This loop's invariant, in `proofs/Invariants.antt`, has that shape too: the larger of `best`
+// and the largest number that is still to come is the largest of all the numbers.
+
+/// The largest number of `items`, or 0 if there is none.
+#[total]
+pub fn largest_of(items: &[u32]) -> u32
+    ensures { result ≡ specs.largest items.now }
+{
+    let mut best = 0;
+    for &x in items {
+        if x > best {
+            best = x;
+        }
+    }
+    best
+}
+
+#[test]
+fn finds_the_largest() {
+    assert_eq!(largest_of(&[3, 9, 4]), 9);
+}
+
+#[test]
+fn gives_zero_for_no_numbers() {
+    assert_eq!(largest_of(&[]), 0);
+}

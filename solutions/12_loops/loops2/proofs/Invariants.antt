@@ -1,0 +1,25 @@
+-- The invariant of the loop in `largest_of`. The comments in `loops1` show how to read this
+-- file.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.loops2.crate.given use largest_of-given
+from Rattle.loops2.specs use largest
+from RattleGenerated.Prelude use max, ⊤, ◌≡◌
+
+-- The pieces that this invariant is made of:
+--
+--   now.best          The variable `best`: the largest number so far.
+--   now.x-iterator    The list of the numbers that the loop hasn't taken yet.
+--   now.items.now     The list of all the numbers.
+--   largest LIST      This crate's spec: the largest number of a list.
+--   max A B           The larger of the numbers A and B.
+--   A ≡ B             A is equal to B.
+--
+-- AnTT calls a function without parentheses or commas. An argument that is more than one word
+-- goes in parentheses, as in `max 7 (largest LIST)`.
+abbrev pub largest_of {𝓁} : largest_of-given {𝓁, _}
+largest_of = record {
+  loop-x = λ now. max now.best (largest now.x-iterator) ≡ largest now.items.now;
+}

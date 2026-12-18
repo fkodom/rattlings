@@ -1,0 +1,38 @@
+// `#[total]` promises that a function finishes. A `for` loop over a slice always does, since
+// the slice runs out of values. A `while` loop runs for as long as its condition is true, and
+// that could be forever.
+//
+// So in a total function, each `while` loop needs a measure: a number that gets smaller with
+// every turn. To a proof it's a natural number, which can't go below zero, so the turns have
+// to stop at some point. The build proves that each turn makes it smaller, as the goal
+// `loop-left-smaller`.
+//
+// The measure is given beside the loop's invariant, in `proofs/Invariants.antt`. A `while` loop
+// is named after the first variable in its condition, so this one is `loop-left`, and its
+// measure is `loop-left-measure`.
+//
+// This loop's measure is `left`: each turn takes one from it, and the loop stops at zero.
+
+/// How many wheels `bikes` bicycles have, counted one bicycle at a time.
+#[total]
+pub fn wheels_of(bikes: u8) -> u16
+    ensures { result ≡ 2 * bikes }
+{
+    let mut left = bikes;
+    let mut wheels = 0;
+    while left > 0 {
+        left -= 1;
+        wheels += 2;
+    }
+    wheels
+}
+
+#[test]
+fn three_bicycles_have_six_wheels() {
+    assert_eq!(wheels_of(3), 6);
+}
+
+#[test]
+fn no_bicycles_have_no_wheels() {
+    assert_eq!(wheels_of(0), 0);
+}

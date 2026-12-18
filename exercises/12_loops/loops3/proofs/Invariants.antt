@@ -1,0 +1,20 @@
+-- The invariant of the loop in `wheels_of`, and the measure that shows that the loop ends.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.loops3.crate.given use wheels_of-given
+from RattleGenerated.Prelude use ◌*◌, ◌+◌, ◌≡◌
+
+-- The invariant says: the wheels counted so far, plus two for each bicycle that is left, are
+-- two for each bicycle. `now.args.bikes` is the argument `bikes` as the caller passed it.
+abbrev pub wheels_of {𝓁} : wheels_of-given {𝓁, _}
+wheels_of = record {
+  loop-left = λ now. now.wheels + 2 * now.left ≡ 2 * now.args.bikes;
+  -- TODO: Give the loop its measure, on a line of its own below this comment. It is written
+  -- like the invariant, but after `λ now.` it has a number in place of a claim:
+  --
+  --     loop-left-measure = λ now. NUMBER;
+  --
+  -- For NUMBER, pick one that gets smaller with every turn of the loop.
+}

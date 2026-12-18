@@ -1,0 +1,10 @@
+-- The words that this crate's contracts use.
+
+-- `max a b` is the larger of two numbers.
+from RattleGenerated.Prelude use List, [], max, ℕ, ◌∷◌
+
+-- The largest number of a list, or 0 for the empty list. For any other list, it is the larger
+-- of the first number and the largest number of the rest.
+abbrev pub largest : List ℕ → ℕ
+largest [] = 0
+largest (x ∷ rest) = max x (largest rest)

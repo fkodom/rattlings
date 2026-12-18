@@ -1,0 +1,9 @@
+-- The words that this crate's contracts use.
+
+from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌+◌, ◌∷◌
+
+-- How many numbers of a list are over the mark. Each number counts as 1 if the mark is less
+-- than it, which is what `ltb mark score` tests, and as 0 otherwise.
+abbrev pub over : ℕ → List ℕ → ℕ
+over _ [] = 0
+over mark (score ∷ rest) = cond (ltb mark score) 1 0 + over mark rest

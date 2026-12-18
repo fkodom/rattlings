@@ -48,3 +48,7 @@
 11_vecs_and_slices/vecs2
 11_vecs_and_slices/slices1
 11_vecs_and_slices/slices2
+12_loops/loops1
+12_loops/loops2
+12_loops/loops3
+12_loops/loops4

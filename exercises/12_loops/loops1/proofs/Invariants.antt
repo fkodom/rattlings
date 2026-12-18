@@ -1,0 +1,34 @@
+-- This file gives each loop its invariant. It is written in AnTT, as `specs/Lib.antt` is.
+--
+-- The first two lines below are the same in every `proofs/Invariants.antt`. The lines after
+-- them bring in the names that this file uses: `add_up-given` is the type of what the file
+-- gives to `add_up`, and `sum` is this crate's spec.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.loops1.crate.given use add_up-given
+from Rattle.loops1.specs use sum
+from RattleGenerated.Prelude use ◌+◌, ◌≡◌
+
+-- A function that has a loop gets a record here, under its own name. The record has an entry
+-- for each loop, and a `for` loop is named after its variable, so this one is `loop-x`. The
+-- `{𝓁}` and `{𝓁, _}` in the first line are always written like this.
+--
+-- How to read the entry:
+--
+--   λ now. CLAIM      The claim holds at the start of every turn, and when the loop is done.
+--                     `λ` starts a function that has no name. `now` is its parameter, which
+--                     has the variables of `add_up` as they are at that moment, and its
+--                     result comes after the `.`. (Rust writes such a function as `|now| ..`.)
+--   now.so_far        The variable `so_far`.
+--   now.x-iterator    The list of the numbers that the loop hasn't taken yet. It is named
+--                     after the loop's variable too.
+--   now.items.now     The list of all the numbers, which a clause calls `items.now`.
+--
+-- So the invariant says: `so_far`, plus the sum of the numbers that are still to come, is
+-- equal to the sum of all the numbers.
+abbrev pub add_up {𝓁} : add_up-given {𝓁, _}
+add_up = record {
+  loop-x = λ now. now.so_far + sum now.x-iterator ≡ sum now.items.now;
+}

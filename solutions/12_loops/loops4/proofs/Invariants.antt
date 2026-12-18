@@ -1,0 +1,26 @@
+-- The invariant of the loop in `count_over`. The loop's variable is `score`, so the loop is
+-- named `loop-score`, and `now.score-iterator` is the list of the scores that it hasn't taken
+-- yet.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.loops4.crate.given use count_over-given
+from Rattle.loops4.specs use over
+from RattleGenerated.Prelude use length, ◌+◌, ◌≡◌, ◌≤◌
+
+-- The first claim says what `count` means: with the scores over the mark that are still to
+-- come, it makes up all the scores over the mark.
+--
+-- The second claim bounds `count`: `count`, plus the number of scores that are still to come,
+-- is at most the number of all the scores. These are its pieces:
+--
+--   length LIST        How many values a list has.
+--   A ≤ B              A is at most B.
+--   (CLAIM) × (CLAIM)  Both claims hold. Each of the two goes in parentheses.
+abbrev pub count_over {𝓁} : count_over-given {𝓁, _}
+count_over = record {
+  loop-score = λ now.
+      (now.count + over now.mark now.score-iterator ≡ over now.mark now.scores.now)
+      × (now.count + length now.score-iterator ≤ length now.scores.now);
+}

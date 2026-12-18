@@ -1,0 +1,50 @@
+// A `for` loop runs its body once for each value of a slice. In `for &x in items`, the body
+// gets the numbers one after another, each as `x`. (The loop hands out references into the
+// slice, and the `&` in `&x` takes the number out of its reference.)
+//
+// The build proves a loop without running it, so it can't follow the turns one by one. You
+// give the loop an invariant instead: a claim that is true before the first turn, and that
+// every turn keeps true. Then it's still true when the loop is done. That is also all that a
+// proof knows then: a loop keeps only what its invariant says.
+//
+// Invariants are in `proofs/Invariants.antt`. This loop's is the line
+//
+//     loop-x = λ now. now.so_far + sum now.x-iterator ≡ sum now.items.now;
+//
+// `loop-x` is the loop, named after its variable. `λ now.` starts the claim, and `now` has the
+// function's variables as they are at the start of a turn. `now.x-iterator` is the list of the
+// numbers that the loop hasn't taken yet. So the claim says that `so_far`, plus the sum of the
+// numbers that are still to come, is the sum of all the numbers. When none is left, `so_far`
+// is the whole sum, which is what `add_up` ensures. The comments in that file say more.
+//
+// `add_up` requires that the sum fits in a `u32`: `2 ^ 32` is 2 to the power of 32, which is
+// one more than the largest `u32`. With the invariant, that also shows that adding to `so_far`
+// never overflows.
+//
+// The invariant is right, but the loop's body doesn't keep it. So the build fails with the
+// goal `loop-x-preserved`, which asks that a turn keeps the invariant of the loop named `loop-x`.
+
+/// The sum of the numbers of `items`.
+#[total]
+pub fn add_up(items: &[u32]) -> u32
+    requires { specs.sum items.now < 2 ^ 32 }
+    ensures { result ≡ specs.sum items.now }
+{
+    let mut so_far = 0;
+    for &x in items {
+        // TODO: This line forgets the numbers that came before `x`. Change it so that a turn
+        // keeps the invariant. Leave `proofs/Invariants.antt` as it is.
+        so_far = x;
+    }
+    so_far
+}
+
+#[test]
+fn adds_up_three_numbers() {
+    assert_eq!(add_up(&[1, 2, 3]), 6);
+}
+
+#[test]
+fn adds_up_no_numbers() {
+    assert_eq!(add_up(&[]), 0);
+}

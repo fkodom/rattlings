@@ -1,0 +1,43 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Modified for Rattlings
+
+// A loop keeps only what its invariant says. That goes for the loop's own body too: a goal
+// inside the body knows the invariant, and nothing else about the variables that the loop
+// changes.
+//
+// This body has such a goal. `count += 1` needs a proof that it doesn't overflow, and its goal
+// is `overflow_add-count`. The invariant's first part says what `count` means, which gives the
+// `ensures`. But it sets no limit to `count`.
+//
+// You know that `count` can't pass the number of scores, and a slice never has more values
+// than a `usize` can count. But the build knows that of `count` only if the invariant says
+// so. That's why an invariant often has a second part, a bound, which keeps a number small
+// enough for the arithmetic in the body. Two claims are joined by `×`, which means "and".
+
+// For 64-bit Linux only. Without this line, each goal must also hold where a `usize` has 32 bits.
+#![targets("x86_64-linux")]
+
+/// How many of the scores are over the mark.
+#[total]
+pub fn count_over(scores: &[u32], mark: u32) -> usize
+    ensures { result ≡ specs.over mark scores.now }
+{
+    let mut count = 0;
+    for &score in scores {
+        if score > mark {
+            count += 1;
+        }
+    }
+    count
+}
+
+#[test]
+fn counts_the_scores_over_the_mark() {
+    assert_eq!(count_over(&[3, 9, 4, 12], 5), 2);
+}
+
+#[test]
+fn a_score_at_the_mark_is_not_over_it() {
+    assert_eq!(count_over(&[5, 5], 5), 0);
+}

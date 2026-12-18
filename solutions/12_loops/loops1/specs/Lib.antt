@@ -1,0 +1,13 @@
+-- The words that this crate's contracts use.
+
+-- To a clause, a slice is the list of its values. `List ℕ` is the type of a list of numbers,
+-- `[]` is the empty list, and `x ∷ rest` is the list that starts with `x` and goes on with the
+-- list `rest`.
+from RattleGenerated.Prelude use List, [], ℕ, ◌+◌, ◌∷◌
+
+-- The sum of a list of numbers. It has a line for each of the two shapes that a list can have.
+-- The empty list has the sum 0. For any other list, the second line uses `sum` itself, on the
+-- rest of the list, which is one number shorter.
+abbrev pub sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
