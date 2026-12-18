@@ -1,0 +1,16 @@
+// A `bool` is either `true` or `false`. `!` turns one into the other, `&&` means "and",
+// and `||` means "or".
+
+#[unconfined]
+fn main() {
+    let is_morning = true;
+    if is_morning {
+        println!("Good morning!");
+    }
+
+    // TODO: Give `is_evening` a value, so that only the first greeting is printed.
+    let is_evening = ;
+    if is_evening {
+        println!("Good evening!");
+    }
+}

@@ -1,0 +1,25 @@
+// A `char` is one character, written between single quotes: 'a', '7', 'é' or '🐍'.
+//
+// `character.is_alphabetic()` calls a method, which is a function that belongs to a type.
+// The value before the dot is its first argument.
+
+#[unconfined]
+fn main() {
+    describe('R');
+
+    // TODO: Pick a character of your own, and see what the program says of it.
+    // Then try a digit or an emoji.
+    let yours = ;
+    describe(yours);
+}
+
+#[unconfined]
+fn describe(character: char) {
+    if character.is_alphabetic() {
+        println!("{} is a letter.", character);
+    } else if character.is_numeric() {
+        println!("{} is a digit.", character);
+    } else {
+        println!("{} is neither a letter nor a digit.", character);
+    }
+}

@@ -1,0 +1,20 @@
+// A `char` is one character, written between single quotes: 'a', '7', 'é' or '🐍'.
+
+#[unconfined]
+fn main() {
+    describe('R');
+
+    let yours = '7';
+    describe(yours);
+}
+
+#[unconfined]
+fn describe(character: char) {
+    if character.is_alphabetic() {
+        println!("{} is a letter.", character);
+    } else if character.is_numeric() {
+        println!("{} is a digit.", character);
+    } else {
+        println!("{} is neither a letter nor a digit.", character);
+    }
+}

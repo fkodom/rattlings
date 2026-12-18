@@ -1,0 +1,14 @@
+// A part of a tuple can also be read by its position, after a dot. As in an array, positions
+// start at 0.
+
+pub fn numbers() -> (u8, u8, u8) {
+    (10, 20, 30)
+}
+
+#[test]
+fn reads_the_second() {
+    let numbers = numbers();
+    // TODO: Read the second part of `numbers`, by its position.
+    let second = ;
+    assert_eq!(second, 20);
+}

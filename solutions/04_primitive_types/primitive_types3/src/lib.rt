@@ -1,0 +1,13 @@
+// An array holds a fixed number of values of one type. `[u8; 5]` is the type of an array of
+// five `u8`s. Square brackets with a position read one of them, and positions start at 0.
+
+pub fn primes() -> [u8; 5] {
+    [2, 3, 5, 7, 11]
+}
+
+#[test]
+fn reads_the_first_and_the_last() {
+    let primes = primes();
+    assert_eq!(primes[0], 2);
+    assert_eq!(primes[4], 11);
+}

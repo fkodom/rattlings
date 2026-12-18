@@ -1,0 +1,18 @@
+// An array holds a fixed number of values of one type. `[u8; 5]` is the type of an array of
+// five `u8`s. Square brackets with a position read one of them, and positions start at 0.
+//
+// Rattle doesn't check a position as the program runs. The build has to prove that it's inside
+// the array, so reading past the end is an error before the program ever starts.
+
+pub fn primes() -> [u8; 5] {
+    [2, 3, 5, 7, 11]
+}
+
+#[test]
+fn reads_the_first_and_the_last() {
+    let primes = primes();
+    // TODO: Both positions are off by one. The second is past the array's end, which stops the
+    // build. The first would only fail this test when it runs.
+    assert_eq!(primes[1], 2);
+    assert_eq!(primes[5], 11);
+}

@@ -15,3 +15,8 @@
 03_if/if1
 03_if/if2
 03_if/if3
+04_primitive_types/primitive_types1
+04_primitive_types/primitive_types2
+04_primitive_types/primitive_types3
+04_primitive_types/primitive_types4
+04_primitive_types/primitive_types5
