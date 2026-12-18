@@ -56,3 +56,7 @@
 13_proofs/proofs2
 13_proofs/proofs3
 13_proofs/proofs4
+14_options_and_errors/options1
+14_options_and_errors/options2
+14_options_and_errors/errors1
+14_options_and_errors/errors2

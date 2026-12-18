@@ -1,0 +1,56 @@
+// A `Result` is `Ok(value)` if it worked, and `Err(error)` if it failed, where the error says
+// how. A `?` after a `Result` gives the value inside an `Ok`. For an `Err`, it makes the function
+// return that `Err` at once, so the error goes on to the caller.
+//
+// The tests use `matches!(value, pattern)`, which is `true` if the value fits the pattern.
+
+// An error's type should be `Copy`, as this one is, or `Drop`. A linear error couldn't just go
+// out of scope, so even code that only asks whether something failed would have to use it up.
+
+/// The ways in which a bill can't be shared.
+#[derive(Clone, Copy)]
+pub enum BillError {
+    /// The discount is more than the bill.
+    DiscountTooLarge,
+    /// There is nobody to share the bill.
+    NoPeople,
+}
+
+/// The bill less a discount.
+pub fn take_off(bill: u32, discount: u32) -> Result<u32, BillError> {
+    if bill < discount {
+        Err(BillError::DiscountTooLarge)
+    } else {
+        Ok(bill - discount)
+    }
+}
+
+/// What each person pays, when `people` share a bill equally.
+pub fn share(bill: u32, people: u32) -> Result<u32, BillError> {
+    if people == 0 {
+        Err(BillError::NoPeople)
+    } else {
+        Ok(bill / people)
+    }
+}
+
+/// What each person pays for a bill with a discount.
+pub fn each_pays(bill: u32, discount: u32, people: u32) -> Result<u32, BillError> {
+    let rest = take_off(bill, discount)?;
+    share(rest, people)
+}
+
+#[test]
+fn shares_what_is_left() {
+    assert!(matches!(each_pays(100, 10, 3), Ok(30)));
+}
+
+#[test]
+fn hands_on_the_first_error() {
+    assert!(matches!(each_pays(10, 100, 3), Err(BillError::DiscountTooLarge)));
+}
+
+#[test]
+fn hands_on_the_second_error() {
+    assert!(matches!(each_pays(100, 10, 0), Err(BillError::NoPeople)));
+}

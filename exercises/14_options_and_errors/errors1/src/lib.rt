@@ -1,0 +1,74 @@
+// `None` says that there is no answer, but not why. A `Result` can. It's another enum from the
+// library, with two variants:
+//
+//     Ok(value)     it worked, and `value` is the answer
+//     Err(error)    it failed, and `error` says how
+//
+// `Result<u32, BillError>` is a result whose answer is a `u32` and whose error is a `BillError`.
+// The error's type is yours to choose. An enum with a variant for each way to fail is usual.
+//
+// Often a function can do nothing about an error but hand it on to its own caller. The `?`
+// operator does that. It goes after a `Result`, as in `take_off(bill, discount)?`:
+//
+//     for an `Ok(value)`, it gives `value`, and the function carries on
+//     for an `Err(error)`, it makes the function return that `Err(error)` at once
+//
+// It does the same after an `Option`, in a function that gives back an `Option`: a `Some` gives
+// its value, and a `None` is returned at once.
+//
+// The tests use `matches!(value, pattern)`, which is `true` if the value fits the pattern.
+
+// An error's type should be `Copy`, as this one is, or `Drop`. A linear error couldn't just go
+// out of scope, so even code that only asks whether something failed would have to use it up.
+
+/// The ways in which a bill can't be shared.
+#[derive(Clone, Copy)]
+pub enum BillError {
+    /// The discount is more than the bill.
+    DiscountTooLarge,
+    /// There is nobody to share the bill.
+    NoPeople,
+}
+
+/// The bill less a discount.
+pub fn take_off(bill: u32, discount: u32) -> Result<u32, BillError> {
+    if bill < discount {
+        Err(BillError::DiscountTooLarge)
+    } else {
+        Ok(bill - discount)
+    }
+}
+
+/// What each person pays, when `people` share a bill equally.
+pub fn share(bill: u32, people: u32) -> Result<u32, BillError> {
+    if people == 0 {
+        // TODO: This claims that all went well, and that each of nobody pays 0. Give the error
+        // `BillError::NoPeople` instead, inside an `Err`.
+        Ok(0)
+    } else {
+        Ok(bill / people)
+    }
+}
+
+/// What each person pays for a bill with a discount.
+pub fn each_pays(bill: u32, discount: u32, people: u32) -> Result<u32, BillError> {
+    // TODO: `take_off` gives a `Result`, and `share` takes a number. Put a `?` after the call, so
+    // that `rest` is the number inside an `Ok`, and an `Err` goes straight to the caller.
+    let rest = take_off(bill, discount);
+    share(rest, people)
+}
+
+#[test]
+fn shares_what_is_left() {
+    assert!(matches!(each_pays(100, 10, 3), Ok(30)));
+}
+
+#[test]
+fn hands_on_the_first_error() {
+    assert!(matches!(each_pays(10, 100, 3), Err(BillError::DiscountTooLarge)));
+}
+
+#[test]
+fn hands_on_the_second_error() {
+    assert!(matches!(each_pays(100, 10, 0), Err(BillError::NoPeople)));
+}

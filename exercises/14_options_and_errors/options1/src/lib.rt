@@ -1,0 +1,29 @@
+// Some questions have no answer: what is 7 divided by 0? A function that may have no answer can
+// say so in the type of what it gives back.
+//
+// `Option<u32>` is such a type. It's an enum from Rattle's library, and it has two variants:
+//
+//     Some(n)    there is an answer, and it's the `u32` called `n` here
+//     None       there is no answer
+//
+// Both names are in scope everywhere, so they need no `Option::` in front of them.
+//
+// Rattle doesn't accept `a / b` until it's proved that `b` isn't 0. `divide` takes any `b`, so it
+// has to test `b` itself, and give `None` where the division has no answer.
+
+/// `a` divided by `b` and rounded down, or `None` if `b` is 0.
+pub fn divide(a: u32, b: u32) -> Option<u32> {
+    // TODO: Give `None` if `b` is 0, and `Some(a / b)` only if it isn't. As it stands, nothing
+    // rules out a `b` of 0, so the build can't prove that the division is safe.
+    Some(a / b)
+}
+
+#[test]
+fn seven_by_two() {
+    assert_eq!(divide(7, 2), Some(3));
+}
+
+#[test]
+fn nothing_by_zero() {
+    assert_eq!(divide(7, 0), None);
+}

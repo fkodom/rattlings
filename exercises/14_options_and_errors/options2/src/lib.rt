@@ -1,0 +1,66 @@
+// To use the value inside an `Option`, take the option apart. A `match` has an arm for each
+// variant, so it can't forget the `None`:
+//
+//     match price(slot) {
+//         Some(cost) => ..,    // `cost` names the number inside
+//         None => ..,
+//     }
+//
+// `if let` is a shorter form for when one variant matters most. Its block runs only if the value
+// fits the pattern, as in `shown` below.
+//
+// `unwrap` is a shortcut that skips the `None`: `option.unwrap()` gives the value inside a `Some`,
+// and panics on a `None`, which stops the program at once. Code that may panic can call it
+// anywhere. But `can_buy` is marked `#[total]`, which promises that it never panics. So the build
+// asks for a proof that this option is never `None`, and there is none to give: slot 9 is empty.
+
+/// The price in cents of the snack in a slot of a vending machine, or `None` for an empty slot.
+#[total]
+pub fn price(slot: u8) -> Option<u32> {
+    match slot {
+        1 => Some(150),
+        2 => Some(225),
+        3 => Some(90),
+        _ => None,
+    }
+}
+
+/// What the machine shows for a slot: the price, or 0 for an empty slot.
+#[total]
+pub fn shown(slot: u8) -> u32 {
+    if let Some(cost) = price(slot) {
+        cost
+    } else {
+        0
+    }
+}
+
+/// Whether `coins` cents are enough for the snack in a slot. Nobody can buy from an empty slot.
+#[total]
+pub fn can_buy(slot: u8, coins: u32) -> bool {
+    // TODO: Replace these two lines with a `match` on `price(slot)`. The `Some` arm compares as
+    // the second line does, and the `None` arm gives `false`.
+    let cost = price(slot).unwrap();
+    coins >= cost
+}
+
+#[test]
+fn enough_coins() {
+    assert!(can_buy(1, 200));
+}
+
+#[test]
+fn too_few_coins() {
+    assert!(!can_buy(2, 200));
+}
+
+#[test]
+fn an_empty_slot() {
+    assert!(!can_buy(9, 200));
+}
+
+#[test]
+fn shows_a_price_or_zero() {
+    assert_eq!(shown(3), 90);
+    assert_eq!(shown(9), 0);
+}

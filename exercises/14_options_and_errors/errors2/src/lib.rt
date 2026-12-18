@@ -1,0 +1,59 @@
+// A contract can say what each case of a result means. In a clause, a `Result` is `Ok v` or
+// `Err e`, and an `Option` is `Some v` or `None`: a space and no parentheses, since that is how
+// AnTT applies a function. A variant of your own enum is `types.NoPeople` there.
+//
+// A clause about one case reads "if the result is this, then that holds":
+//
+//     ensures works { (each : ℕ) → result ≡ Ok each → each ≡ bill / people }
+//
+// `(each : ℕ) →` means "for any number `each`". So the clause says: if the result is `Ok` of some
+// number, then that number is `bill / people`. A case that holds nothing needs no such name, as
+// in `ensures nothing { result ≡ None → .. }`.
+//
+// Such a clause says nothing about the other case. `share` below promises what an `Ok` holds, but
+// not when it gives an `Err`. For all that a caller knows, it might fail every time. So the build
+// can't rule out the `Err` arm of `share_among`, and that arm gives a wrong answer.
+
+/// The ways in which a bill can't be shared. So far there is one.
+#[derive(Clone, Copy)]
+pub enum BillError {
+    /// There is nobody to share the bill.
+    NoPeople,
+}
+
+// TODO: Give `share` a second `ensures` clause, named `fails`, for the other case: if the result
+// is `Err types.NoPeople`, then `people ≡ 0`.
+/// What each person pays, when `people` share a bill equally.
+#[total]
+pub fn share(bill: u32, people: u32) -> Result<u32, BillError>
+    ensures works { (each : ℕ) → result ≡ Ok each → each ≡ bill / people }
+{
+    if people == 0 {
+        Err(BillError::NoPeople)
+    } else {
+        Ok(bill / people)
+    }
+}
+
+/// The same for a party that has someone in it, where nothing can go wrong.
+#[total]
+pub fn share_among(bill: u32, people: u32) -> u32
+    requires { 0 < people }
+    ensures { result ≡ bill / people }
+{
+    match share(bill, people) {
+        Ok(each) => each,
+        // This arm never runs. The build has to know that, since 0 isn't what `ensures` promises.
+        Err(BillError::NoPeople) => 0,
+    }
+}
+
+#[test]
+fn three_share_ten() {
+    assert_eq!(share_among(10, 3), 3);
+}
+
+#[test]
+fn nobody_shares_ten() {
+    assert!(matches!(share(10, 0), Err(BillError::NoPeople)));
+}

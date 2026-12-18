@@ -1,0 +1,24 @@
+// A function that may have no answer gives back an `Option`: `Some(n)` if the answer is `n`, and
+// `None` if there is none.
+//
+// The division is now in the `else` block. The build knows that `b` isn't 0 there, so it can
+// prove that the division is safe.
+
+/// `a` divided by `b` and rounded down, or `None` if `b` is 0.
+pub fn divide(a: u32, b: u32) -> Option<u32> {
+    if b == 0 {
+        None
+    } else {
+        Some(a / b)
+    }
+}
+
+#[test]
+fn seven_by_two() {
+    assert_eq!(divide(7, 2), Some(3));
+}
+
+#[test]
+fn nothing_by_zero() {
+    assert_eq!(divide(7, 0), None);
+}
