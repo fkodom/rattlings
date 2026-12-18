@@ -1,3 +1,7 @@
+# Copyright 2026 Anthropic PBC
+# SPDX-License-Identifier: Apache-2.0
+# Modified for Rattlings
+
 """Rattlings: small exercises for learning Rattle."""
 
 module(name = "rattlings")

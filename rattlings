@@ -94,7 +94,7 @@ binaries() {
 
 # check CHAPTER/NAME: builds it, which proves it, then runs its tests and its program, if it has those.
 check() {
-  local exercise=$1 name=${1##*/} folder=exercises/$1 program status
+  local exercise=$1 name=${1##*/} folder=exercises/$1 program status arguments input
   echo "${bold}Checking $name${plain} ($folder)"
 
   if ! bazel build "${options[@]}" "//$folder/..."; then
@@ -111,10 +111,14 @@ check() {
     fi
   fi
 
+  # A program gets the arguments of the exercise's arguments.txt, one to a line, and reads its input.txt.
   for program in $(binaries "$folder"); do
-    echo "${bold}Running ${program##*/}${plain}"
+    arguments=() input=/dev/null
+    [ ! -f "$folder/arguments.txt" ] || mapfile -t arguments < "$folder/arguments.txt"
+    [ ! -f "$folder/input.txt" ] || input=$folder/input.txt
+    echo "${bold}Running ${program##*/}${arguments[*]:+ ${arguments[*]}}${plain}"
     status=0
-    "$program" || status=$?
+    "$program" "${arguments[@]}" < "$input" || status=$?
     echo "(it exited with status $status)"
   done
 

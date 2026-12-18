@@ -1,0 +1,45 @@
+Rattlings
+Copyright (c) 2026 Frank Odom
+
+Rattlings is under the MIT License, which is in LICENSE, except for the files below.
+
+
+From Rattle
+
+These files come from Rattle (https://github.com/anthropics/rattle) at commit 3237c14. They stay
+under the Apache License 2.0, which is in LICENSE-APACHE.
+
+    Rattle
+    Copyright 2026 Anthropic PBC
+
+    This product includes software developed at Anthropic PBC.
+
+Rattle's own notice, which names its third-party notices, is in .agents/skills/NOTICE.
+
+Copied unchanged:
+
+- .agents/skills/antt and .agents/skills/rattle, from skills/.
+
+Modified. Each of these keeps Rattle's header and says "Modified for Rattlings". The paths on the
+right are in Rattle's folder rattle/.
+
+- MODULE.bazel and .bazelrc repeat the Rust toolchain and the options of MODULE.bazel and .bazelrc.
+- 12_loops/loops4/src/lib.rt is the example of "A loop" in docs/REFERENCE.md, with other names.
+- 19_verified_programs/programs1/proofs/Guarantee.antt is tests/programs/set/app/proofs/Guarantee.antt.
+- 19_verified_programs/programs2 has src/main.rt, specs/Lib.antt, proofs/Lib.antt and
+  proofs/Invariants.antt of tests/programs/inputs/echo.
+- 19_verified_programs/programs3 has src/main.rt, specs/Lib.antt, proofs/Lib.antt,
+  proofs/Invariants.antt and proofs/Events.antt of tests/programs/cat.
+
+Each exercise's file is under both exercises/ and solutions/. They differ from Rattle's in the
+crate's name, in comments that are written for learners, in a default tactic's line, and in the
+mistake that the copy under exercises/ leaves for the learner to mend.
+
+
+After Rattle's examples
+
+Other exercises follow short examples of Rattle's documentation and tests without copying them,
+as any Rattle program of their kind would. The closest are 13_proofs/proofs1 (tests/programs/separate/a),
+13_proofs/proofs2 and proofs3 (the crate `sift` of the rattle skill), 15_invariants_and_models/models1
+and models2 (`Tally` in tests/programs/separate/a) and 16_generics_and_traits/traits2 (`Score` in
+docs/REFERENCE.md).

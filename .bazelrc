@@ -1,3 +1,7 @@
+# Copyright 2026 Anthropic PBC
+# SPDX-License-Identifier: Apache-2.0
+# Modified for Rattlings
+
 # The options of Rattle's own .bazelrc, which Bazel reads only where Rattle is the root module.
 build --@rules_rust//rust/toolchain/channel=nightly
 build --incompatible_strict_action_env

@@ -57,6 +57,13 @@ for folder; do
  "std": "$RATTLE_HOME/antt/lib", "native": "$RATTLE_HOME/antt/lib/native"}, "native-extensions": ["nat", "char", "string"]}
 JSON
 
+  # Another crate's specs, and this crate's `types`, exist only once the compiler has written them.
+  others=$(grep -rhoE '\bRattle\.[A-Za-z0-9_]+(\.types)?' "$project/src" | grep -vx "Rattle\.$crate" | sort -u | tr '\n' ' ' || true)
+  if [ "$others" ]; then
+    echo "skip  $folder: it imports ${others% }, which only the compiler provides"
+    continue
+  fi
+
   if (cd "$project" && "$antt" check src) > "$work/output" 2>&1; then
     echo "ok    $folder"
   else
