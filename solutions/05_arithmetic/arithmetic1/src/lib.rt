@@ -1,0 +1,17 @@
+// Each cast fits, since a `u8` is at most 255. The sum of two such numbers is at most 510,
+// which fits in a `u16`. The tactic proves all three from the types alone.
+
+/// The points of a game's two rounds, added up.
+pub fn points(first: u8, second: u8) -> u16 {
+    first as u16 + second as u16
+}
+
+#[test]
+fn adds_small_numbers() {
+    assert_eq!(points(20, 30), 50);
+}
+
+#[test]
+fn adds_past_255() {
+    assert_eq!(points(200, 100), 300);
+}

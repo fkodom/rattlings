@@ -1,0 +1,22 @@
+// In the `else` block, the build knows that `children == 0` was false. That is the proof
+// which the `/` needs.
+
+/// Shares sweets equally among children, and gives how many each child gets.
+pub fn share(sweets: u8, children: u8) -> u8 {
+    if children == 0 { 0 } else { sweets / children }
+}
+
+#[test]
+fn shares_equally() {
+    assert_eq!(share(12, 4), 3);
+}
+
+#[test]
+fn leaves_the_rest_over() {
+    assert_eq!(share(14, 4), 3);
+}
+
+#[test]
+fn has_nobody_to_share_with() {
+    assert_eq!(share(12, 0), 0);
+}

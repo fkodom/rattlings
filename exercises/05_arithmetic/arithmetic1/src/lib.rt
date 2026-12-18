@@ -1,0 +1,26 @@
+// Rattle doesn't check arithmetic while a program runs. Where a result might not fit in its
+// type, the build asks for a proof that it does, as it did for `200 + 100` in the intro.
+//
+// Of a parameter, the build knows only the type. A `u8` can be anything from 0 to 255, so the
+// sum of two can be as much as 510, and nothing proves that it fits in a `u8`.
+//
+// One answer is to add in a wider type. `as` turns a number into another type: `first as u16`
+// is the same number as a `u16`, which holds up to 65535. Such a cast needs a proof too, that
+// the number fits its new type. Every `u8` fits in a `u16`, so the tactic finds that one.
+
+/// The points of a game's two rounds, added up.
+pub fn points(first: u8, second: u8) -> u16 {
+    // TODO: This adds the two numbers as `u8`s, and only then turns the sum into a `u16`.
+    // That is too late. Turn each number into a `u16` first, and then add them.
+    (first + second) as u16
+}
+
+#[test]
+fn adds_small_numbers() {
+    assert_eq!(points(20, 30), 50);
+}
+
+#[test]
+fn adds_past_255() {
+    assert_eq!(points(200, 100), 300);
+}

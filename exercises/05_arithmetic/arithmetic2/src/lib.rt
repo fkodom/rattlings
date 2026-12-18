@@ -1,0 +1,30 @@
+// Dividing by 0 has no answer. So for a `/`, the build asks for a proof that the number to
+// divide by isn't 0.
+//
+// Where that number is written in the code, as the 2 of `n / 2` is, there is nothing left to
+// prove. But a parameter can be any number of its type, and 0 is one of them.
+//
+// An `if` settles that. Inside each of its blocks, the build knows whether the condition was
+// true or false on the way there, and its proofs use that.
+
+/// Shares sweets equally among children, and gives how many each child gets.
+pub fn share(sweets: u8, children: u8) -> u8 {
+    // TODO: Nothing rules out that `children` is 0. Test for that with an `if`, and give back
+    // 0 then, since nobody gets anything. Divide only in the other block.
+    sweets / children
+}
+
+#[test]
+fn shares_equally() {
+    assert_eq!(share(12, 4), 3);
+}
+
+#[test]
+fn leaves_the_rest_over() {
+    assert_eq!(share(14, 4), 3);
+}
+
+#[test]
+fn has_nobody_to_share_with() {
+    assert_eq!(share(12, 0), 0);
+}

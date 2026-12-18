@@ -1,0 +1,18 @@
+// `saturating_add` says what happens when the sum doesn't fit: it stops at 255. So this line
+// has nothing to prove. With `wrapping_add` it would have nothing to prove either, but the
+// second test would fail when it runs, since 200 + 100 would come out as 44.
+
+/// Makes a color brighter. 255 is as bright as it gets, so the result stops there.
+pub fn brighten(level: u8, amount: u8) -> u8 {
+    level.saturating_add(amount)
+}
+
+#[test]
+fn gets_brighter() {
+    assert_eq!(brighten(100, 50), 150);
+}
+
+#[test]
+fn stops_at_the_brightest() {
+    assert_eq!(brighten(200, 100), 255);
+}

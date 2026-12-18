@@ -1,0 +1,22 @@
+// In the first block, the build knows that `one < other`. In the second, it knows that this
+// was false, so `other` is at most `one`. Either way, the smaller number is taken away.
+
+/// How many floors apart two floors of a building are.
+pub fn floors_apart(one: u8, other: u8) -> u8 {
+    if one < other { other - one } else { one - other }
+}
+
+#[test]
+fn counts_going_down() {
+    assert_eq!(floors_apart(7, 2), 5);
+}
+
+#[test]
+fn counts_going_up() {
+    assert_eq!(floors_apart(2, 7), 5);
+}
+
+#[test]
+fn counts_nothing_on_the_same_floor() {
+    assert_eq!(floors_apart(4, 4), 0);
+}

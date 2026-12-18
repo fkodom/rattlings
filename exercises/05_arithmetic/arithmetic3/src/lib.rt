@@ -1,0 +1,28 @@
+// The types `u8` to `u64` have no numbers below 0. So for a `-` on them, the build asks for a
+// proof that the result doesn't go below 0, just as it asks of a `+` that the sum isn't too
+// large.
+//
+// Comparing the two numbers first gives it that proof. Where the build knows that `b` is at
+// most `a`, it can prove that `a - b` is 0 or more.
+
+/// How many floors apart two floors of a building are.
+pub fn floors_apart(one: u8, other: u8) -> u8 {
+    // TODO: When `other` is the higher floor, this goes below 0. Compare the two floors with
+    // an `if`, and in each block take the lower floor away from the higher one.
+    one - other
+}
+
+#[test]
+fn counts_going_down() {
+    assert_eq!(floors_apart(7, 2), 5);
+}
+
+#[test]
+fn counts_going_up() {
+    assert_eq!(floors_apart(2, 7), 5);
+}
+
+#[test]
+fn counts_nothing_on_the_same_floor() {
+    assert_eq!(floors_apart(4, 4), 0);
+}

@@ -20,3 +20,7 @@
 04_primitive_types/primitive_types3
 04_primitive_types/primitive_types4
 04_primitive_types/primitive_types5
+05_arithmetic/arithmetic1
+05_arithmetic/arithmetic2
+05_arithmetic/arithmetic3
+05_arithmetic/arithmetic4

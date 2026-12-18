@@ -1,0 +1,27 @@
+// `as` can also turn a number into a narrower type, such as a `u16` into a `u8`. The build
+// then asks for a proof that the number fits in the narrower type. The line below adds as
+// `u16`s, as `arithmetic1` did. But its sum can be as much as 510, so the cast back to a `u8`
+// has no proof.
+//
+// When a result may not fit, the code has to say what should happen then. The library has
+// methods for the two usual answers. `a.saturating_add(b)` adds, and stops at the largest
+// number of the type. `a.wrapping_add(b)` adds, and goes on counting from 0 once it's past that
+// number, as a clock does after 12. A call of either leaves nothing to prove, since both say
+// what they do in every case. `saturating_sub` and `wrapping_sub` do the same at 0, for `-`.
+
+/// Makes a color brighter. 255 is as bright as it gets, so the result stops there.
+pub fn brighten(level: u8, amount: u8) -> u8 {
+    // TODO: Replace this line by a call of the method that stops at 255. It takes two `u8`s,
+    // so it needs no casts.
+    (level as u16 + amount as u16) as u8
+}
+
+#[test]
+fn gets_brighter() {
+    assert_eq!(brighten(100, 50), 150);
+}
+
+#[test]
+fn stops_at_the_brightest() {
+    assert_eq!(brighten(200, 100), 255);
+}
