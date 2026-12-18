@@ -1,0 +1,16 @@
+// A function can give a value back to its caller. Its header says the type of that value after
+// `->`, and the value is the last expression in its body, with no `;` after it.
+
+pub fn is_teenager(age: u8) -> bool {
+    age >= 13 && age <= 19
+}
+
+#[test]
+fn thirteen_is_a_teenager() {
+    assert!(is_teenager(13));
+}
+
+#[test]
+fn twenty_is_not() {
+    assert!(!is_teenager(20));
+}

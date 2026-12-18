@@ -1,0 +1,13 @@
+// A call gives one value for each of the function's parameters, in their order. These values
+// are the call's arguments.
+
+#[unconfined]
+fn main() {
+    // TODO: `count_down_from` takes a number, and this call gives it none.
+    count_down_from();
+}
+
+#[unconfined]
+fn count_down_from(start: u8) {
+    println!("Counting down from {}...", start);
+}

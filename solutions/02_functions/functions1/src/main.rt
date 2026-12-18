@@ -1,0 +1,10 @@
+// A function is a piece of code with a name. `fn` defines one, and its name followed by `()`
+// calls it, which runs its code. `main` is the function that every program starts with.
+
+fn call_me() {}
+
+#[unconfined]
+fn main() {
+    call_me();
+    println!("Back in main.");
+}

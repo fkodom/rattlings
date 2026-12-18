@@ -1,0 +1,11 @@
+// A function is a piece of code with a name. `fn` defines one, and its name followed by `()`
+// calls it, which runs its code. `main` is the function that every program starts with.
+
+// TODO: `main` calls a function that doesn't exist yet. Define `call_me` here. It takes nothing
+// and gives nothing back, and its body, between `{` and `}`, may stay empty.
+
+#[unconfined]
+fn main() {
+    call_me();
+    println!("Back in main.");
+}

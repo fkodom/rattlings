@@ -1,0 +1,19 @@
+// The value that a function gives back is the last expression in its body. A `;` after it
+// makes it a statement, and then the function gives back nothing.
+//
+// `assert_eq!` fails its test unless its two values are equal.
+
+pub fn larger(a: u8, b: u8) -> u8 {
+    // TODO: This should give back the larger number, but the build says that it gives back nothing.
+    if a > b { a } else { b };
+}
+
+#[test]
+fn the_first_is_larger() {
+    assert_eq!(larger(9, 4), 9);
+}
+
+#[test]
+fn the_second_is_larger() {
+    assert_eq!(larger(3, 7), 7);
+}

@@ -7,3 +7,8 @@
 01_variables/variables3
 01_variables/variables4
 01_variables/variables5
+02_functions/functions1
+02_functions/functions2
+02_functions/functions3
+02_functions/functions4
+02_functions/functions5

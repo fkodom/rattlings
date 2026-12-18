@@ -1,0 +1,12 @@
+// A function can take values from its caller. These are its parameters, and each is written as
+// `name: Type` between the parentheses. Unlike in a `let`, the type can't be left out.
+
+#[unconfined]
+fn main() {
+    print_count(3);
+}
+
+#[unconfined]
+fn print_count(count: u8) {
+    println!("The count is {}.", count);
+}

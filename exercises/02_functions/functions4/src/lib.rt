@@ -1,0 +1,24 @@
+// A function can give a value back to its caller. Its header says the type of that value after
+// `->`, and the value is the last expression in its body, with no `;` after it.
+//
+// This exercise is a library: it has no `main`, and its functions are there for other code to
+// call. `pub` in front of a function lets code outside this file call it.
+//
+// The functions marked `#[test]` are tests. Each calls `is_teenager` and checks what comes
+// back: `assert!` fails its test unless the condition in its parentheses is true. Once the
+// build has proved this file, `./rattlings` runs its tests.
+
+// TODO: This function gives back a `bool`, which is `true` or `false`. Say so in its header.
+pub fn is_teenager(age: u8) {
+    age >= 13 && age <= 19
+}
+
+#[test]
+fn thirteen_is_a_teenager() {
+    assert!(is_teenager(13));
+}
+
+#[test]
+fn twenty_is_not() {
+    assert!(!is_teenager(20));
+}
