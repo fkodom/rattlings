@@ -1,0 +1,84 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Modified for Rattlings
+
+//! Copies its input to its output. The input may never end.
+
+// The last program's claim was about what it prints for its arguments. This one's is about its
+// input: it copies its standard input to its standard output, as `cat` does. Linux numbers
+// the files that a program has open, and those two are files 0 and 1.
+//
+// `main`'s clauses read as before, with this crate's words from `specs/Lib.antt`:
+//
+// - `always io`: at every moment, the program's only system calls are reads of file 0 and
+//   writes to file 1. What it has written is the start of what it has read, and at most 4,096
+//   bytes that it has read are still to be written.
+// - `ensures io`: if it exits with 0, its last call was a read that gave no bytes, which is how
+//   Linux says that the input has ended. No call has failed, and it has written all that it
+//   read. If it exits with 1, its last call failed.
+//
+// That leaves no room to lose a byte. And there is a way to lose some: a write may take fewer
+// bytes than it's handed. `io::write` returns how many it took, and the rest are the program's
+// to write again. A program that forgets this passes most tests, since few writes are cut
+// short. It can't pass this proof.
+//
+// As in the last exercise, the claim and its proof are settled, and your part is the program.
+// `write_all` below forgets a short write, so the build stops inside `proofs/Lib.antt`, at a
+// step that no longer holds.
+//
+// `./rattlings` runs the finished program with the file `input.txt` as its input, so it prints
+// that file's two lines.
+
+#![never_panics]
+
+use std::io::{self, Errno};
+
+const INPUT: u32 = 0;
+const OUTPUT: u32 = 1;
+
+/// Writes all of these bytes to the output. A write may take only some of the bytes.
+///
+/// `?` after a call makes this function return the call's error, if it failed.
+/// `bytes.split_at(n)` cuts the slice in two after its first `n` bytes, and `.1` is the second
+/// part. In a clause, `elim result [ Ok _ ↦ A | Err _ ↦ B ]` is a `match`: it says `A` if the
+/// result is an `Ok`, and `B` if it is an `Err`.
+fn write_all(mut bytes: &[u8]) -> Result<(), Errno>
+    requires io { specs.Behind io.old bytes.now × (length bytes.now ≤ 4096) }
+    always io { specs.Own specs.Copying io.log }
+    ensures io { elim result [ Ok _ ↦ specs.Behind io.new [] | Err _ ↦ specs.HasFailed io.new ] }
+{
+    while bytes.len() > 0 {
+        let written = io::write(OUTPUT, bytes)?;
+        // TODO: This goes on with none of the bytes, as if the write had taken them all. It
+        // may have taken only the first `written` of them. Go on with the others.
+        bytes = bytes.split_at(bytes.len()).1;
+    }
+    Ok(())
+}
+
+/// Reads up to 4,096 bytes at a time, and writes them, until a read gives none.
+fn copy() -> Result<(), Errno>
+    requires io { specs.Behind io.old [] }
+    always io { specs.Own specs.Copying io.log }
+    ensures io { elim result [ Ok _ ↦ specs.IsDone io.new | Err _ ↦ specs.HasFailed io.new ] }
+{
+    let mut buffer = [0; 4096];
+    loop {
+        let count = io::read(INPUT, &mut buffer)?;
+        if count == 0 {
+            return Ok(());
+        }
+        write_all(buffer.split_at(count).0)?;
+    }
+}
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own specs.Copying io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }
+{
+    match copy() {
+        Ok(()) => 0,
+        Err(_) => 1,
+    }
+}

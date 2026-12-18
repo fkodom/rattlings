@@ -1,0 +1,45 @@
+// The claim of a whole program is the contract of its `main`. Here that is one line: this
+// program exits with status 5.
+//
+// The build proves that claim of the code, and a theorem about Rattle's compiler carries it
+// down to the executable file. So it is a statement about what happens when Linux runs that
+// file: it makes no system call, it doesn't panic, it ends, and its exit status is 5.
+// `proofs/Guarantee.antt` shows the statement as the build words it, part by part.
+//
+// The one line rests on the rest of the program. `main` is proved from the contract of
+// `change`, and `change` from the contract of `cost`. Each function is proved once, against
+// its own contract, and `main`'s contract is the top of that tower: the program's theorem.
+//
+// A `requires` climbs the tower too. `cost` asks something of `change`, which passes a demand
+// on to its own callers. But `main` has no caller to ask anything of, so a program's claim has
+// no `requires`, and `main` has to prove whatever the functions that it calls require.
+//
+// This program is to pay 20 for two things that cost 7 and 8, and to exit with the change. Its
+// `main` doesn't do that yet, so its claim doesn't prove.
+
+/// What two things cost together.
+#[total]
+fn cost(first: u8, second: u8) -> u8
+    requires { first + second ≤ 255 }
+    ensures { result ≡ first + second }
+{
+    first + second
+}
+
+/// What comes back to someone who pays `paid` for two things.
+#[total]
+fn change(paid: u8, first: u8, second: u8) -> u8
+    requires { first + second ≤ paid }
+    ensures { result ≡ paid - (first + second) }
+{
+    paid - cost(first, second)
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 5 }
+{
+    // TODO: Make the claim true by a call of `change`, whose contract says what it needs and
+    // what it gives back. Leave the claim as it is.
+    0
+}

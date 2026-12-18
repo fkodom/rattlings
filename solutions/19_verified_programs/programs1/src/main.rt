@@ -1,0 +1,32 @@
+// The program's theorem is `main`'s contract: it makes no system call, it doesn't panic, it
+// ends, and it exits with status 5. `main` is proved from the contract of `change`, and
+// `change` from the contract of `cost`. `main` also proves what `change` requires, here that
+// 7 + 8 is at most 20, since it has no caller to pass that on to.
+//
+// A claim about a status says nothing of how the program gets there. A `main` whose body is
+// just `5` would prove as well. The next exercises have claims that say more.
+
+/// What two things cost together.
+#[total]
+fn cost(first: u8, second: u8) -> u8
+    requires { first + second ≤ 255 }
+    ensures { result ≡ first + second }
+{
+    first + second
+}
+
+/// What comes back to someone who pays `paid` for two things.
+#[total]
+fn change(paid: u8, first: u8, second: u8) -> u8
+    requires { first + second ≤ paid }
+    ensures { result ≡ paid - (first + second) }
+{
+    paid - cost(first, second)
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 5 }
+{
+    change(20, 7, 8)
+}

@@ -1,0 +1,2 @@
+Every byte that this program reads,
+it is proved to write.

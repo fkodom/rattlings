@@ -1,0 +1,85 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Modified for Rattlings
+
+//! Prints each of its arguments on a line.
+
+// A claim can say more than an exit status. This program prints each of its arguments on a
+// line, as `echo` does: run as `programs2 one two`, it prints `one` and then `two`. Its `main`
+// claims that, and the build proves it for every list of arguments.
+//
+// A program prints by a system call: it asks Linux to write some bytes. Rattle keeps a log of
+// a program's system calls, and a clause with `io` after its keyword is about that log.
+//
+// - `always io { .. }` holds after each system call that the program makes. `io.log` is the
+//   log up to then, so this clause is about every moment of a run.
+// - `ensures io { .. }` holds when `main` returns. In it, `result` is the exit status.
+// - `this-call.inputs.arguments` is the program's arguments. Each is a list of bytes, and the
+//   first is the program's own path.
+//
+// The other words are this crate's own. `specs/Lib.antt` defines them, and says what each
+// means. In all, `main` claims this: at every moment, the program's only system calls are
+// writes to its standard output, and what they have written is the start of one text. That
+// text is each argument but the first, with a newline after it. If the program exits with 0,
+// it has written all of the text. If it exits with 1, its last write failed.
+//
+// The claim is settled, and so is its proof. The files in `proofs/` were written for a program
+// that keeps the claim, and you needn't read them. Your part is the program, which doesn't
+// keep the claim yet. So the build stops inside `proofs/Lib.antt`, at a step that no longer
+// holds. Compare `lines` below with `lines` in `specs/Lib.antt`.
+//
+// `#![never_panics]` says that no function here panics. Nothing here claims to end, as
+// `#[total]` would, since a system call may wait forever.
+
+#![never_panics]
+
+use std::env::{self, Args};
+use std::io;
+
+const OUTPUT: u32 = 1;
+
+/// The text to print. `while let` runs its block for as long as the pattern fits: here, until
+/// `next_bytes` gives `None` because no argument is left.
+fn lines(mut arguments: Args) -> Vec<u8>
+    ensures { result ≡ specs.lines arguments }
+{
+    let mut text = Vec::new();
+    while let Some(argument) = arguments.next_bytes() {
+        text.extend_from_slice(argument);
+        // TODO: By `specs.lines`, the byte after each argument is 10, which ends a line. In
+        // code that byte is written b'\n'. This pushes a space, which is the byte 32.
+        text.push(b' ');
+    }
+    text
+}
+
+/// Writes the text to file 1, the standard output, and gives the exit status. A write may take
+/// only some of the bytes, so this goes on with the rest until none is left.
+///
+/// Its `io` clauses are steps on the way to `main`'s. In them, `io.old` is the log when the
+/// function is called, and `io.new` is the log when it returns.
+fn print(text: &[u8]) -> u8
+    requires io { [] ≡ io.old }
+    always io { specs.Own (specs.Printing text.now) io.log }
+    ensures io { specs.Exits text.now result io.new }
+{
+    let mut bytes = text;
+    while bytes.len() > 0 {
+        match io::write(OUTPUT, bytes) {
+            Ok(written) => bytes = bytes.split_at(written).1,
+            Err(_) => return 1,
+        }
+    }
+    0
+}
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own (specs.Printing (specs.echoed this-call.inputs.arguments)) io.log }
+    ensures io { specs.Exits (specs.echoed this-call.inputs.arguments) result (specs.all_calls io.log) }
+{
+    let mut arguments = env::args();
+    let _path = arguments.next_bytes();
+    let text = lines(arguments);
+    print(text.as_slice())
+}

@@ -1,0 +1,67 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+-- Modified for Rattlings
+
+-- The words of `main`'s claim about its system calls.
+--
+-- A list of bytes is a `List ℕ`. `×` reads "and", `⊎` reads "or", and `(x : A) × ..` reads
+-- "there is an `x` for which ..". Some words come from Rattle's library. An `Exchange` is one
+-- system call: what the program asked of Linux, and what Linux answered. `bytes_in 0 calls` is
+-- all the bytes that these calls have read from file 0, and `bytes_out 1 calls` is all that
+-- they have written to file 1. `Own Claim io.log` says that `Claim` holds of the list of the
+-- program's system calls so far, and `all_calls io.log` is that list.
+
+from Prim.Native.Nat use ℕ, ◌≤◌
+pub from Rattle.std.specs.System.Io use Own, all_calls
+from Rattle.std.specs.System.Io use Exchange, bytes_in, bytes_out, is_transfer
+from RattleIntegers.Integer use negsuc, pos
+from RattleLanguage.Options use all
+from native.List use length
+from std.Bool use Bool, false, true, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- The call is a read of file 0, the standard input, or a write to file 1, the standard output.
+abbrev pub is_copying : Exchange → Bool
+is_copying call = is_transfer "read" 0 call || is_transfer "write" 1 call
+
+-- It has written all that it has read but `waiting`, and has done nothing else.
+abbrev pub Lags : List Exchange → (waiting : List ℕ) → Type 0
+Lags calls waiting =
+    (all is_copying calls ≡ true) × (bytes_out 1 calls ++ waiting ≡ bytes_in 0 calls)
+
+-- What `main` claims of every moment.
+-- The output is a prefix of the input, and at most one buffer behind.
+abbrev pub Copying : List Exchange → Type 0
+Copying calls = (waiting : List ℕ) × Lags calls waiting × (length waiting ≤ 4096)
+
+-- Linux answers a call with a count, which is `pos count`, or with a number below zero if the
+-- call failed, which is `negsuc error`.
+abbrev pub has_succeeded : Exchange → Bool
+has_succeeded call = elim call.result [ pos _ ↦ true | negsuc _ ↦ false ]
+
+-- No call has failed either. After a failure, a read can give 0 before the input's end.
+abbrev pub Behind : List Exchange → (waiting : List ℕ) → Type 0
+Behind calls waiting = Lags calls waiting × (all has_succeeded calls ≡ true)
+
+-- The list has a last call, and `Holds` of that one.
+abbrev pub EndsWith : List Exchange → (Exchange → Type 0) → Type 0
+EndsWith calls Holds =
+    (earlier : List Exchange) × (last : Exchange) × (earlier ++ [ last ] ≡ calls) × Holds last
+
+-- The last call was a read or a write that failed.
+abbrev pub HasFailed : List Exchange → Type 0
+HasFailed calls =
+    EndsWith calls λ last. (is_copying last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+-- The input has ended, and the output is all of it.
+-- The last call was a read that gave no bytes, no call has failed, and nothing waits.
+abbrev pub IsDone : List Exchange → Type 0
+IsDone calls =
+    EndsWith calls (λ last. (is_transfer "read" 0 last ≡ true) × (last.result ≡ pos 0))
+    × Behind calls []
+
+-- What `main` claims of its end, for each exit status.
+abbrev pub Exits : (status : ℕ) → List Exchange → Type 0
+Exits status calls = ((status ≡ 0) × IsDone calls) ⊎ ((status ≡ 1) × HasFailed calls)

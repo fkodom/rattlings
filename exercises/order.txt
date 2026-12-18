@@ -75,3 +75,6 @@
 18_verified_modules/modules1
 18_verified_modules/modules2
 18_verified_modules/modules3
+19_verified_programs/programs1
+19_verified_programs/programs2
+19_verified_programs/programs3

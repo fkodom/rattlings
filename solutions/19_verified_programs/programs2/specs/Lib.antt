@@ -1,0 +1,57 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+-- Modified for Rattlings
+
+-- The words of `main`'s claim. A text is a list of bytes, and a byte is a number. `×` reads
+-- "and", `⊎` reads "or", and `(x : A) × ..` reads "there is an `x` for which ..".
+--
+-- Two of the words come from Rattle's library. An `Exchange` is one system call: what the
+-- program asked of Linux, and what Linux answered. `Own Claim io.log` says that `Claim` holds of
+-- the list of the program's system calls so far, and `all_calls io.log` is that list.
+
+from Prim.Native.Nat use ℕ
+pub from Rattle.std.specs.System.Io use Own, all_calls
+from Rattle.std.specs.System.Io use Exchange, Writes, count_of
+from RattleIntegers.Integer use negsuc
+from native.List use drop
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- Each of these texts with the byte 10 after it, which ends a line.
+abbrev pub lines : List (List ℕ) → List ℕ
+lines [] = []
+lines (first ∷ rest) = first ++ (10 ∷ lines rest)
+
+-- What the program is to print, given its arguments. The first argument is the program's
+-- path, and `drop 1` leaves it out.
+abbrev pub echoed : List (List ℕ) → List ℕ
+echoed given = lines (drop 1 given)
+
+-- `Behind text calls waiting`: these calls have written all of the text but the bytes that are
+-- waiting, and the program has made no other call. There are two ways to get there.
+-- `at_first`: with no call yet, all of the text is waiting.
+-- `wrote`: after one more call, which was a write to file 1 of all the bytes that were waiting.
+-- Linux took the first `count_of it.call` of them, and the others wait on.
+pub data Behind (text : List ℕ) : (calls : List Exchange) (waiting : List ℕ) → Type 0 where
+  at_first : Behind text [] text
+  wrote : (before after : List Exchange) (waiting : List ℕ)
+      → Behind text before waiting
+      → (it : Writes 1 waiting before after) → Behind text after (drop (count_of it.call) waiting)
+
+-- What `main` claims of every moment: the calls so far have written a start of the text, and
+-- some bytes of it may still wait.
+abbrev pub Printing : (text : List ℕ) → List Exchange → Type 0
+Printing text calls = (waiting : List ℕ) × Behind text calls waiting
+
+-- The last call failed. Linux answers such a call with a number below zero, which is what
+-- `negsuc error` is.
+abbrev pub HasFailed : List Exchange → Type 0
+HasFailed calls =
+    (earlier : List Exchange) × (last : Exchange) × (earlier ++ [ last ] ≡ calls)
+    × (error : ℕ) × (last.result ≡ negsuc error)
+
+-- What `main` claims of its end. Either the status is 0 and no byte waits, so the calls have
+-- written all of the text. Or the status is 1 and the last call failed.
+abbrev pub Exits : (text : List ℕ) (status : ℕ) → List Exchange → Type 0
+Exits text status calls = ((status ≡ 0) × Behind text calls []) ⊎ ((status ≡ 1) × HasFailed calls)

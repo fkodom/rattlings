@@ -1,0 +1,70 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Modified for Rattlings
+
+//! Copies its input to its output. The input may never end.
+
+// `main` claims that this program copies its standard input to its standard output. At every
+// moment, its only system calls are reads of file 0 and writes to file 1, and what it has
+// written is the start of what it has read, at most 4,096 bytes behind. If it exits with 0,
+// the input has ended, no call has failed, and it has written all that it read. If it exits
+// with 1, its last call failed.
+//
+// A write may take fewer bytes than it's handed. `write_all` now goes on with the bytes that
+// the last write left, which is what the proof in `proofs/` was written for. A program that
+// dropped them could lose bytes, and the claim leaves no room for that.
+//
+// The claim doesn't say that the program ever ends: a system call may wait forever. And its
+// input is what the reads gave, whatever was sent.
+
+#![never_panics]
+
+use std::io::{self, Errno};
+
+const INPUT: u32 = 0;
+const OUTPUT: u32 = 1;
+
+/// Writes all of these bytes to the output. A write may take only some of the bytes.
+///
+/// `?` after a call makes this function return the call's error, if it failed.
+/// `bytes.split_at(n)` cuts the slice in two after its first `n` bytes, and `.1` is the second
+/// part. In a clause, `elim result [ Ok _ ↦ A | Err _ ↦ B ]` is a `match`: it says `A` if the
+/// result is an `Ok`, and `B` if it is an `Err`.
+fn write_all(mut bytes: &[u8]) -> Result<(), Errno>
+    requires io { specs.Behind io.old bytes.now × (length bytes.now ≤ 4096) }
+    always io { specs.Own specs.Copying io.log }
+    ensures io { elim result [ Ok _ ↦ specs.Behind io.new [] | Err _ ↦ specs.HasFailed io.new ] }
+{
+    while bytes.len() > 0 {
+        let written = io::write(OUTPUT, bytes)?;
+        bytes = bytes.split_at(written).1;
+    }
+    Ok(())
+}
+
+/// Reads up to 4,096 bytes at a time, and writes them, until a read gives none.
+fn copy() -> Result<(), Errno>
+    requires io { specs.Behind io.old [] }
+    always io { specs.Own specs.Copying io.log }
+    ensures io { elim result [ Ok _ ↦ specs.IsDone io.new | Err _ ↦ specs.HasFailed io.new ] }
+{
+    let mut buffer = [0; 4096];
+    loop {
+        let count = io::read(INPUT, &mut buffer)?;
+        if count == 0 {
+            return Ok(());
+        }
+        write_all(buffer.split_at(count).0)?;
+    }
+}
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own specs.Copying io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }
+{
+    match copy() {
+        Ok(()) => 0,
+        Err(_) => 1,
+    }
+}

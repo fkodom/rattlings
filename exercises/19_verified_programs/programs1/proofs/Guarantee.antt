@@ -1,0 +1,38 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+-- Modified for Rattlings
+
+-- What the verdict claims. This fails if `main` loses a mark or a clause.
+--
+-- `main-guarantee` is the program's theorem, as Rattle makes it from `main`'s contract. This
+-- file only tests that it is the record below, so there is nothing here to change. A record is
+-- AnTT's struct, and each of its fields is a part of the claim:
+--
+--   always     What holds of the program's system calls at every moment of every run. `NoIo`
+--              says that there are none.
+--   ensures    What holds if the program returns from `main`: its exit status is 5.
+--   may_panic  Whether it may panic. It may not, since `main` is total.
+--   total      Whether it ends. It does, and that assumes nothing of any system call. As
+--              ever, this is about runs in which no thread is kept waiting forever.
+--   detaches   Whether it may leave threads behind that never return. It may not.
+--   limit      A further limit on what it does, if `main` states one. This `main` doesn't.
+--
+-- No claim rules out that a program is stopped because it has run out of memory.
+from RattleGenerated.Prelude use ThisTarget
+mod Guarantee ⦃this_target : ThisTarget⦄ where
+
+from Rattle.programs1.contracts use main-guarantee
+from RattleGuarantees.Guarantee use NoIo, usual_assumptions
+from std.Bool use false
+from std.Option use none, some
+from std.Path use refl, ◌≡◌
+
+its_claim {𝓁} : main-guarantee {𝓁} ≡ λ _. record {
+  always = NoIo;
+  ensures = λ status _. status ≡ 5;
+  may_panic = false;
+  total = some usual_assumptions;
+  detaches = false;
+  limit = none;
+}
+its_claim = refl
