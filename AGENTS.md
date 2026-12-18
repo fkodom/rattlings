@@ -76,4 +76,5 @@ The next steps are:
 1. Finish the compiler, then run a build with `--define checked=record`.
 2. Run `tools/check-all.sh`, and fix each exercise that it fails. Expect many. Start with chapters 00 and 01, since every other exercise copies their build files.
 3. Publish `build/rattle` and `build/checked` as a release of this repository, named for Rattle's commit and marked unofficial, with Rattle's license and notices. Add a setup script that fetches them into `$RATTLE_HOME`.
-4. Write the quizzes.
+4. Once `tools/check-all.sh` passes for every exercise, remove the notice at the top of the README, and the line under "The course" that repeats it. Both have a comment that says so. Update this section too.
+5. Write the quizzes.

@@ -4,10 +4,14 @@ Small exercises to get you used to reading, writing and proving [Rattle](https:/
 
 Rattlings is a community project, and not an official part of Rattle.
 
+<!-- Remove this notice once tools/check-all.sh passes for every exercise. -->
+> [!CAUTION]
+> **Rattlings is still under development, and none of it is verified yet.** All 87 exercises and their solutions are drafts that the Rattle compiler hasn't checked. Expect some that don't build, or that can't be solved as written. We'll remove this notice once every lesson has been checked. Until then, please [open an issue](https://github.com/fkodom/rattlings/issues) for anything that looks wrong.
+
 > [!WARNING]
 > **Rattle is a research preview** from Anthropic. It isn't maintained or security audited, Rattle and AnTT both have known soundness holes, and it shouldn't be used in production or to verify untrusted code. See Rattle's [security considerations](https://github.com/anthropics/rattle#security-considerations).
 >
-> **Rattlings is under active development.** The exercises are still being written and reviewed, so expect gaps, mistakes and breaking changes, from both Rattlings and Rattle itself. If something looks wrong, please [open an issue](https://github.com/fkodom/rattlings/issues).
+> **Rattlings is under active development.** The exercises are still being reviewed, so expect gaps, mistakes and breaking changes, from both Rattlings and Rattle itself.
 
 ## What is Rattlings?
 
@@ -64,7 +68,8 @@ This proves a small program that copies its input to its output, and then runs i
 
 ## The course
 
-🚧 Every chapter below is written, but **the Rattle compiler hasn't checked any of them yet**. Each was modeled on Rattle's own checked examples, and we still expect a good share to need fixes once they are built. Until then, treat the exercises as a draft.
+<!-- Remove this line with the notice at the top. -->
+🚧 Every chapter below is written, but **the Rattle compiler hasn't checked any of them yet**, as the notice at the top says. Each was modeled on Rattle's own checked examples, and we still expect a good share to need fixes.
 
 The course has three parts and 87 exercises. Every exercise is plain Rattle and passes only once its build has proved it, so verification is part of the course from the first program on.
 
@@ -117,6 +122,15 @@ Run `./rattlings` from this repository. It checks the first exercise that you ha
 - **Stuck?** Ask for the hint. If that isn't enough, `solutions/` has a solved copy of every exercise.
 
 The first check also proves Rattle's logic and standard library, so it takes a few minutes. `./rattlings` itself hasn't been run against a built compiler yet either.
+
+## Contributing
+
+Contributions are welcome, and the most useful one right now is an issue. Please [open one](https://github.com/fkodom/rattlings/issues) if you find:
+
+- **A problem**: an exercise that doesn't build or can't be solved as written, a solution that fails, or a comment or hint that is wrong or confusing.
+- **Something missing**: a topic, a chapter or an exercise that Rattlings should have and doesn't.
+
+Say which exercise it is, and paste what `./rattlings` printed if it's a build that fails.
 
 ## Further reading
 
