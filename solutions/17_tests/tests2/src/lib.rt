@@ -1,0 +1,21 @@
+// A test is proved like any other function, by the same build and before any test runs. So a
+// test has to prove the `requires` of each function that it calls.
+//
+// Both tests now pass `boxes` a box size above 0, and the build proves that with no help.
+
+/// How many boxes `items` things fill, at `per_box` things to a box.
+pub fn boxes(items: u32, per_box: u32) -> u32
+    requires { 0 < per_box }
+{
+    items / per_box
+}
+
+#[test]
+fn fills_two_boxes() {
+    assert_eq!(boxes(12, 5), 2);
+}
+
+#[test]
+fn the_smallest_box() {
+    assert_eq!(boxes(12, 1), 12);
+}

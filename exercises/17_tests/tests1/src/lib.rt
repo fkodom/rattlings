@@ -1,0 +1,39 @@
+// A function marked `#[test]` is a test. The build proves it along with the rest of the file, and
+// then `./rattlings` runs each test in a process of its own.
+//
+// A test passes if it returns, and fails if it panics, which stops it at once. So a test checks
+// something by panicking when it's wrong, and two macros do that for you:
+//
+//     assert!(condition)          panics unless the condition is `true`
+//     assert_eq!(left, right)     panics unless the two values are equal
+//
+// `panic!()` just panics. None of the three prints anything in plain Rattle, so all you learn of
+// a failed test is its name. Small tests with telling names make up for that.
+
+/// Whether a year is a leap year.
+pub fn is_leap_year(year: u32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+/// The number of days in a year.
+pub fn days_in_year(year: u32) -> u32 {
+    if is_leap_year(year) { 366 } else { 365 }
+}
+
+#[test]
+fn a_leap_year() {
+    assert!(is_leap_year(2024));
+}
+
+#[test]
+fn an_ordinary_year() {
+    // TODO: This test fails as it stands, because it panics. Replace the `panic!()` with an
+    // assertion that `is_leap_year(2023)` is false. A `!` in front of a `bool` turns it around.
+    panic!();
+}
+
+#[test]
+fn days_in_a_leap_year() {
+    // TODO: This assertion is false, so it panics too. Correct the number.
+    assert_eq!(days_in_year(2024), 365);
+}

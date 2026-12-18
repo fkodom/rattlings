@@ -1,0 +1,26 @@
+// A test may be marked `#[total]`, like any function. The mark promises that the test finishes
+// and never panics. A false assertion would panic, so the build has to prove every assertion in
+// the test: such a test is proved to pass before it ever runs.
+//
+// That proof has only contracts to go on. `half` now promises what it gives back, and from that
+// the build works out that `half(10)` is 5 and that `half(9)` is 4.
+
+/// Half of a number, rounded down.
+#[total]
+pub fn half(n: u32) -> u32
+    ensures { result ≡ n / 2 }
+{
+    n / 2
+}
+
+#[test]
+#[total]
+fn half_of_ten() {
+    assert_eq!(half(10), 5);
+}
+
+#[test]
+#[total]
+fn half_of_nine() {
+    assert_eq!(half(9), 4);
+}

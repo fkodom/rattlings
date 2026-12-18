@@ -1,0 +1,29 @@
+// Some functions are meant to panic: they stop the program rather than go on with an input that
+// makes no sense. A test marked `#[should_panic]` passes only if it panics, and fails if it
+// returns.
+//
+// The build still proves the test first. So the panic has to be one that the function is free
+// to make, as the `panic!()` below is. An overflow or a broken `requires` is no panic in Rattle,
+// but an error of the build.
+
+/// The number of days in a month of an ordinary year, where January is month 1.
+/// It panics for a number that isn't a month.
+pub fn days_in_month(month: u8) -> u8 {
+    match month {
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        _ => panic!(),
+    }
+}
+
+#[test]
+fn february_is_short() {
+    assert_eq!(days_in_month(2), 28);
+}
+
+#[test]
+#[should_panic]
+fn there_is_no_month_13() {
+    days_in_month(13);
+}

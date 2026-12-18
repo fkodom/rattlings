@@ -1,0 +1,28 @@
+// In Rattle, a test is proved like any other function, by the same build and before any test
+// runs. That changes what a test can do.
+//
+// `boxes` below has a `requires`, which each of its callers has to prove. A test is a caller too.
+// So a test can't pass `boxes` a box size of 0 just to see what happens: the build refuses the
+// call, and then no test of this file gets to run.
+//
+// Nothing is lost by that. Outside its `requires` a function promises nothing, so there would be
+// nothing to check.
+
+/// How many boxes `items` things fill, at `per_box` things to a box.
+pub fn boxes(items: u32, per_box: u32) -> u32
+    requires { 0 < per_box }
+{
+    items / per_box
+}
+
+#[test]
+fn fills_two_boxes() {
+    assert_eq!(boxes(12, 5), 2);
+}
+
+#[test]
+fn the_smallest_box() {
+    // TODO: A box for 0 things breaks the `requires` of `boxes`, so the build fails. The smallest
+    // box that `boxes` allows holds 1 thing. Test that one instead, and correct the answer.
+    assert_eq!(boxes(12, 0), 0);
+}

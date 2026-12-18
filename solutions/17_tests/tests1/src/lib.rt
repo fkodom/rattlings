@@ -1,0 +1,29 @@
+// A function marked `#[test]` is a test. It passes if it returns, and fails if it panics.
+//
+// `assert!(condition)` panics unless the condition is `true`, and `assert_eq!(left, right)`
+// panics unless the two values are equal. Each of these assertions holds, so each test returns.
+
+/// Whether a year is a leap year.
+pub fn is_leap_year(year: u32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+/// The number of days in a year.
+pub fn days_in_year(year: u32) -> u32 {
+    if is_leap_year(year) { 366 } else { 365 }
+}
+
+#[test]
+fn a_leap_year() {
+    assert!(is_leap_year(2024));
+}
+
+#[test]
+fn an_ordinary_year() {
+    assert!(!is_leap_year(2023));
+}
+
+#[test]
+fn days_in_a_leap_year() {
+    assert_eq!(days_in_year(2024), 366);
+}

@@ -68,3 +68,7 @@
 16_generics_and_traits/generics2
 16_generics_and_traits/traits1
 16_generics_and_traits/traits2
+17_tests/tests1
+17_tests/tests2
+17_tests/tests3
+17_tests/tests4
