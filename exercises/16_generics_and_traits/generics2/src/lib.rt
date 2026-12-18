@@ -1,0 +1,43 @@
+// A struct can take a type parameter too. `Pair<T>` holds two values of one type, whichever
+// that is: a `Pair<u8>` holds two numbers, and a `Pair<char>` holds two characters.
+//
+// An `impl` block for a generic struct has to declare the parameter before it uses it.
+// `impl<T> Pair<T>` reads "for every type `T`, here are the methods of `Pair<T>`". Without the
+// first `<T>`, Rattle takes `T` for the name of a type that exists, and finds none.
+//
+// These methods only move their values around and never drop one, so they need no `T: Drop`.
+
+#[derive(Drop)]
+pub struct Pair<T> {
+    first: T,
+    second: T,
+}
+
+// TODO: Declare the type parameter that this block uses.
+impl Pair<T> {
+    pub fn new(first: T, second: T) -> Pair<T> {
+        Pair { first, second }
+    }
+
+    /// The same two values, the other way round.
+    pub fn swap(self) -> Pair<T> {
+        let Pair { first, second } = self;
+        Pair { first: second, second: first }
+    }
+}
+
+#[test]
+fn swaps_two_numbers() {
+    let pair: Pair<u8> = Pair::new(1, 2);
+    let swapped = pair.swap();
+    assert_eq!(swapped.first, 2);
+    assert_eq!(swapped.second, 1);
+}
+
+#[test]
+fn swaps_two_characters() {
+    let pair: Pair<char> = Pair::new('a', 'b');
+    let swapped = pair.swap();
+    assert_eq!(swapped.first, 'b');
+    assert_eq!(swapped.second, 'a');
+}

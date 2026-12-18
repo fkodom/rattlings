@@ -1,0 +1,18 @@
+// `T: Drop` limits `pick` to the types whose values can be dropped, so its body may drop the
+// value that it doesn't return. A caller can no longer pick a linear type for `T`.
+
+pub fn pick<T: Drop>(left: T, right: T, takes_left: bool) -> T {
+    if takes_left { left } else { right }
+}
+
+#[test]
+fn picks_the_left_number() {
+    let number: u8 = pick(3, 4, true);
+    assert_eq!(number, 3);
+}
+
+#[test]
+fn picks_the_right_character() {
+    let character: char = pick('a', 'b', false);
+    assert_eq!(character, 'b');
+}

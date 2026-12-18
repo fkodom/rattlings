@@ -1,0 +1,29 @@
+// A generic function is written once and works for many types. `<T>` after its name declares a
+// type parameter, and in the rest of the function `T` stands for whichever type the caller
+// picks. Below, one test picks `u8` and the other picks `char`.
+//
+// Rattle checks and proves the function once, for every `T` at the same time. So its body may
+// only do what can be done with a value of any type at all. Dropping isn't one of those things:
+// a type is linear unless it says otherwise, and a linear value can't just go out of scope.
+// `pick` returns one of its two values and lets the other go.
+//
+// A bound limits the types that a parameter stands for. It follows the parameter's name and a
+// colon: `<T: Drop>` allows only the types whose values can be dropped. Every `Copy` type is
+// one of those, so `u8` and `char` are.
+
+// TODO: Give the type parameter the bound that lets `pick` drop a `T`.
+pub fn pick<T>(left: T, right: T, takes_left: bool) -> T {
+    if takes_left { left } else { right }
+}
+
+#[test]
+fn picks_the_left_number() {
+    let number: u8 = pick(3, 4, true);
+    assert_eq!(number, 3);
+}
+
+#[test]
+fn picks_the_right_character() {
+    let character: char = pick('a', 'b', false);
+    assert_eq!(character, 'b');
+}

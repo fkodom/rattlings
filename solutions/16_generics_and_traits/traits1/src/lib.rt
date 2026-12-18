@@ -1,0 +1,44 @@
+// With its `impl` block, a `Polygon` is a `Shape` too. So `sides` can be called on one, and
+// generic code with a `Shape` bound accepts it.
+
+pub trait Shape {
+    fn sides(&self) -> u8;
+}
+
+/// It has no fields, so `Triangle` is the type and also its only value.
+#[derive(Drop)]
+pub struct Triangle;
+
+impl Shape for Triangle {
+    fn sides(&self) -> u8 {
+        3
+    }
+}
+
+#[derive(Drop)]
+pub struct Polygon {
+    sides: u8,
+}
+
+impl Shape for Polygon {
+    fn sides(&self) -> u8 {
+        self.sides
+    }
+}
+
+pub fn has_more_sides<A: Shape, B: Shape>(one: &A, other: &B) -> bool {
+    one.sides() > other.sides()
+}
+
+#[test]
+fn a_hexagon_has_six_sides() {
+    let hexagon = Polygon { sides: 6 };
+    assert_eq!(hexagon.sides(), 6);
+}
+
+#[test]
+fn a_hexagon_has_more_sides_than_a_triangle() {
+    let hexagon = Polygon { sides: 6 };
+    let triangle = Triangle;
+    assert!(has_more_sides(&hexagon, &triangle));
+}

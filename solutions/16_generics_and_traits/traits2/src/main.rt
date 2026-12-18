@@ -1,0 +1,51 @@
+// Each impl defines `side_count`, and so says what the trait's clause means for its type. The
+// build proves that each `sides` returns it, and `main` learns it through `sides_of`: 5 for
+// the pentagon and 3 for the triangle.
+//
+// Nothing here is marked `#[total]`. On a generic function, that mark also assumes that `T`'s
+// methods are total, which is more than this exercise needs.
+
+trait Shape {
+    ghost side_count: { Self → ℕ };
+
+    fn sides(&self) -> u8
+        ensures { result ≡ side_count self.now };
+}
+
+#[derive(Drop)]
+struct Polygon {
+    sides: u8,
+}
+
+impl Shape for Polygon {
+    ghost side_count = { λ it. it.sides };
+
+    fn sides(&self) -> u8 {
+        self.sides
+    }
+}
+
+#[derive(Drop)]
+struct Triangle;
+
+impl Shape for Triangle {
+    ghost side_count = { λ _. 3 };
+
+    fn sides(&self) -> u8 {
+        3
+    }
+}
+
+fn sides_of<T: Shape>(shape: &T) -> u8
+    ensures { result ≡ T-Shape.side_count shape.now }
+{
+    shape.sides()
+}
+
+fn main() -> u8
+    ensures { result ≡ 8 }
+{
+    let pentagon = Polygon { sides: 5 };
+    let triangle = Triangle;
+    sides_of(&pentagon) + sides_of(&triangle)
+}

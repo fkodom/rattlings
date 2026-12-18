@@ -1,0 +1,36 @@
+// `impl<T>` declares the type parameter, and `Pair<T>` uses it. So the block's methods are
+// there for every `Pair`, whatever it holds.
+
+#[derive(Drop)]
+pub struct Pair<T> {
+    first: T,
+    second: T,
+}
+
+impl<T> Pair<T> {
+    pub fn new(first: T, second: T) -> Pair<T> {
+        Pair { first, second }
+    }
+
+    /// The same two values, the other way round.
+    pub fn swap(self) -> Pair<T> {
+        let Pair { first, second } = self;
+        Pair { first: second, second: first }
+    }
+}
+
+#[test]
+fn swaps_two_numbers() {
+    let pair: Pair<u8> = Pair::new(1, 2);
+    let swapped = pair.swap();
+    assert_eq!(swapped.first, 2);
+    assert_eq!(swapped.second, 1);
+}
+
+#[test]
+fn swaps_two_characters() {
+    let pair: Pair<char> = Pair::new('a', 'b');
+    let swapped = pair.swap();
+    assert_eq!(swapped.first, 'b');
+    assert_eq!(swapped.second, 'a');
+}

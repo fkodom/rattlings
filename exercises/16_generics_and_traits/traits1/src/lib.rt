@@ -1,0 +1,47 @@
+// A trait names something that several types can do, without saying how. `Shape` has one
+// method, and the trait gives only its header.
+//
+// A block `impl Shape for Triangle` says how one type does it, with a body for each of the
+// trait's methods. From then on, `sides` can be called on a `Triangle`.
+//
+// A trait can also be a bound, as `Drop` was in `generics1`. `has_more_sides` is generic, and
+// its bounds `A: Shape` and `B: Shape` are what let it call `sides` on two values whose types it
+// doesn't know.
+
+pub trait Shape {
+    fn sides(&self) -> u8;
+}
+
+/// It has no fields, so `Triangle` is the type and also its only value.
+#[derive(Drop)]
+pub struct Triangle;
+
+impl Shape for Triangle {
+    fn sides(&self) -> u8 {
+        3
+    }
+}
+
+#[derive(Drop)]
+pub struct Polygon {
+    sides: u8,
+}
+
+// TODO: Implement `Shape` for `Polygon`, which has as many sides as its field says.
+
+pub fn has_more_sides<A: Shape, B: Shape>(one: &A, other: &B) -> bool {
+    one.sides() > other.sides()
+}
+
+#[test]
+fn a_hexagon_has_six_sides() {
+    let hexagon = Polygon { sides: 6 };
+    assert_eq!(hexagon.sides(), 6);
+}
+
+#[test]
+fn a_hexagon_has_more_sides_than_a_triangle() {
+    let hexagon = Polygon { sides: 6 };
+    let triangle = Triangle;
+    assert!(has_more_sides(&hexagon, &triangle));
+}
