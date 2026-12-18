@@ -1,0 +1,39 @@
+// Fast code is easy to get subtly wrong. So this chapter works in two steps. First say what a
+// function should compute, in the plainest way there is, and write code that follows it step
+// by step. Only then make the code fast, under the same contract.
+//
+// The plain way to say it is a spec. `specs/Lib.antt` defines `all_below limit items`, which
+// is `true` if every number of the list is below the limit. It takes the list one number at a
+// time: an empty list passes, and a longer one passes if its first number is below the limit
+// and the rest of it passes. Nobody would run that definition, but anybody can read it and
+// agree that it says the right thing.
+//
+// `all_below_plain` is the plain version. Its `ensures` says that it returns exactly what the
+// spec says, and it visits the numbers in the spec's order, with a flag for the answer so far.
+//
+// The loop's invariant is in `proofs/Invariants.antt`. Read it before you write the loop's
+// body: it says how the flag has to stand at the start of every turn. As handed out, the body
+// is empty. A turn that meets a number at or above the limit then leaves the flag as it was,
+// which doesn't keep the invariant, so the build fails.
+
+#[total]
+pub fn all_below_plain(items: &[u32], limit: u32) -> bool
+    ensures { result ≡ specs.all_below limit items.now }
+{
+    let mut all = true;
+    for &x in items {
+        // TODO: Do for `x` what the spec's last line does for the first number of a list: if
+        // `x` isn't below the limit, the slice doesn't pass, so set the flag to `false`.
+    }
+    all
+}
+
+#[test]
+fn every_number_is_below() {
+    assert!(all_below_plain(&[3, 9, 4], 10));
+}
+
+#[test]
+fn one_number_is_not() {
+    assert!(!all_below_plain(&[3, 12, 4], 10));
+}

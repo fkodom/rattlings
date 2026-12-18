@@ -1,0 +1,10 @@
+-- This chapter's spec: whether every number of a list is below a limit.
+--
+-- An empty list passes. A longer one passes if its first number is below the limit, which is
+-- what `ltb x limit` tests, and the rest of the list passes too.
+
+from RattleGenerated.Prelude use Bool, List, [], ltb, true, ℕ, ◌&&◌, ◌∷◌
+
+abbrev pub all_below : ℕ → List ℕ → Bool
+all_below _ [] = true
+all_below limit (x ∷ rest) = ltb x limit && all_below limit rest

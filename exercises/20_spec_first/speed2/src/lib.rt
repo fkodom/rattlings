@@ -1,0 +1,40 @@
+// The plain version of the last exercise visits every number, even after it has met one that
+// settles the answer. This version returns at the first number that isn't below the limit.
+//
+// Look at its `ensures`: it is the plain version's, character for character. A caller never
+// sees a function's body, only its contract. So whatever calls the plain version can call
+// this one instead, and its own proof stays as it is.
+//
+// What does change is this function's own proof. The flag is gone, so the plain version's
+// invariant can't even be written here. This loop keeps a simpler fact: as long as it runs,
+// every number so far was below the limit, so the answer for the whole slice is the answer
+// for the numbers still to come.
+//
+// That invariant is yours to write, in `proofs/Invariants.antt`. As handed out it is `⊤`, the
+// claim that is always true. It tells the build nothing about the numbers so far, so neither
+// `false` nor `true` can be proved to be what the spec says. This file needs no change.
+//
+// Once the build passes, try `>` in place of `>=` below. Neither test would notice, but the
+// build does, since the spec doesn't share the mistake.
+
+#[total]
+pub fn all_below_fast(items: &[u32], limit: u32) -> bool
+    ensures { result ≡ specs.all_below limit items.now }
+{
+    for &x in items {
+        if x >= limit {
+            return false;
+        }
+    }
+    true
+}
+
+#[test]
+fn every_number_is_below() {
+    assert!(all_below_fast(&[3, 9, 4], 10));
+}
+
+#[test]
+fn one_number_is_not() {
+    assert!(!all_below_fast(&[3, 12, 4], 10));
+}

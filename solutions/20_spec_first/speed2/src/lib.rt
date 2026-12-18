@@ -1,0 +1,24 @@
+// The fast version has the plain version's contract, character for character, so no caller's
+// proof changes. Only its own proof is new: a loop without a flag has another invariant.
+
+#[total]
+pub fn all_below_fast(items: &[u32], limit: u32) -> bool
+    ensures { result ≡ specs.all_below limit items.now }
+{
+    for &x in items {
+        if x >= limit {
+            return false;
+        }
+    }
+    true
+}
+
+#[test]
+fn every_number_is_below() {
+    assert!(all_below_fast(&[3, 9, 4], 10));
+}
+
+#[test]
+fn one_number_is_not() {
+    assert!(!all_below_fast(&[3, 12, 4], 10));
+}

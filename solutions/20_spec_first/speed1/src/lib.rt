@@ -1,0 +1,25 @@
+// The spec is the claim, and the plain version follows it one number at a time. The build
+// proves that the two agree for every slice and every limit, which no test could show.
+
+#[total]
+pub fn all_below_plain(items: &[u32], limit: u32) -> bool
+    ensures { result ≡ specs.all_below limit items.now }
+{
+    let mut all = true;
+    for &x in items {
+        if x >= limit {
+            all = false;
+        }
+    }
+    all
+}
+
+#[test]
+fn every_number_is_below() {
+    assert!(all_below_plain(&[3, 9, 4], 10));
+}
+
+#[test]
+fn one_number_is_not() {
+    assert!(!all_below_plain(&[3, 12, 4], 10));
+}

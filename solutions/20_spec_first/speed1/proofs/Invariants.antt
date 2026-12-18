@@ -1,0 +1,21 @@
+-- The invariant of the loop in `all_below_plain`: a fact that holds at the start of every turn.
+--
+-- `now` has the function's variables as they are at that moment. `now.all` is the flag,
+-- `now.x-iterator` is the list of the numbers that the loop hasn't visited yet, and
+-- `now.items.now` is the whole slice.
+--
+-- The invariant says: the flag so far, and (`&&`) what the spec says of the numbers still to
+-- come, together are equal to (`≡`) what the spec says of the whole slice.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.speed1.crate.given use all_below_plain-given
+from Rattle.speed1.specs use all_below
+from RattleGenerated.Prelude use ◌&&◌, ◌≡◌
+
+abbrev pub all_below_plain {𝓁} : all_below_plain-given {𝓁, _}
+all_below_plain = record {
+  loop-x = λ now.
+      (now.all && all_below now.limit now.x-iterator) ≡ all_below now.limit now.items.now;
+}

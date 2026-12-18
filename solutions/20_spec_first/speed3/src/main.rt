@@ -1,0 +1,43 @@
+// A caller is proved from its callees' contracts alone. With the same contract, word for word,
+// the fast version can stand in for the plain one, and no caller's proof changes.
+
+#[total]
+fn all_below_plain(items: &[u32], limit: u32) -> bool
+    ensures { result ≡ specs.all_below limit items.now }
+{
+    let mut all = true;
+    for &x in items {
+        if x >= limit {
+            all = false;
+        }
+    }
+    all
+}
+
+#[total]
+fn all_below_fast(items: &[u32], limit: u32) -> bool
+    ensures { result ≡ specs.all_below limit items.now }
+{
+    for &x in items {
+        if x >= limit {
+            return false;
+        }
+    }
+    true
+}
+
+/// Exits with 1 if the calm readings pass and the wild ones don't.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 1 }
+{
+    let calm: [u32; 3] = [3, 9, 4];
+    let wild: [u32; 3] = [3, 12, 4];
+    if !all_below_fast(&calm, 10) {
+        return 0;
+    }
+    if all_below_plain(&wild, 10) {
+        return 0;
+    }
+    1
+}

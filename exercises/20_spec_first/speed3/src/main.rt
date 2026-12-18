@@ -1,0 +1,58 @@
+// This program has both versions, and a caller. `main` checks two arrays of readings, and
+// claims that it exits with 1, which is what the spec says of those arrays.
+//
+// The build proves a caller from its callees' contracts alone. `main` was proved when it
+// called the plain version twice. Then its first call was changed to the fast version, whose
+// author had written a contract of their own: if the result is `true`, the slice passes. (In
+// a clause, `P → Q` reads "if P holds, then Q holds too".) That much is true of the fast
+// version, and the build proves it. But it says nothing of a result of `false`, so `main`
+// can't rule out that its first test fails, and its own proof no longer goes through.
+//
+// The cure isn't to change `main`. Give the fast version the contract of the plain one, word
+// for word. Then every caller's proof stands as it did, whichever version it calls.
+//
+// Once the build passes, swap the two names in `main` and build again. The proof never
+// depended on which body runs.
+
+#[total]
+fn all_below_plain(items: &[u32], limit: u32) -> bool
+    ensures { result ≡ specs.all_below limit items.now }
+{
+    let mut all = true;
+    for &x in items {
+        if x >= limit {
+            all = false;
+        }
+    }
+    all
+}
+
+// TODO: The `ensures` of `all_below_fast` says less than the plain version's. Replace it with
+// the plain version's `ensures`, word for word.
+#[total]
+fn all_below_fast(items: &[u32], limit: u32) -> bool
+    ensures { result ≡ true → specs.all_below limit items.now ≡ true }
+{
+    for &x in items {
+        if x >= limit {
+            return false;
+        }
+    }
+    true
+}
+
+/// Exits with 1 if the calm readings pass and the wild ones don't.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 1 }
+{
+    let calm: [u32; 3] = [3, 9, 4];
+    let wild: [u32; 3] = [3, 12, 4];
+    if !all_below_fast(&calm, 10) {
+        return 0;
+    }
+    if all_below_plain(&wild, 10) {
+        return 0;
+    }
+    1
+}

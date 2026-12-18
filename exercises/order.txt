@@ -78,3 +78,6 @@
 19_verified_programs/programs1
 19_verified_programs/programs2
 19_verified_programs/programs3
+20_spec_first/speed1
+20_spec_first/speed2
+20_spec_first/speed3

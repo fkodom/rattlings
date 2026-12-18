@@ -1,0 +1,19 @@
+-- The invariants of the two loops, as in the last two exercises.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.speed3.crate.given use all_below_fast-given, all_below_plain-given
+from Rattle.speed3.specs use all_below
+from RattleGenerated.Prelude use ◌&&◌, ◌≡◌
+
+abbrev pub all_below_plain {𝓁} : all_below_plain-given {𝓁, _}
+all_below_plain = record {
+  loop-x = λ now.
+      (now.all && all_below now.limit now.x-iterator) ≡ all_below now.limit now.items.now;
+}
+
+abbrev pub all_below_fast {𝓁} : all_below_fast-given {𝓁, _}
+all_below_fast = record {
+  loop-x = λ now. all_below now.limit now.x-iterator ≡ all_below now.limit now.items.now;
+}

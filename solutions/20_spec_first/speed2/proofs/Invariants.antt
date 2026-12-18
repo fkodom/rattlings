@@ -1,0 +1,19 @@
+-- The invariant of the loop in `all_below_fast`: a fact that holds at the start of every turn.
+--
+-- `now` has the function's variables as they are at that moment. `now.limit` is the limit,
+-- `now.x-iterator` is the list of the numbers that the loop hasn't visited yet, and
+-- `now.items.now` is the whole slice. `all_below` is the spec, and `≡` means "is equal to".
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.speed2.crate.given use all_below_fast-given
+from Rattle.speed2.specs use all_below
+from RattleGenerated.Prelude use ⊤, ◌≡◌
+
+-- While the loop runs, every number so far was below the limit. So what the spec says of the
+-- numbers still to come is what it says of the whole slice.
+abbrev pub all_below_fast {𝓁} : all_below_fast-given {𝓁, _}
+all_below_fast = record {
+  loop-x = λ now. all_below now.limit now.x-iterator ≡ all_below now.limit now.items.now;
+}
