@@ -1,0 +1,30 @@
+// Every value has one owner: the variable that holds it. Passing a value to a function moves
+// it. The function's parameter becomes its owner, and the caller's variable can't be used any
+// more. `Drop` doesn't change that. It only says what happens to a value when its owner's
+// scope ends.
+//
+// To use a value and still keep it, lend it. `&book` makes a reference to the book, which lets
+// a function read the book while the caller stays its owner. This is called borrowing. The
+// type of such a reference is `&Book`, and a field is read through it as before: `book.pages`.
+//
+// The test below hands its book to `is_long` and then reads it again. By then the book has
+// moved away, so the build fails.
+
+#[derive(Drop)]
+pub struct Book {
+    pub pages: u16,
+}
+
+// TODO: This function takes the whole book, though it only looks at it. Make it borrow the
+// book instead, by giving `book` the type `&Book`.
+pub fn is_long(book: Book) -> bool {
+    book.pages > 300
+}
+
+#[test]
+fn the_book_is_still_there() {
+    let book = Book { pages: 412 };
+    // TODO: Lend the book to `is_long`, with a `&` in front of `book`.
+    assert!(is_long(book));
+    assert_eq!(book.pages, 412);
+}

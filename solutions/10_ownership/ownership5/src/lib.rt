@@ -1,0 +1,20 @@
+// A `Point` is `Copy` now. So `mirror(point)` gets a copy, and the test still has its own point.
+
+#[derive(Clone, Copy)]
+pub struct Point {
+    pub x: u8,
+    pub y: u8,
+}
+
+/// The point with its two numbers swapped.
+pub fn mirror(point: Point) -> Point {
+    Point { x: point.y, y: point.x }
+}
+
+#[test]
+fn the_point_is_still_there() {
+    let point = Point { x: 2, y: 5 };
+    let mirrored = mirror(point);
+    assert_eq!(mirrored.x, 5);
+    assert_eq!(point.x, 2);
+}

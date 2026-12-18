@@ -1,0 +1,35 @@
+// Numbers never seemed to move. After `let b = a;` both `a` and `b` can be used, and a number
+// that was passed to a function is still there afterwards. That's because the number types are
+// `Copy`. A value of a `Copy` type is copied wherever another value would move, so the
+// original stays usable. It may also go out of scope, so a `Copy` type needs no `Drop`.
+//
+// A struct can be `Copy` too, if every one of its fields is. It asks for that with
+// `#[derive(Clone, Copy)]` on the line above it. The two go together: `Clone` gives a type the
+// method `clone()`, which copies a value on request, and Rattle wants it of every `Copy` type.
+//
+// `Copy` suits small, plain values such as a point or a color. It wouldn't suit a ticket: one
+// that anybody can copy isn't worth much.
+//
+// The test below passes its point to `mirror` and reads it afterwards. A `Point` isn't `Copy`
+// yet, so the point has moved away by then, and the build fails.
+
+// TODO: Make `Point` a `Copy` type. It needs no `Drop` then. Leave `mirror` and the test as
+// they are.
+#[derive(Drop)]
+pub struct Point {
+    pub x: u8,
+    pub y: u8,
+}
+
+/// The point with its two numbers swapped.
+pub fn mirror(point: Point) -> Point {
+    Point { x: point.y, y: point.x }
+}
+
+#[test]
+fn the_point_is_still_there() {
+    let point = Point { x: 2, y: 5 };
+    let mirrored = mirror(point);
+    assert_eq!(mirrored.x, 5);
+    assert_eq!(point.x, 2);
+}

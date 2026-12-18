@@ -1,0 +1,48 @@
+// `&` lends a value for reading. `&mut` lends it for changing: a function that takes a
+// `&mut Counter` can write to its caller's counter. Only a variable that was made with
+// `let mut` can be lent this way, and only to one borrower at a time.
+//
+// What a reference points to can change, so a clause has to say which moment it means.
+//
+// - For `counter: &Counter`, a clause writes `counter.now` for the counter itself. `count_of`
+//   below speaks of `counter.now.count`.
+// - For `counter: &mut Counter`, `counter.old` is the counter as it is when the function is
+//   called, and `counter.new` is the counter as the function leaves it.
+//
+// So "this function adds 5 to the count" would be `counter.new.count ≡ counter.old.count + 5`.
+//
+// `add_one` says what it needs of the old counter, and nothing about the new one. A caller
+// never sees a function's body. So for all that `main` knows, its counter may hold any number
+// after the call, and it can't prove its claim.
+
+#[derive(Drop)]
+struct Counter {
+    count: u8,
+}
+
+/// What the counter stands at.
+#[total]
+fn count_of(counter: &Counter) -> u8
+    ensures { result ≡ counter.now.count }
+{
+    counter.count
+}
+
+// TODO: Give `add_one` an `ensures` clause, below its `requires`, which says that the new
+// count is the old count plus 1.
+/// Counts one more.
+#[total]
+fn add_one(counter: &mut Counter)
+    requires { counter.old.count < 255 }
+{
+    counter.count += 1;
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 8 }
+{
+    let mut counter = Counter { count: 7 };
+    add_one(&mut counter);
+    count_of(&counter)
+}

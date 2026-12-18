@@ -1,0 +1,28 @@
+// Most values aren't like tickets. A player's score or a point on a map is plain data, and
+// nothing is lost when a program is done with one. Taking each such value apart, only to be
+// rid of it, would be a chore.
+//
+// `#[derive(Drop)]` on the line above a type gives that type `Drop`. Its values may then go
+// out of scope. Rattle drops them there, which means that it clears them away, with whatever
+// they hold. This is the usual choice for a struct or an enum, and it's what Rust does for
+// every type without being asked.
+//
+// So the author of a type decides. With no `Drop`, the build makes sure that each value is
+// used up. With `Drop`, a value may also be left behind.
+//
+// `Player` below has no `Drop` yet. `main` reads one field of a player and has no more use for
+// it, so the build fails where the player goes out of scope.
+
+// TODO: Give `Player` `Drop`, so that a player may go out of scope.
+struct Player {
+    score: u8,
+    lives: u8,
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 3 }
+{
+    let player = Player { score: 7, lives: 3 };
+    player.lives
+}

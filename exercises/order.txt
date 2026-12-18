@@ -39,3 +39,8 @@
 09_enums/enums1
 09_enums/enums2
 09_enums/enums3
+10_ownership/ownership1
+10_ownership/ownership2
+10_ownership/ownership3
+10_ownership/ownership4
+10_ownership/ownership5

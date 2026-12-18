@@ -1,0 +1,33 @@
+// `add_one`'s clause ties the counter that it leaves, `counter.new`, to the one that it was
+// given, `counter.old`. From that, `main` proves that 7 has become 8.
+
+#[derive(Drop)]
+struct Counter {
+    count: u8,
+}
+
+/// What the counter stands at.
+#[total]
+fn count_of(counter: &Counter) -> u8
+    ensures { result ≡ counter.now.count }
+{
+    counter.count
+}
+
+/// Counts one more.
+#[total]
+fn add_one(counter: &mut Counter)
+    requires { counter.old.count < 255 }
+    ensures { counter.new.count ≡ counter.old.count + 1 }
+{
+    counter.count += 1;
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 8 }
+{
+    let mut counter = Counter { count: 7 };
+    add_one(&mut counter);
+    count_of(&counter)
+}

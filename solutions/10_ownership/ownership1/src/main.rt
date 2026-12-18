@@ -1,0 +1,16 @@
+// The pattern names every field of the ticket, so it uses the ticket up. Nothing is left to go
+// out of scope but `seat`, which is a number.
+
+/// A ticket for one seat.
+struct Ticket {
+    seat: u8,
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 12 }
+{
+    let ticket = Ticket { seat: 12 };
+    let Ticket { seat } = ticket;
+    seat
+}

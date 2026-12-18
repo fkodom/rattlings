@@ -1,0 +1,18 @@
+// `&book` lends the book. `is_long` reads it through the reference, and the test stays its
+// owner, so it can read it again.
+
+#[derive(Drop)]
+pub struct Book {
+    pub pages: u16,
+}
+
+pub fn is_long(book: &Book) -> bool {
+    book.pages > 300
+}
+
+#[test]
+fn the_book_is_still_there() {
+    let book = Book { pages: 412 };
+    assert!(is_long(&book));
+    assert_eq!(book.pages, 412);
+}

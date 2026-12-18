@@ -1,0 +1,15 @@
+// With `Drop`, a `Player` may go out of scope. Rattle drops this one at the end of `main`.
+
+#[derive(Drop)]
+struct Player {
+    score: u8,
+    lives: u8,
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 3 }
+{
+    let player = Player { score: 7, lives: 3 };
+    player.lives
+}

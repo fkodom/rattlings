@@ -1,0 +1,32 @@
+// In Rattle, a value can't just be forgotten. A struct such as `Ticket` below is linear, which
+// means that each of its values has to be used up exactly once. A variable goes out of scope
+// at the `}` that ends its block. If its value hasn't been used up by then, the build fails.
+// So Rattle finds the ticket that nobody collected. (Rust would quietly throw it away.)
+//
+// Reading a field doesn't use a value up: after `ticket.seat`, the whole ticket is still
+// there. A `let` with a pattern that names every field does use it up:
+//
+//     let Ticket { seat } = ticket;
+//
+// This takes the ticket apart. From here on there is no `ticket`, only a variable `seat` that
+// holds what its field held.
+//
+// The structs of the last chapters had `#[derive(Drop)]` above them, which lets a value go out
+// of scope after all. `Ticket` leaves that out on purpose, since a ticket is there to be
+// handed in. So the way to mend this program is to use the ticket, and not to change its type.
+
+/// A ticket for one seat.
+struct Ticket {
+    seat: u8,
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 12 }
+{
+    let ticket = Ticket { seat: 12 };
+    // TODO: This reads the seat, but the ticket itself is never used up. Take the ticket apart
+    // with a pattern instead, and give back the `seat` that the pattern names. Leave the
+    // struct as it is.
+    ticket.seat
+}
