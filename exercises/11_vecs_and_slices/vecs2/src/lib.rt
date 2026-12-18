@@ -1,0 +1,31 @@
+// A function that reads its parameter by position can't count pushes. Its caller made the
+// vector, and a function is proved without a look at its callers. So of `items[position]`
+// below, the build knows neither the length nor the position, and the goal stays open.
+//
+// The function has to ask for a position that is in bounds, with a `requires` clause. To a
+// clause, a vector is the list of its values. For a parameter `items: &Vec<u8>` that list is
+// `items.now`, and `length items.now` is how many values it has. As with every function in a
+// clause, `length` takes its argument after a space, with no parentheses.
+//
+// The goal then moves to each caller, which knows what it pushed.
+//
+// A position has the type `usize`. That is an unsigned integer as wide as the computer's
+// addresses, so that it can count whatever fits in memory.
+
+// For 64-bit Linux only. Without this line, each goal must also hold where a `usize` has 32 bits.
+#![targets("x86_64-linux")]
+
+// TODO: Give `pick` a `requires` clause, which says that `position` is less than the length of
+// `items`.
+/// The value at `position`.
+pub fn pick(items: &Vec<u8>, position: usize) -> u8 {
+    items[position]
+}
+
+#[test]
+fn picks_the_second() {
+    let mut items: Vec<u8> = Vec::new();
+    items.push(4);
+    items.push(9);
+    assert_eq!(pick(&items, 1), 9);
+}

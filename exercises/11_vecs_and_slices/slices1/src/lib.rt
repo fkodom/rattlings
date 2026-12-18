@@ -1,0 +1,42 @@
+// A slice is a reference to a row of values that lie somewhere else: in an array, or in a
+// vector. Its type is `&[u8]` for values of type `u8`, and it says nothing of the length. So
+// one function can read arrays of any length, and vectors too. `&primes` lends a whole array
+// as a slice, and `&items` a whole vector. `len()` gives the length of a slice, as a `usize`.
+// A vector has that method too.
+//
+// The last exercise asked its callers for a position in bounds. This function can't do that:
+// its last test passes a position past the end, and expects 0 back. So the function has to
+// find out for itself when the program runs, by comparing the position with the length.
+//
+// As with the division in chapter 05, an `if` settles the goal. Inside the block of
+// `if position < items.len() { .. }`, the build knows that the position is in bounds.
+
+// For 64-bit Linux only. Without this line, each goal must also hold where a `usize` has 32 bits.
+#![targets("x86_64-linux")]
+
+/// The value at `position`, or 0 if `items` has no such position.
+pub fn value_or_zero(items: &[u8], position: usize) -> u8 {
+    // TODO: Read the value only if `position` is less than the slice's length, and give back 0
+    // otherwise.
+    items[position]
+}
+
+#[test]
+fn reads_an_array() {
+    let primes: [u8; 4] = [2, 3, 5, 7];
+    assert_eq!(value_or_zero(&primes, 2), 5);
+}
+
+#[test]
+fn reads_a_vector() {
+    let mut items: Vec<u8> = Vec::new();
+    items.push(4);
+    items.push(9);
+    assert_eq!(value_or_zero(&items, 1), 9);
+}
+
+#[test]
+fn gives_zero_past_the_end() {
+    let primes: [u8; 4] = [2, 3, 5, 7];
+    assert_eq!(value_or_zero(&primes, 4), 0);
+}

@@ -1,0 +1,20 @@
+// The clause proves that `items[position]` is in bounds. Each caller has to prove the clause:
+// in the test, that 1 is less than the length of a vector after two pushes.
+
+// For 64-bit Linux only. Without this line, each goal must also hold where a `usize` has 32 bits.
+#![targets("x86_64-linux")]
+
+/// The value at `position`.
+pub fn pick(items: &Vec<u8>, position: usize) -> u8
+    requires { position < length items.now }
+{
+    items[position]
+}
+
+#[test]
+fn picks_the_second() {
+    let mut items: Vec<u8> = Vec::new();
+    items.push(4);
+    items.push(9);
+    assert_eq!(pick(&items, 1), 9);
+}

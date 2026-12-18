@@ -44,3 +44,7 @@
 10_ownership/ownership3
 10_ownership/ownership4
 10_ownership/ownership5
+11_vecs_and_slices/vecs1
+11_vecs_and_slices/vecs2
+11_vecs_and_slices/slices1
+11_vecs_and_slices/slices2

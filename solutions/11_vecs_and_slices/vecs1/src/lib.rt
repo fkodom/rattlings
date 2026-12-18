@@ -1,0 +1,16 @@
+// After three pushes the list has three values, so the build can prove that position 2 is in
+// bounds. That the value there is 90 is left to the test, which checks it when it runs.
+
+/// The last of three scores.
+pub fn last_score() -> u8 {
+    let mut scores: Vec<u8> = Vec::new();
+    scores.push(70);
+    scores.push(85);
+    scores.push(90);
+    scores[2]
+}
+
+#[test]
+fn the_last_score_is_90() {
+    assert_eq!(last_score(), 90);
+}

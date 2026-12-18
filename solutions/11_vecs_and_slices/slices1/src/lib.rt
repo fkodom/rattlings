@@ -1,0 +1,30 @@
+// Inside the first block, the build knows that `position` is less than the slice's length, so
+// the read is in bounds. No caller has anything to prove.
+
+// For 64-bit Linux only. Without this line, each goal must also hold where a `usize` has 32 bits.
+#![targets("x86_64-linux")]
+
+/// The value at `position`, or 0 if `items` has no such position.
+pub fn value_or_zero(items: &[u8], position: usize) -> u8 {
+    if position < items.len() { items[position] } else { 0 }
+}
+
+#[test]
+fn reads_an_array() {
+    let primes: [u8; 4] = [2, 3, 5, 7];
+    assert_eq!(value_or_zero(&primes, 2), 5);
+}
+
+#[test]
+fn reads_a_vector() {
+    let mut items: Vec<u8> = Vec::new();
+    items.push(4);
+    items.push(9);
+    assert_eq!(value_or_zero(&items, 1), 9);
+}
+
+#[test]
+fn gives_zero_past_the_end() {
+    let primes: [u8; 4] = [2, 3, 5, 7];
+    assert_eq!(value_or_zero(&primes, 4), 0);
+}

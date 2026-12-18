@@ -1,0 +1,24 @@
+// `value_at` now says which value it gives back. In `main`, the list is 2, 3, 5 and 7, and the
+// build works out that its value at position 2 is 5.
+
+// For 64-bit Linux only. Without this line, each goal must also hold where a `usize` has 32 bits.
+#![targets("x86_64-linux")]
+
+ghost { from native.List use get_elem? };
+
+/// The value at `position`.
+#[total]
+fn value_at(items: &[u8], position: usize) -> u8
+    requires { position < length items.now }
+    ensures { get_elem? items.now position ≡ Some result }
+{
+    items[position]
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 5 }
+{
+    let primes: [u8; 4] = [2, 3, 5, 7];
+    value_at(&primes, 2)
+}

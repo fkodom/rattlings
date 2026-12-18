@@ -1,0 +1,32 @@
+// An array's length is fixed when the array is made. A `Vec`, short for vector, is a list that
+// can grow. `Vec::new()` makes an empty one, and `push` adds a value at its end. `Vec<u8>` is
+// the type of a vector of `u8`s.
+//
+// A position in square brackets reads a value, and positions start at 0. As with an array,
+// nothing checks the position when the program runs. Instead, the build has to prove that the
+// position is less than the vector's length. That goal's name starts with `in_bounds`.
+//
+// The build learns the length from contracts, as it learns everything about a call.
+// `Vec::new()` ensures that its result is the empty list. `push` ensures this, where `self` is
+// the vector and `value` is what was pushed:
+//
+//     self.new ≡ self.old ++ [ value ]
+//
+// To a clause, a vector is the list of its values, and `++` joins two lists into one. So the
+// clause says that the new vector is the old one with `value` added at its end. Each `push`
+// makes the list one longer, and the build keeps count.
+
+/// The last of three scores.
+pub fn last_score() -> u8 {
+    let mut scores: Vec<u8> = Vec::new();
+    scores.push(70);
+    scores.push(85);
+    // TODO: The last line reads a third score, at position 2, but only two scores were pushed.
+    // Push the third one here. It is 90.
+    scores[2]
+}
+
+#[test]
+fn the_last_score_is_90() {
+    assert_eq!(last_score(), 90);
+}

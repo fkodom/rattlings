@@ -1,0 +1,36 @@
+// A contract can also say what a list holds. In a clause, `get_elem? list i` is what `list`
+// has at position `i`. That is either `Some x`, which means "there is a value, and it is `x`",
+// or `None` for a position past the end. (Chapter 14 has more on these two.) So this clause
+//
+//     get_elem? items.now 0 ≡ Some result
+//
+// says that `items` has a value at position 0, and that the value is the function's result.
+//
+// The `?` is a part of the name `get_elem?`. A clause knows only a few names by itself, such
+// as `length`, and the line that starts with `ghost` below brings this one in.
+//
+// `value_at` asks for a position in bounds, but it promises nothing about the value that it
+// gives back. A caller never sees a function's body, so `main` can't prove which value it gets.
+
+// For 64-bit Linux only. Without this line, each goal must also hold where a `usize` has 32 bits.
+#![targets("x86_64-linux")]
+
+ghost { from native.List use get_elem? };
+
+// TODO: Give `value_at` an `ensures` clause, below its `requires`, which says that `items` has
+// a value at `position`, and that the value is the result.
+/// The value at `position`.
+#[total]
+fn value_at(items: &[u8], position: usize) -> u8
+    requires { position < length items.now }
+{
+    items[position]
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 5 }
+{
+    let primes: [u8; 4] = [2, 3, 5, 7];
+    value_at(&primes, 2)
+}
