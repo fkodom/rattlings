@@ -1,0 +1,47 @@
+// An `Option` has two cases, and a contract has to speak for both. This one uses `elim`, which
+// is how a clause takes a value apart by its cases, as `match` does in code. It has a case for
+// `Some`, with a name for the number inside, and a case for `None`.
+//
+// For `Some left` it says what `left` is. For `None` it says `⊤`, the claim that is always
+// true, and so no claim at all. A body may then return `None` whenever it likes. One that
+// always returned `None` would meet this contract.
+//
+// The body below is nearly right. It gives up in one case too many, and nothing in the
+// contract says when it may give up. `main` shows the problem: paying 5 from a budget of 5
+// leaves 0, so the answer should be `Some(0)`, but for all that the contract says, it could
+// be `None`.
+//
+// As before, strengthen the contract until `main` proves, and then fix the body that the
+// build refuses.
+
+// TODO: In the `ensures` of `left_after`, replace the `⊤` with what has to hold when the
+// answer is `None`: the budget is less than the cost.
+/// What is left of `budget` after paying `cost`, or `None` if the budget doesn't cover it.
+#[total]
+fn left_after(budget: u8, cost: u8) -> Option<u8>
+    ensures {
+        elim result [
+          | Some left ↦ left + cost ≡ budget
+          | None ↦ ⊤
+        ]
+    }
+{
+    // TODO: Once the contract says when `None` is allowed, the build refuses this test. A
+    // budget that is equal to the cost does cover it.
+    if budget <= cost {
+        None
+    } else {
+        Some(budget - cost)
+    }
+}
+
+/// Exits with 1 if a budget of 5 covers a cost of 5, and with 0 if it doesn't.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 1 }
+{
+    match left_after(5, 5) {
+        Some(_) => 1,
+        None => 0,
+    }
+}

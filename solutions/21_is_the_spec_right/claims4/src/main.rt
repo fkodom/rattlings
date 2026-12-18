@@ -1,0 +1,34 @@
+// A name in a clause's pattern matches anything, even if it is spelled like a constant. So the
+// pattern only gives the number a name, and `≡` compares it with the constant, which a clause
+// calls `types.FINE`.
+
+const LIMIT: u8 = 100;
+const FINE: u8 = 50;
+
+/// The fine for driving at `speed`: `Some(FINE)` above the limit, and `None` otherwise.
+#[total]
+fn fine_for(speed: u8) -> Option<u8>
+    ensures {
+        elim result [
+          | Some fine ↦ (fine ≡ types.FINE) × (speed > types.LIMIT)
+          | None ↦ speed ≤ types.LIMIT
+        ]
+    }
+{
+    if speed > LIMIT {
+        Some(FINE)
+    } else {
+        None
+    }
+}
+
+/// Exits with the fine for driving at 120.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 50 }
+{
+    match fine_for(120) {
+        Some(fine) => fine,
+        None => 0,
+    }
+}

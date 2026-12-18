@@ -81,3 +81,7 @@
 20_spec_first/speed1
 20_spec_first/speed2
 20_spec_first/speed3
+21_is_the_spec_right/claims1
+21_is_the_spec_right/claims2
+21_is_the_spec_right/claims3
+21_is_the_spec_right/claims4

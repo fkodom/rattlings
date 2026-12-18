@@ -1,0 +1,31 @@
+// A `requires` is a promise that every caller has to keep, and the build proves a function's
+// body only for the calls that keep it. So if no call can keep it, nothing is left to prove:
+// the function meets any `ensures`, whatever its body does. The body below divides the wrong
+// way round, by a number that may be 0, and the build accepts it.
+//
+// Such a contract is true and worthless. The one sign of it is at a caller, which can't prove
+// the `requires`. Here `main` can't: a number in a clause is never negative, so none is below
+// 0. The author meant to say that `count` is above 0, and turned the `<` around.
+//
+// Work in the order of the last exercise. Mend the `requires` until `main` proves, see the
+// build refuse the body, and then fix the body.
+
+// TODO: No number is below 0, so no caller can meet the `requires` of `share`. Make it say
+// that `count` is above 0.
+/// How much each of `count` people gets, if they share `total` evenly.
+#[total]
+fn share(total: u8, count: u8) -> u8
+    requires { count < 0 }
+    ensures { result ≡ total / count }
+{
+    // TODO: Once a caller can meet the `requires`, the build refuses this body. Divide the
+    // total by the count.
+    count / total
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 4 }
+{
+    share(12, 3)
+}

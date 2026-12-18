@@ -1,0 +1,17 @@
+// A contract that only bounds a result lets wrong code through. This one pins the result
+// down: it is one of the two numbers, and at least each of them.
+
+/// The larger of two numbers.
+#[total]
+fn larger(a: u8, b: u8) -> u8
+    ensures { ((result ≡ a) ⊎ (result ≡ b)) × (result ≥ a) × (result ≥ b) }
+{
+    if a < b { b } else { a }
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 7 }
+{
+    larger(3, 7)
+}

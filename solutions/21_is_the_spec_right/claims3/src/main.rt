@@ -1,0 +1,30 @@
+// A contract has to speak for each case of a result. With `⊤` for `None`, a body could give
+// up whenever it liked. Now `None` is allowed only if the budget is less than the cost.
+
+/// What is left of `budget` after paying `cost`, or `None` if the budget doesn't cover it.
+#[total]
+fn left_after(budget: u8, cost: u8) -> Option<u8>
+    ensures {
+        elim result [
+          | Some left ↦ left + cost ≡ budget
+          | None ↦ budget < cost
+        ]
+    }
+{
+    if budget < cost {
+        None
+    } else {
+        Some(budget - cost)
+    }
+}
+
+/// Exits with 1 if a budget of 5 covers a cost of 5, and with 0 if it doesn't.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 1 }
+{
+    match left_after(5, 5) {
+        Some(_) => 1,
+        None => 0,
+    }
+}

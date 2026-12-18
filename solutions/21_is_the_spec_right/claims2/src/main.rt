@@ -1,0 +1,18 @@
+// A caller can meet this `requires`, so the body is now proved for real calls. With a
+// `requires` that nothing can meet, any body would have passed.
+
+/// How much each of `count` people gets, if they share `total` evenly.
+#[total]
+fn share(total: u8, count: u8) -> u8
+    requires { count > 0 }
+    ensures { result ≡ total / count }
+{
+    total / count
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 4 }
+{
+    share(12, 3)
+}

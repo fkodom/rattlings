@@ -1,0 +1,65 @@
+// In a clause's pattern, a name that isn't a variant matches anything, and becomes a name for
+// it. That is how `Some left` names the number inside. But it goes for every name, also for
+// one that is spelled like a constant. `Some FINE` below doesn't mean "`Some` of the constant
+// `FINE`". It matches any `Some`, and calls the number inside `FINE`.
+//
+// So this contract says nothing about the amount of a fine, and the body gets the amount
+// wrong unnoticed. To say it, name what is inside with a pattern, as in `Some fine`, and then
+// compare: `fine ≡ types.FINE`. A clause sees a constant of the code as `types.` and its name.
+//
+// As before, mend the contract until `main` proves, and then fix the body that the build
+// refuses.
+//
+// This ends the chapter, so here is what a verified build claims, and what it doesn't. If the
+// parts of Rattle that have to be trusted are right, every run of a verified program
+//
+//   - has no undefined behavior, such as a read past the end of a slice, whatever its input;
+//   - meets `main`'s contract, and never panics if that contract says so;
+//   - comes to an end, if `main` is `#[total]`.
+//
+// It doesn't claim
+//
+//   - that a contract says what you meant. Nobody has to read the proofs, but somebody has to
+//     read the contracts and the specs that they use, as you have done in this chapter;
+//   - anything that no contract says, such as how long the program takes;
+//   - that the program gets anywhere. It may run out of memory or of stack at any moment, and
+//     stopping there breaks no contract. So run it as well;
+//   - that Rattle has no bugs of its own. It is a research preview with known holes, which
+//     `$RATTLE_HOME/rattle/docs/THREAT_MODEL.md` lists.
+
+const LIMIT: u8 = 100;
+const FINE: u8 = 50;
+
+// TODO: In the `ensures` of `fine_for`, `Some FINE` matches a fine of any amount. Change that
+// case so that it also says what the fine is: give the number inside a name of its own, and
+// say that it is equal to `types.FINE`. In a clause `×` means "and", and each side goes in
+// parentheses.
+/// The fine for driving at `speed`: `Some(FINE)` above the limit, and `None` otherwise.
+#[total]
+fn fine_for(speed: u8) -> Option<u8>
+    ensures {
+        elim result [
+          | Some FINE ↦ speed > types.LIMIT
+          | None ↦ speed ≤ types.LIMIT
+        ]
+    }
+{
+    if speed > LIMIT {
+        // TODO: Once the contract says what the fine is, the build refuses this line. The
+        // fine is always `FINE`.
+        Some(speed - LIMIT)
+    } else {
+        None
+    }
+}
+
+/// Exits with the fine for driving at 120.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 50 }
+{
+    match fine_for(120) {
+        Some(fine) => fine,
+        None => 0,
+    }
+}

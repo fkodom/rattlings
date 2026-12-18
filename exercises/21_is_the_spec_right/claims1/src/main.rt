@@ -1,0 +1,35 @@
+// A proof shows that code does what its contract says. It never shows that the contract says
+// what you meant. A contract that says too little is still true, so the build proves it
+// without complaint, even for code that is wrong.
+//
+// Each exercise of this chapter has such a contract, on a function whose body has a mistake
+// that the contract is too weak to notice. A caller brings the problem to light: `main`
+// claims what the function ought to give it, and the build can't prove that claim, since a
+// caller knows only the contract and never sees the body.
+//
+// So work in this order. First strengthen the contract until `main` proves. Then the build
+// refuses the function's body, which it accepted before. Fix that last.
+//
+// Here the contract only bounds the result from one side: `result ≥ a` says that it is at
+// least `a`. To pin the larger of two numbers down, say that the result is one of the two,
+// and that it is at least each of them. In a clause `×` means "and" and `⊎` means "or". Put
+// each part in parentheses, as in `((result ≡ a) ⊎ (result ≡ b)) × (result ≥ a)`.
+
+// TODO: Strengthen the `ensures` of `larger` until `main` proves. Say that the result is `a`
+// or `b`, and that it is at least `a`, and that it is at least `b`.
+/// The larger of two numbers.
+#[total]
+fn larger(a: u8, b: u8) -> u8
+    ensures { result ≥ a }
+{
+    // TODO: Once the contract says enough, the build refuses this body, which forgets `b`.
+    // Return the larger of the two.
+    a
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 7 }
+{
+    larger(3, 7)
+}
