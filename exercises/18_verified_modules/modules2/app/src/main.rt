@@ -1,0 +1,25 @@
+// This program is the client of the crate `parking` beside it. It's right as it stands, so
+// don't change it. This exercise's TODO is in `parking/src/lib.rt`: start there.
+//
+// `free_places` works for any garage that it's handed, so it can't know how often `enter` was
+// called on that one. All that it has is the contract of `cars`.
+
+use parking::Garage;
+
+/// How many of a garage's 10 places are free.
+#[total]
+fn free_places(garage: &Garage) -> u8
+    ensures { result ≡ 10 - garage.now }
+{
+    10 - garage.cars()
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 8 }
+{
+    let mut garage = Garage::new();
+    garage.enter();
+    garage.enter();
+    free_places(&garage)
+}

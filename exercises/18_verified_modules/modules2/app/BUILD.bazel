@@ -1,0 +1,9 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "app",
+    deps = [
+        "@rattle//library/std",
+        "//exercises/18_verified_modules/modules2/parking",
+    ],
+)

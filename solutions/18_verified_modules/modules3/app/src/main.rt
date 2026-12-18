@@ -1,0 +1,25 @@
+// This program is the client of the crate `parking` beside it. Its code is that of the last
+// exercise's client, letter for letter.
+//
+// Nothing here can tell what a `Garage` stores. Since `parking` keeps the contracts that it
+// had, this file proves as it did before.
+
+use parking::Garage;
+
+/// How many of a garage's 10 places are free.
+#[total]
+fn free_places(garage: &Garage) -> u8
+    ensures { result ≡ 10 - garage.now }
+{
+    10 - garage.cars()
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 8 }
+{
+    let mut garage = Garage::new();
+    garage.enter();
+    garage.enter();
+    free_places(&garage)
+}

@@ -72,3 +72,6 @@
 17_tests/tests2
 17_tests/tests3
 17_tests/tests4
+18_verified_modules/modules1
+18_verified_modules/modules2
+18_verified_modules/modules3

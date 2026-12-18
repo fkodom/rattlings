@@ -1,0 +1,49 @@
+// `app` is proved from this crate's contracts alone: no body, no field and no invariant. `enter`
+// now says exactly how many cars are inside after a call, so `app` knows that there are 2 after
+// two calls, and it proves just as it was.
+
+use std::marker::Model;
+
+/// A garage with 10 places.
+///
+/// As in the chapter on models, `#[total]` on a type is about dropping it: letting a `Garage`
+/// go out of scope ends and doesn't panic.
+#[derive(Drop)]
+#[total]
+pub struct Garage {
+    cars: u8,
+    ghost fits: { cars ≤ 10 },
+}
+
+// Every clause, here and in other crates, sees a `Garage` as the number of cars inside.
+impl Model for Garage {
+    ghost Value = { ℕ };
+    ghost Garage = { λ cars. cars };
+}
+
+impl Garage {
+    /// An empty garage.
+    #[total]
+    pub fn new() -> Garage
+        ensures { result ≡ 0 }
+    {
+        Garage { cars: 0 }
+    }
+
+    /// Lets one car in. The caller has to know that a place is free.
+    #[total]
+    pub fn enter(&mut self)
+        requires { self.old < 10 }
+        ensures { self.new ≡ self.old + 1 }
+    {
+        self.cars += 1;
+    }
+
+    /// How many cars are inside.
+    #[total]
+    pub fn cars(&self) -> u8
+        ensures { result ≡ self.now }
+    {
+        self.cars
+    }
+}

@@ -1,0 +1,64 @@
+// Part 3 is about proofs that take in more than one function. It starts with a module: a type
+// that keeps its inside to itself, and other code that uses it.
+//
+// This exercise has two crates. A crate is one library or one program, as in Rust: what one
+// `BUILD.bazel` builds. This crate, `parking`, is a library with one type. The program in `app`
+// beside it uses that type, and its `main` claims to exit with status 2.
+//
+// Rattle proves each crate apart. For `app`, all that it reads of this file is the contracts:
+// each method's header with its `requires` and `ensures`. It sees no body. And since the field
+// `cars` is private, it sees neither that nor the invariant `fits`. To `app`, a `Garage` is the
+// number that `impl Model` makes of it. This is the rule that a caller never sees a callee's
+// body, for a whole crate.
+//
+// So a contract can be true and still let a client down. `enter` has such a one: a body that
+// did nothing at all would keep it too. `app` can't learn from it that two cars are inside
+// after two calls, and the build stops at the goal `returns` of `app`'s `main`.
+
+use std::marker::Model;
+
+/// A garage with 10 places.
+///
+/// As in the chapter on models, `#[total]` on a type is about dropping it: letting a `Garage`
+/// go out of scope ends and doesn't panic.
+#[derive(Drop)]
+#[total]
+pub struct Garage {
+    cars: u8,
+    ghost fits: { cars ≤ 10 },
+}
+
+// Every clause, here and in other crates, sees a `Garage` as the number of cars inside.
+impl Model for Garage {
+    ghost Value = { ℕ };
+    ghost Garage = { λ cars. cars };
+}
+
+impl Garage {
+    /// An empty garage.
+    #[total]
+    pub fn new() -> Garage
+        ensures { result ≡ 0 }
+    {
+        Garage { cars: 0 }
+    }
+
+    /// Lets one car in. The caller has to know that a place is free.
+    #[total]
+    pub fn enter(&mut self)
+        requires { self.old < 10 }
+        // TODO: This clause only says that at most one car is added. Say exactly how many cars
+        // are inside after the call: one more than before. Leave `app` as it is.
+        ensures { self.new ≤ self.old + 1 }
+    {
+        self.cars += 1;
+    }
+
+    /// How many cars are inside.
+    #[total]
+    pub fn cars(&self) -> u8
+        ensures { result ≡ self.now }
+    {
+        self.cars
+    }
+}

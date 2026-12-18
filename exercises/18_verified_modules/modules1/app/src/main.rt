@@ -1,0 +1,17 @@
+// This program is the client of the crate `parking` beside it. It's right as it stands, so
+// don't change it. This exercise's TODO is in `parking/src/lib.rt`: start there.
+//
+// As in Rust, `use` brings a name in from another crate. That crate has to be among the `deps`
+// in this crate's `BUILD.bazel`.
+
+use parking::Garage;
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 2 }
+{
+    let mut garage = Garage::new();
+    garage.enter();
+    garage.enter();
+    garage.cars()
+}

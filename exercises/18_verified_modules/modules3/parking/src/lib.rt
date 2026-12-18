@@ -1,0 +1,59 @@
+// Clients know a module only by its contracts, so its inside is free to change. This garage's
+// author has begun such a change. It used to store how many cars are inside. Now it stores how
+// many places are free: the field is `free`, which starts at 10 and goes down.
+//
+// The contracts are those of the last exercise, word for word, and so is `app`, which you
+// won't touch. What has to move with the field is the model, the line that says which number
+// a `Garage` is to every clause. A contract speaks of that number, and never of a field, so
+// the same contracts can stay true of the new inside.
+//
+// The change is half done. `new` and `cars` are ready. But the model still says that the
+// number is the field itself, and `enter` has no body yet. So this crate's own proofs fail,
+// starting with `new`: it makes a garage with 10 places free, which the stale model reads as
+// 10 cars.
+
+use std::marker::Model;
+
+/// A garage with 10 places.
+#[derive(Drop)]
+#[total]
+pub struct Garage {
+    free: u8,
+    ghost fits: { free ≤ 10 },
+}
+
+// Every clause, here and in other crates, sees a `Garage` as the number of cars inside.
+impl Model for Garage {
+    ghost Value = { ℕ };
+    // TODO: This says that the number is the field as it is. The field now holds the free
+    // places, so work the number of cars out from it.
+    ghost Garage = { λ free. free };
+}
+
+impl Garage {
+    /// An empty garage.
+    #[total]
+    pub fn new() -> Garage
+        ensures { result ≡ 0 }
+    {
+        Garage { free: 10 }
+    }
+
+    /// Lets one car in. The caller has to know that a place is free.
+    #[total]
+    pub fn enter(&mut self)
+        requires { self.old < 10 }
+        ensures { self.new ≡ self.old + 1 }
+    {
+        // TODO: Let the car in, by changing `self.free`.
+    }
+
+    /// How many cars are inside.
+    #[total]
+    pub fn cars(&self) -> u8
+        ensures { result ≡ self.now }
+        ensures at_most_ten { result ≤ 10 }
+    {
+        10 - self.free
+    }
+}

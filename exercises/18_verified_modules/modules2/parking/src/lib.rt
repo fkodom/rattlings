@@ -1,0 +1,58 @@
+// A type's invariant is a fact about its private fields, so it stays inside the type's crate.
+// The methods below may assume `fits`, as any code that can see the fields may. Code in
+// another crate can't. To it, a `Garage` is a number, of which it knows only what contracts
+// say.
+//
+// `app` has a function `free_places`, which subtracts the number of cars from 10. That stays
+// at 0 or above only because a garage never holds more than 10 cars. This crate knows so, by
+// its invariant. `app` doesn't, and its build stops at a goal that starts with `overflow_sub`.
+//
+// A module shares such a fact by promising it. `cars` can have a second `ensures`, with a name
+// of your choice before its `{`, as in `ensures small { result ≤ 3 }`. Nothing in the body of
+// `cars` makes its result small. What proves such a clause is the invariant, which every
+// method that builds or changes a `Garage` has had to keep.
+
+use std::marker::Model;
+
+/// A garage with 10 places.
+#[derive(Drop)]
+#[total]
+pub struct Garage {
+    cars: u8,
+    ghost fits: { cars ≤ 10 },
+}
+
+// Every clause, here and in other crates, sees a `Garage` as the number of cars inside.
+impl Model for Garage {
+    ghost Value = { ℕ };
+    ghost Garage = { λ cars. cars };
+}
+
+impl Garage {
+    /// An empty garage.
+    #[total]
+    pub fn new() -> Garage
+        ensures { result ≡ 0 }
+    {
+        Garage { cars: 0 }
+    }
+
+    /// Lets one car in. The caller has to know that a place is free.
+    #[total]
+    pub fn enter(&mut self)
+        requires { self.old < 10 }
+        ensures { self.new ≡ self.old + 1 }
+    {
+        self.cars += 1;
+    }
+
+    /// How many cars are inside.
+    #[total]
+    pub fn cars(&self) -> u8
+        ensures { result ≡ self.now }
+        // TODO: Add a clause that passes on what the invariant says of `result`. Leave `app`
+        // as it is.
+    {
+        self.cars
+    }
+}

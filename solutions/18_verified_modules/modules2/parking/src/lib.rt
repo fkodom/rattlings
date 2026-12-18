@@ -1,0 +1,47 @@
+// `cars` now promises what the invariant says of its result. Nothing in its body makes the
+// number small: the clause is proved from `fits`, which stays private. Other crates never see
+// the invariant, and still get the fact that they need from it.
+
+use std::marker::Model;
+
+/// A garage with 10 places.
+#[derive(Drop)]
+#[total]
+pub struct Garage {
+    cars: u8,
+    ghost fits: { cars ≤ 10 },
+}
+
+// Every clause, here and in other crates, sees a `Garage` as the number of cars inside.
+impl Model for Garage {
+    ghost Value = { ℕ };
+    ghost Garage = { λ cars. cars };
+}
+
+impl Garage {
+    /// An empty garage.
+    #[total]
+    pub fn new() -> Garage
+        ensures { result ≡ 0 }
+    {
+        Garage { cars: 0 }
+    }
+
+    /// Lets one car in. The caller has to know that a place is free.
+    #[total]
+    pub fn enter(&mut self)
+        requires { self.old < 10 }
+        ensures { self.new ≡ self.old + 1 }
+    {
+        self.cars += 1;
+    }
+
+    /// How many cars are inside.
+    #[total]
+    pub fn cars(&self) -> u8
+        ensures { result ≡ self.now }
+        ensures at_most_ten { result ≤ 10 }
+    {
+        self.cars
+    }
+}

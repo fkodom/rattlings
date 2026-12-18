@@ -1,0 +1,47 @@
+// The garage now stores its free places, and its model works the number of cars out from them.
+// Each method is proved again, against the contract that it had before. So `app`, which knows
+// only those contracts, proves without a change.
+
+use std::marker::Model;
+
+/// A garage with 10 places.
+#[derive(Drop)]
+#[total]
+pub struct Garage {
+    free: u8,
+    ghost fits: { free ≤ 10 },
+}
+
+// Every clause, here and in other crates, sees a `Garage` as the number of cars inside.
+impl Model for Garage {
+    ghost Value = { ℕ };
+    ghost Garage = { λ free. 10 - free };
+}
+
+impl Garage {
+    /// An empty garage.
+    #[total]
+    pub fn new() -> Garage
+        ensures { result ≡ 0 }
+    {
+        Garage { free: 10 }
+    }
+
+    /// Lets one car in. The caller has to know that a place is free.
+    #[total]
+    pub fn enter(&mut self)
+        requires { self.old < 10 }
+        ensures { self.new ≡ self.old + 1 }
+    {
+        self.free -= 1;
+    }
+
+    /// How many cars are inside.
+    #[total]
+    pub fn cars(&self) -> u8
+        ensures { result ≡ self.now }
+        ensures at_most_ten { result ≤ 10 }
+    {
+        10 - self.free
+    }
+}
