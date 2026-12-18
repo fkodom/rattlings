@@ -1,0 +1,18 @@
+// Since an `if` has a value, it can stand wherever a value can, such as after the `=` of a
+// `let`. Then it needs an `else`: without one, there would be no value when the condition is false.
+
+pub fn ticket_price(is_weekend: bool) -> u8 {
+    // TODO: A ticket costs 20 on a weekend, and 15 on any other day.
+    let price = if is_weekend { 20 };
+    price
+}
+
+#[test]
+fn weekends_cost_more() {
+    assert_eq!(ticket_price(true), 20);
+}
+
+#[test]
+fn other_days_cost_less() {
+    assert_eq!(ticket_price(false), 15);
+}

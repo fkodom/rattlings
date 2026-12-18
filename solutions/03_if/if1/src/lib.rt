@@ -1,0 +1,30 @@
+// `if` runs its block only when its condition is true. An `else` block, if there is one, runs
+// otherwise. The condition has to be a `bool`, and comparisons such as `a > b` or `a == b` give one.
+
+pub fn bigger(a: i32, b: i32) -> i32 {
+    if a > b {
+        a
+    } else {
+        b
+    }
+}
+
+#[test]
+fn ten_is_bigger_than_eight() {
+    assert_eq!(bigger(10, 8), 10);
+}
+
+#[test]
+fn forty_two_is_bigger_than_thirty_two() {
+    assert_eq!(bigger(32, 42), 42);
+}
+
+#[test]
+fn equal_numbers() {
+    assert_eq!(bigger(42, 42), 42);
+}
+
+#[test]
+fn negative_numbers() {
+    assert_eq!(bigger(-9, -5), -5);
+}

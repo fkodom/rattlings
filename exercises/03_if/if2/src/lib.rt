@@ -1,0 +1,31 @@
+// `else if` adds another condition, and an `if` can have several. Its conditions are tried from
+// the top, and only the block of the first true one runs.
+//
+// An `if` is an expression: its value is that of the block that ran. So all of its blocks have
+// to give the same type.
+
+/// Sorts a temperature in degrees Celsius: 0 means cold, 1 means mild and 2 means hot.
+pub fn warmth(celsius: i8) -> u8 {
+    if celsius < 10 {
+        0
+    } else {
+        // TODO: This block gives a `bool` where the function needs a number. Replace it, so that
+        // temperatures below 25 are mild and the others are hot. You may add an `else if`.
+        true
+    }
+}
+
+#[test]
+fn freezing_is_cold() {
+    assert_eq!(warmth(-3), 0);
+}
+
+#[test]
+fn eighteen_is_mild() {
+    assert_eq!(warmth(18), 1);
+}
+
+#[test]
+fn twenty_five_is_hot() {
+    assert_eq!(warmth(25), 2);
+}
