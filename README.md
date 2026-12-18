@@ -64,9 +64,9 @@ This proves a small program that copies its input to its output, and then runs i
 
 ## The course
 
-🚧 This is the planned outline. No chapter is written yet, and the outline may change as they are.
+🚧 Every chapter below is written, but **the Rattle compiler hasn't checked any of them yet**. Each was modeled on Rattle's own checked examples, and we still expect a good share to need fixes once they are built. Until then, treat the exercises as a draft.
 
-The course has three parts and about 75 exercises. Every exercise is plain Rattle and passes only once its build has proved it, so verification is part of the course from the first program on.
+The course has three parts and 87 exercises. Every exercise is plain Rattle and passes only once its build has proved it, so verification is part of the course from the first program on.
 
 | # | Chapter | What it covers |
 |---|---|---|
@@ -97,11 +97,26 @@ The course has three parts and about 75 exercises. Every exercise is plain Rattl
 | 21 | Is the spec right? | Strengthening a contract until a planted bug no longer proves, and what a verified build does and doesn't claim |
 | 22 | Capstone | Verifying a small program end to end |
 
-Not planned yet: strings, hash maps, modules, iterators and closures, threads, writing IO contracts from scratch, async, unsafe code, SIMD and assembly.
+Not written yet: quizzes, and chapters on strings, hash maps, modules, iterators and closures, threads, writing IO contracts from scratch, async, unsafe code, SIMD and assembly.
 
 ## Doing the exercises
 
-🚧 The first chapter is still being written. Instructions for working through the exercises will be added here along with it.
+Run `./rattlings` from this repository. It checks the first exercise that you haven't finished, and says which folder it is in.
+
+```sh
+./rattlings               # check the next exercise
+./rattlings hint intro2   # show an exercise's hint
+./rattlings list          # list the exercises, and which of them are done
+./rattlings check intro2  # check one exercise again
+./rattlings reset intro2  # put an exercise back as it was
+```
+
+- **An exercise** is a folder such as `exercises/00_intro/intro2/`. Its code is in `src/main.rt` or `src/lib.rt`, and later exercises also have `specs/` and `proofs/`. Start with the comment at the top of the source file.
+- **What to change** is marked with `TODO`. Edit the file, and run `./rattlings` again.
+- **Done** means that the build passes, which in Rattle means that the exercise is proved, and that its tests pass if it has any. `./rattlings` then runs the program, if the exercise is one.
+- **Stuck?** Ask for the hint. If that isn't enough, `solutions/` has a solved copy of every exercise.
+
+The first check also proves Rattle's logic and standard library, so it takes a few minutes. `./rattlings` itself hasn't been run against a built compiler yet either.
 
 ## Further reading
 
@@ -114,10 +129,15 @@ Your Rattle checkout has all of these offline, in `$RATTLE_HOME/rattle/docs/` an
 
 ## Developing Rattlings
 
-Rattle ships two [Agent Skills](https://agentskills.io), `rattle` and `antt`, that teach AI models its syntax and proof workflow. We keep copies in [`.agents/skills/`](.agents/skills/) for writing the course material, with links to them in `.claude/skills/` for Claude Code. They refer to files in Rattle's repository, so set `RATTLE_HOME` first, and see [AGENTS.md](AGENTS.md) for the rest.
+[AGENTS.md](AGENTS.md) has the course's design, how to write an exercise, and what has and hasn't been checked. Two scripts check the course itself:
+
+- `tools/check-all.sh` builds every solution, and makes sure that every exercise fails as it is handed out.
+- `tools/check-specs.sh` checks an exercise's AnTT specs and lemmas with AnTT alone, which takes seconds and needs no compiler.
+
+Rattle ships two [Agent Skills](https://agentskills.io), `rattle` and `antt`, that teach AI models its syntax and proof workflow. We keep copies in [`.agents/skills/`](.agents/skills/) for writing the course material, with links to them in `.claude/skills/` for Claude Code. They refer to files in Rattle's repository, so set `RATTLE_HOME` first.
 
 ## License
 
-Rattlings is released under the [MIT License](LICENSE). The skills in `.agents/skills/` are copied from Rattle and stay under the Apache License 2.0; see the [LICENSE](.agents/skills/LICENSE) and [NOTICE](.agents/skills/NOTICE) files in that folder.
+Rattlings is released under the [MIT License](LICENSE). A few files come from Rattle and stay under the [Apache License 2.0](LICENSE-APACHE): the skills in `.agents/skills/`, and the exercises and build files that [NOTICE](NOTICE) lists.
 
 Rattlings is inspired by [Rustlings](https://github.com/rust-lang/rustlings).

@@ -24,9 +24,10 @@ The outline is [in the README](README.md#the-course). The maintainer agreed to i
 - **An exercise is a crate**: `exercises/NN_chapter/NAME/` holds `src/`, and `specs/` and `proofs/` once it needs them. `solutions/` mirrors that tree, and each exercise has a hint.
 - **Passing**: An exercise passes when its verified build succeeds and its `#[test]` functions pass. As handed to the learner, it has to fail.
 - **The runner**: A Bash script, `./rattlings`, with `next`, `check NAME`, `hint NAME`, `list` and `reset NAME`. Watch mode comes later.
-- **Size**: Three or four exercises in each chapter, about 75 in all, and a few quizzes.
+- **Size**: Three to five exercises in each chapter, 87 in all. The quizzes aren't written yet.
 - **Chapter 00** includes a `main` with a one-line claim about its exit status, which Part 3 returns to.
-- **Chapter 19** gives the learner a program's IO contract and has them complete the program.
+- **Chapter 18**'s exercises are two crates each, a library and the program that uses it, as Rattle's `set` is.
+- **Chapter 19** gives the learner a program's IO contract and has them complete the program. Its claim, specs and proofs are Rattle's own `echo` and `cat`.
 - **Chapter 21** has a kind of exercise of its own: strengthen a contract until a planted bug no longer proves.
 - **Models for Part 3**, under `$RATTLE_HOME/rattle`: `tests/programs/set` for 18, `tests/programs/inputs/echo` and `tests/programs/cat` for 19, `examples/exprc` for 20, and `docs/THREAT_MODEL_DETAILS.md` with the "must not prove" variants of `tests/programs/README.md` for 21.
 - **Git**: One commit for each chapter, pushed to `main`.
@@ -42,6 +43,8 @@ The outline is [in the README](README.md#the-course). The maintainer agreed to i
 - **`hint.md`** has two to five lines. It names the idea first, and then says what to write.
 - **Before chapter 06**, no function has a contract but `main`. A caller never sees a callee's body, and an operator on unknown numbers is an open goal. So those exercises check behavior with `#[test]`s or print it, and keep arithmetic to values that the function itself sets.
 - **Specs** import from `RattleGenerated.Prelude`, `Prim.Native.Nat`, `native` and `std`, so that `tools/check-specs.sh` can check them without the compiler. So can a file of `proofs/` that cites no goal.
+- **Several crates**: An exercise of more than one crate gives each a subfolder with its own `BUILD.bazel`, `src/` and `proofs/`, and keeps `hint.md` and a `BUILD.bazel` that holds only a comment at its top. See `modules1`.
+- **Running a program**: `./rattlings` runs an exercise's program with the arguments of its `arguments.txt`, one to a line, and with its `input.txt` as input, if it has those files.
 - **Never** use `#![dialect(Rust)]`, `proved = False`, `unproved` or `axioms`.
 - **Copied text**: A file that takes more than a few lines from Rattle's repository keeps Rattle's two header lines, says `Modified for Rattlings` below them, and is listed in `NOTICE`.
 
@@ -57,12 +60,20 @@ These come from reading Rattle's files at commit `3237c14`. None has been run ye
 
 ## Status on 2026-12-18
 
-- **The compiler** is being built in the maintainer's sandbox, by a copy of `bootstrap.sh` that keeps each finished stage. It isn't done, so nothing below has been built.
-- **Checked by AnTT alone**: `tools/check-specs.sh` passes for the specs and lemmas that it can check. It says nothing of the Rattle code, the contracts or the answers to goals.
-- **Not checked at all**: every exercise and solution, `./rattlings` and `tools/check-all.sh`, beyond Bazel's analysis of a program and of a library with tests (`bazel build --nobuild`).
+All 23 chapters are written, and **the compiler has checked none of them**. It is being built in the maintainer's sandbox, by a copy of `bootstrap.sh` that keeps each finished stage.
+
+What has been checked:
+
+- **Bazel's analysis** of every target under `exercises/` and `solutions/` (`bazel build --nobuild`), so the build files load.
+- **AnTT alone**, by `tools/check-specs.sh`: the specs and lemmas of every solution that has any pass, except `programs2` and `programs3`, which import std's specs and so can't be checked that way. The exercises `specs2`, `specs4` and `proofs3` fail there, as they are meant to.
+
+What hasn't: all Rattle code, every contract, every `proofs/Invariants.antt` and every answer to a goal, `./rattlings` and `tools/check-all.sh`. The names of goals and of a loop's variables in `proofs/` were derived from Rattle's rules for them, and not read from a build. Some authors also restated the goals that they expected as AnTT lemmas and proved those. That is evidence, and no check.
+
+Where the authors were least sure of the solution: `capstone1` (low), and `contracts4`, `enums3`, `vecs1`, `slices2`, `loops2`, `loops3`, `proofs2`, `proofs3`, `proofs4`, `errors2`, `models2`, `traits2`, `modules1` to `modules3`, `programs1`, `speed1` to `speed3` and `claims2` to `claims4` (medium).
 
 The next steps are:
 
 1. Finish the compiler, then run a build with `--define checked=record`.
-2. Run `tools/check-all.sh`, and fix each exercise that it fails. Expect many.
+2. Run `tools/check-all.sh`, and fix each exercise that it fails. Expect many. Start with chapters 00 and 01, since every other exercise copies their build files.
 3. Publish `build/rattle` and `build/checked` as a release of this repository, named for Rattle's commit and marked unofficial, with Rattle's license and notices. Add a setup script that fetches them into `$RATTLE_HOME`.
+4. Write the quizzes.
