@@ -1,0 +1,31 @@
+// A variant can hold data. An arm's pattern gives a name to each value that its variant
+// holds, and the arm's result can use those names.
+
+#[derive(Drop)]
+pub enum Shape {
+    Square(u8),
+    Rectangle(u8, u8),
+}
+
+/// The longest side of a shape.
+pub fn longest_side(shape: Shape) -> u8 {
+    match shape {
+        Shape::Square(side) => side,
+        Shape::Rectangle(width, height) => if width > height { width } else { height },
+    }
+}
+
+#[test]
+fn a_square_has_one_length() {
+    assert_eq!(longest_side(Shape::Square(5)), 5);
+}
+
+#[test]
+fn a_high_rectangle() {
+    assert_eq!(longest_side(Shape::Rectangle(3, 4)), 4);
+}
+
+#[test]
+fn a_wide_rectangle() {
+    assert_eq!(longest_side(Shape::Rectangle(9, 2)), 9);
+}

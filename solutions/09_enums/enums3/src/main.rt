@@ -1,0 +1,40 @@
+// In a clause, the variant `Light::Red` is `types.Red`. Both contracts now say what `main`
+// needs: that green follows red, and that a green light lasts 45 seconds.
+
+#[derive(Clone, Copy)]
+enum Light {
+    Red,
+    Yellow,
+    Green,
+}
+
+/// The light that follows this one.
+#[total]
+fn next(light: Light) -> Light
+    ensures { light ≡ types.Red → result ≡ types.Green }
+{
+    match light {
+        Light::Red => Light::Green,
+        Light::Green => Light::Yellow,
+        Light::Yellow => Light::Red,
+    }
+}
+
+/// How many seconds a traffic light stays as it is.
+#[total]
+fn seconds(light: Light) -> u8
+    ensures { light ≡ types.Green → result ≡ 45 }
+{
+    match light {
+        Light::Red => 60,
+        Light::Yellow => 5,
+        Light::Green => 45,
+    }
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 45 }
+{
+    seconds(next(Light::Red))
+}

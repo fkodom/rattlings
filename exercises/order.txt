@@ -36,3 +36,6 @@
 08_structs/structs1
 08_structs/structs2
 08_structs/structs3
+09_enums/enums1
+09_enums/enums2
+09_enums/enums3

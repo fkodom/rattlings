@@ -1,0 +1,43 @@
+// An enum is a type whose value is one of a few named variants. Its definition lists them, and
+// `Light::Red` is a value of the enum below.
+//
+// `match` looks at a value and runs the arm whose pattern fits it. An arm is written
+// `pattern => result,`. A `match` has to cover every variant, and the build refuses one that
+// leaves a variant out. So when an enum gets a new variant, the build finds each `match` that
+// needs a new arm.
+//
+// Like a struct, an enum has to say that its values may go out of scope. These variants hold
+// no data, so this enum can say more: `#[derive(Clone, Copy)]` lets its values be copied
+// freely, as numbers are. Chapter 10 explains that too.
+
+#[derive(Clone, Copy)]
+pub enum Light {
+    Red,
+    Green,
+    // TODO: A traffic light can be yellow too, and a test below says so. Add a variant `Yellow`.
+}
+
+/// How many seconds a traffic light stays as it is.
+pub fn seconds(light: Light) -> u8 {
+    // TODO: Once `Light` has its third variant, the build stops at this `match`, which doesn't
+    // cover it. Add an arm for it. A yellow light lasts 5 seconds.
+    match light {
+        Light::Red => 60,
+        Light::Green => 45,
+    }
+}
+
+#[test]
+fn red_lasts_a_minute() {
+    assert_eq!(seconds(Light::Red), 60);
+}
+
+#[test]
+fn green_lasts_45_seconds() {
+    assert_eq!(seconds(Light::Green), 45);
+}
+
+#[test]
+fn yellow_is_short() {
+    assert_eq!(seconds(Light::Yellow), 5);
+}

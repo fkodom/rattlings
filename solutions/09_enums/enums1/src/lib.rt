@@ -1,0 +1,33 @@
+// An enum is a type whose value is one of a few named variants. `match` runs the arm whose
+// pattern fits a value, and it has to have an arm for every variant.
+
+#[derive(Clone, Copy)]
+pub enum Light {
+    Red,
+    Green,
+    Yellow,
+}
+
+/// How many seconds a traffic light stays as it is.
+pub fn seconds(light: Light) -> u8 {
+    match light {
+        Light::Red => 60,
+        Light::Green => 45,
+        Light::Yellow => 5,
+    }
+}
+
+#[test]
+fn red_lasts_a_minute() {
+    assert_eq!(seconds(Light::Red), 60);
+}
+
+#[test]
+fn green_lasts_45_seconds() {
+    assert_eq!(seconds(Light::Green), 45);
+}
+
+#[test]
+fn yellow_is_short() {
+    assert_eq!(seconds(Light::Yellow), 5);
+}

@@ -1,0 +1,39 @@
+// A variant can hold data. Here `Square` holds one number, and `Rectangle` holds two.
+// `Shape::Rectangle(3, 4)` makes a value of that variant.
+//
+// A `match` gets the data out again. An arm's pattern gives a name to each value that its
+// variant holds, and the arm's result can use those names: `Shape::Square(side) => side`.
+//
+// This enum has `#[derive(Drop)]`, as the structs of the last chapter had, so that its values
+// may go out of scope.
+
+#[derive(Drop)]
+pub enum Shape {
+    Square(u8),
+    Rectangle(u8, u8),
+}
+
+/// The longest side of a shape.
+pub fn longest_side(shape: Shape) -> u8 {
+    match shape {
+        Shape::Square(side) => side,
+        // TODO: A `Rectangle` holds two numbers, so its pattern has to name two. Name them
+        // `width` and `height`, and give back the larger of them.
+        Shape::Rectangle(side) => side,
+    }
+}
+
+#[test]
+fn a_square_has_one_length() {
+    assert_eq!(longest_side(Shape::Square(5)), 5);
+}
+
+#[test]
+fn a_high_rectangle() {
+    assert_eq!(longest_side(Shape::Rectangle(3, 4)), 4);
+}
+
+#[test]
+fn a_wide_rectangle() {
+    assert_eq!(longest_side(Shape::Rectangle(9, 2)), 9);
+}
