@@ -1,0 +1,40 @@
+// A type can state a fact that holds for every one of its values. Such a fact is called an
+// invariant, and it's written as a `ghost` field: a field that only proofs see, and that takes
+// no space when the program runs. Its braces hold a fact about the other fields, in the
+// language of clauses. Here it says that `value` is at most 100.
+//
+// Code that makes a `Percent` has to prove the invariant, so each `Percent { .. }` is a goal.
+// In return, any code that has a `Percent` may assume it, as the next exercise shows.
+//
+// `new` takes any `u8`, which may be as large as 255. So its goal can't be proved, and the
+// build fails.
+
+#[derive(Drop)]
+pub struct Percent {
+    value: u8,
+    ghost in_range: { value ≤ 100 },
+}
+
+impl Percent {
+    /// A percentage of `value`, or of 100 if `value` is larger than that.
+    pub fn new(value: u8) -> Percent {
+        // TODO: Make a `Percent` of 100 where `value` is above 100. Leave the struct as it is.
+        Percent { value }
+    }
+
+    pub fn value(&self) -> u8 {
+        self.value
+    }
+}
+
+#[test]
+fn keeps_a_value_in_range() {
+    let percent = Percent::new(40);
+    assert_eq!(percent.value(), 40);
+}
+
+#[test]
+fn lowers_a_value_that_is_too_large() {
+    let percent = Percent::new(250);
+    assert_eq!(percent.value(), 100);
+}

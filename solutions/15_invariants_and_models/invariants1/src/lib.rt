@@ -1,0 +1,35 @@
+// Each branch makes a `Percent`, so each has the invariant as a goal. In the first it says that
+// 100 is at most 100. In the second, the `if` has just tested that `value` isn't above 100.
+
+#[derive(Drop)]
+pub struct Percent {
+    value: u8,
+    ghost in_range: { value ≤ 100 },
+}
+
+impl Percent {
+    /// A percentage of `value`, or of 100 if `value` is larger than that.
+    pub fn new(value: u8) -> Percent {
+        if value > 100 {
+            Percent { value: 100 }
+        } else {
+            Percent { value }
+        }
+    }
+
+    pub fn value(&self) -> u8 {
+        self.value
+    }
+}
+
+#[test]
+fn keeps_a_value_in_range() {
+    let percent = Percent::new(40);
+    assert_eq!(percent.value(), 40);
+}
+
+#[test]
+fn lowers_a_value_that_is_too_large() {
+    let percent = Percent::new(250);
+    assert_eq!(percent.value(), 100);
+}

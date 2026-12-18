@@ -1,0 +1,53 @@
+// A type's contracts needn't speak of its fields. A model is a mathematical value that stands
+// for the type in every clause, in place of the fields.
+//
+// The block `impl Model for Stopwatch` gives the model in two lines. `Value` is its type: here
+// `ℕ`, a natural number. The line that is named after the struct says how to work the model
+// out from the fields, as a function: `λ seconds. seconds` takes the field and gives it back
+// as it is. (The `use` line brings the name `Model` in from the standard library.)
+//
+// So clauses see a `Stopwatch` as a number, and `new` can simply promise `result ≡ seconds`.
+// Where a clause has a reference to one, such as `self`, the number is `self.now`.
+//
+// One clause below is older than the model, and still reads a field. To a clause there are no
+// fields any more, so the build fails.
+
+use std::marker::Model;
+
+// `#[total]` on a type is about the code that `#[derive(Drop)]` writes: dropping a `Stopwatch`
+// ends and doesn't panic. A total `main` needs that to let one go out of scope.
+#[derive(Drop)]
+#[total]
+struct Stopwatch {
+    seconds: u8,
+}
+
+impl Model for Stopwatch {
+    ghost Value = { ℕ };
+    ghost Stopwatch = { λ seconds. seconds };
+}
+
+impl Stopwatch {
+    #[total]
+    fn new(seconds: u8) -> Stopwatch
+        ensures { result ≡ seconds }
+    {
+        Stopwatch { seconds }
+    }
+
+    // TODO: Write this method's `ensures` in terms of the model, without the field.
+    #[total]
+    fn seconds(&self) -> u8
+        ensures { result ≡ self.now.seconds }
+    {
+        self.seconds
+    }
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 7 }
+{
+    let watch = Stopwatch::new(7);
+    watch.seconds()
+}

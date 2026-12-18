@@ -60,3 +60,7 @@
 14_options_and_errors/options2
 14_options_and_errors/errors1
 14_options_and_errors/errors2
+15_invariants_and_models/invariants1
+15_invariants_and_models/invariants2
+15_invariants_and_models/models1
+15_invariants_and_models/models2

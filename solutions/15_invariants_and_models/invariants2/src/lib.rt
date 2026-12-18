@@ -1,0 +1,36 @@
+// With the invariant in the type, `new` has to prove it wherever it makes a `Percent`, and
+// `remaining` may assume it. That is what shows that `100 - self.value` can't go below zero.
+
+#[derive(Drop)]
+pub struct Percent {
+    value: u8,
+    ghost in_range: { value ≤ 100 },
+}
+
+impl Percent {
+    /// A percentage of `value`, or of 100 if `value` is larger than that.
+    pub fn new(value: u8) -> Percent {
+        if value > 100 {
+            Percent { value: 100 }
+        } else {
+            Percent { value }
+        }
+    }
+
+    /// How far the percentage is from 100.
+    pub fn remaining(&self) -> u8 {
+        100 - self.value
+    }
+}
+
+#[test]
+fn a_quarter_leaves_three_quarters() {
+    let percent = Percent::new(25);
+    assert_eq!(percent.remaining(), 75);
+}
+
+#[test]
+fn nothing_remains_of_a_value_that_is_too_large() {
+    let percent = Percent::new(250);
+    assert_eq!(percent.remaining(), 0);
+}

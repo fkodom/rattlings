@@ -1,0 +1,12 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "invariants2",
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "invariants2_test",
+    size = "small",
+    crate = ":invariants2",
+)

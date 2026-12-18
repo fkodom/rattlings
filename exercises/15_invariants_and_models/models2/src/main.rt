@@ -1,0 +1,57 @@
+// A method that takes `&mut self` changes a value where it is. As for any `&mut`, a clause sees
+// two values: `self.old` is the value when the method is called, and `self.new` is the value
+// that it leaves behind. For a type with a model, each of them is the model. So here both are
+// numbers, and `ensures { self.new ≡ 0 }` would say that a method leaves the stopwatch at 0.
+//
+// A caller never sees a method's body. All that `main` learns from a call of `tick` is its
+// contract, and that doesn't yet say what a tick does. So `main` knows nothing of the stopwatch
+// after the first tick: not that it may tick again, and not what it shows in the end. The
+// build fails.
+
+use std::marker::Model;
+
+#[derive(Drop)]
+#[total]
+struct Stopwatch {
+    seconds: u8,
+}
+
+impl Model for Stopwatch {
+    ghost Value = { ℕ };
+    ghost Stopwatch = { λ seconds. seconds };
+}
+
+impl Stopwatch {
+    #[total]
+    fn new() -> Stopwatch
+        ensures { result ≡ 0 }
+    {
+        Stopwatch { seconds: 0 }
+    }
+
+    #[total]
+    fn seconds(&self) -> u8
+        ensures { result ≡ self.now }
+    {
+        self.seconds
+    }
+
+    // TODO: Add an `ensures` clause below the `requires`. It should say that the stopwatch's
+    // new value is its old value plus 1.
+    #[total]
+    fn tick(&mut self)
+        requires { self.old < 255 }
+    {
+        self.seconds += 1;
+    }
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 2 }
+{
+    let mut watch = Stopwatch::new();
+    watch.tick();
+    watch.tick();
+    watch.seconds()
+}

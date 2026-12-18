@@ -1,0 +1,41 @@
+// A clause sees a `Stopwatch` as its model, which is a number. So `self.now` is the number of
+// seconds itself, and `main`'s proof goes from one contract to the next without a field.
+
+use std::marker::Model;
+
+// `#[total]` on a type is about the code that `#[derive(Drop)]` writes: dropping a `Stopwatch`
+// ends and doesn't panic. A total `main` needs that to let one go out of scope.
+#[derive(Drop)]
+#[total]
+struct Stopwatch {
+    seconds: u8,
+}
+
+impl Model for Stopwatch {
+    ghost Value = { ℕ };
+    ghost Stopwatch = { λ seconds. seconds };
+}
+
+impl Stopwatch {
+    #[total]
+    fn new(seconds: u8) -> Stopwatch
+        ensures { result ≡ seconds }
+    {
+        Stopwatch { seconds }
+    }
+
+    #[total]
+    fn seconds(&self) -> u8
+        ensures { result ≡ self.now }
+    {
+        self.seconds
+    }
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 7 }
+{
+    let watch = Stopwatch::new(7);
+    watch.seconds()
+}

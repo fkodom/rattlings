@@ -1,0 +1,49 @@
+// `tick`'s contract now says what a tick does to the model: the new number is the old one plus
+// 1. `main` follows that through its two calls, from the 0 that `new` promises to 2.
+
+use std::marker::Model;
+
+#[derive(Drop)]
+#[total]
+struct Stopwatch {
+    seconds: u8,
+}
+
+impl Model for Stopwatch {
+    ghost Value = { ℕ };
+    ghost Stopwatch = { λ seconds. seconds };
+}
+
+impl Stopwatch {
+    #[total]
+    fn new() -> Stopwatch
+        ensures { result ≡ 0 }
+    {
+        Stopwatch { seconds: 0 }
+    }
+
+    #[total]
+    fn seconds(&self) -> u8
+        ensures { result ≡ self.now }
+    {
+        self.seconds
+    }
+
+    #[total]
+    fn tick(&mut self)
+        requires { self.old < 255 }
+        ensures { self.new ≡ self.old + 1 }
+    {
+        self.seconds += 1;
+    }
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 2 }
+{
+    let mut watch = Stopwatch::new();
+    watch.tick();
+    watch.tick();
+    watch.seconds()
+}

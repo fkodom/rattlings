@@ -1,0 +1,46 @@
+// Whoever has a value may assume its type's invariant. That can make code safe that otherwise
+// wouldn't be.
+//
+// `remaining` subtracts, and Rattle asks for a proof that a subtraction doesn't go below zero.
+// This one doesn't, because `new` never lets `value` be above 100. But `remaining` can't see
+// `new`. All that it knows of the `Percent` that it's given is the type, and the type doesn't
+// say so yet.
+//
+// A ghost field stands among a struct's other fields: the word `ghost`, a name that you choose,
+// and a fact about the fields in braces. For a field `n`, the line
+// `ghost is_even: { n % 2 ≡ 0 },` says that `n` is even. The fact that is missing here needs
+// `≤`, which means "is at most".
+
+#[derive(Drop)]
+pub struct Percent {
+    value: u8,
+    // TODO: State the invariant that `value` is at most 100, as a ghost field.
+}
+
+impl Percent {
+    /// A percentage of `value`, or of 100 if `value` is larger than that.
+    pub fn new(value: u8) -> Percent {
+        if value > 100 {
+            Percent { value: 100 }
+        } else {
+            Percent { value }
+        }
+    }
+
+    /// How far the percentage is from 100.
+    pub fn remaining(&self) -> u8 {
+        100 - self.value
+    }
+}
+
+#[test]
+fn a_quarter_leaves_three_quarters() {
+    let percent = Percent::new(25);
+    assert_eq!(percent.remaining(), 75);
+}
+
+#[test]
+fn nothing_remains_of_a_value_that_is_too_large() {
+    let percent = Percent::new(250);
+    assert_eq!(percent.remaining(), 0);
+}
