@@ -1,0 +1,36 @@
+// A clause reads a struct's fields with a dot, as code does. Where a function gives back a
+// struct, `result.width` is a field of that struct.
+//
+// A method's `self` takes one step more. `&self` lends the value to the method, and a clause
+// sees the value that was lent as `self.now`. So in a clause, `self.now.width` is the width of
+// the rectangle that the method is called on. Chapter 10 explains what `now` is for.
+//
+// `turned`'s clause says what the height of the new rectangle is. `main` needs to know its
+// width, and a caller sees only the contract, never the body.
+
+#[derive(Drop)]
+struct Rectangle {
+    width: u8,
+    height: u8,
+}
+
+impl Rectangle {
+    // TODO: Make this method's clause say what the new width is, too. `×` joins two facts into
+    // one clause, with parentheses around each: `(result.height ≡ self.now.width) × (..)`.
+    /// The same rectangle, turned onto its side.
+    #[total]
+    fn turned(&self) -> Rectangle
+        ensures { result.height ≡ self.now.width }
+    {
+        Rectangle { width: self.height, height: self.width }
+    }
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 4 }
+{
+    let door = Rectangle { width: 3, height: 4 };
+    let table = door.turned();
+    table.width
+}

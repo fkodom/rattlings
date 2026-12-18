@@ -1,0 +1,16 @@
+// A struct groups several values, its fields, under one name. Making a value gives every
+// field, and a dot reads one of them.
+
+#[derive(Drop)]
+struct Rectangle {
+    width: u8,
+    height: u8,
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 7 }
+{
+    let door = Rectangle { width: 3, height: 4 };
+    door.width + door.height
+}

@@ -1,0 +1,41 @@
+// A method is a function that belongs to a type. It's defined inside an `impl` block for that
+// type, and it's called with a dot after a value, as in `door.is_square()`. Its first
+// parameter, `&self`, stands for that value.
+
+#[derive(Drop)]
+pub struct Rectangle {
+    pub width: u8,
+    pub height: u8,
+}
+
+impl Rectangle {
+    /// Whether the rectangle is as wide as it is high.
+    pub fn is_square(&self) -> bool {
+        self.width == self.height
+    }
+
+    /// The longer of the rectangle's two sides.
+    pub fn longer_side(&self) -> u8 {
+        if self.width > self.height { self.width } else { self.height }
+    }
+}
+
+#[test]
+fn a_tile_is_square() {
+    let tile = Rectangle { width: 2, height: 2 };
+    assert!(tile.is_square());
+    assert_eq!(tile.longer_side(), 2);
+}
+
+#[test]
+fn a_door_is_higher_than_wide() {
+    let door = Rectangle { width: 3, height: 7 };
+    assert!(!door.is_square());
+    assert_eq!(door.longer_side(), 7);
+}
+
+#[test]
+fn a_bench_is_wider_than_high() {
+    let bench = Rectangle { width: 9, height: 2 };
+    assert_eq!(bench.longer_side(), 9);
+}

@@ -1,0 +1,28 @@
+// In a clause, `result.width` is a field of the struct that a function gives back, and
+// `self.now.height` is a field of the value that a method is called on. `turned`'s clause now
+// says what both fields of the new rectangle are, so `main` can prove its claim.
+
+#[derive(Drop)]
+struct Rectangle {
+    width: u8,
+    height: u8,
+}
+
+impl Rectangle {
+    /// The same rectangle, turned onto its side.
+    #[total]
+    fn turned(&self) -> Rectangle
+        ensures { (result.width ≡ self.now.height) × (result.height ≡ self.now.width) }
+    {
+        Rectangle { width: self.height, height: self.width }
+    }
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 4 }
+{
+    let door = Rectangle { width: 3, height: 4 };
+    let table = door.turned();
+    table.width
+}

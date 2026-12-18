@@ -33,3 +33,6 @@
 07_specs/specs2
 07_specs/specs3
 07_specs/specs4
+08_structs/structs1
+08_structs/structs2
+08_structs/structs3

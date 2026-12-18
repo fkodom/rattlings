@@ -1,0 +1,25 @@
+// A struct is a type of your own. It groups several values under one name. Each of them is
+// called a field, and has a name and a type of its own.
+//
+// `Rectangle { width: 3, height: 4 }` makes a value of a struct, and it has to give every
+// field. A dot reads one field of a value, as in `door.width`.
+//
+// A struct's value can't simply go out of scope when its block ends, unless its type allows
+// that. `#[derive(Drop)]` on the line above the struct allows it, and chapter 10 explains why
+// Rattle wants to be told.
+
+#[derive(Drop)]
+struct Rectangle {
+    width: u8,
+    // TODO: A rectangle has a height too. Give the struct a second field, `height`, which is
+    // also a `u8`.
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 7 }
+{
+    // TODO: Give the new field a value here. This door is 4 high.
+    let door = Rectangle { width: 3 };
+    door.width + door.height
+}
