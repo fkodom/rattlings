@@ -31,6 +31,20 @@ The outline is [in the README](README.md#the-course). The maintainer agreed to i
 - **Models for Part 3**, under `$RATTLE_HOME/rattle`: `tests/programs/set` for 18, `tests/programs/inputs/echo` and `tests/programs/cat` for 19, `examples/exprc` for 20, and `docs/THREAT_MODEL_DETAILS.md` with the "must not prove" variants of `tests/programs/README.md` for 21.
 - **Git**: One commit for each chapter, pushed to `main`.
 
+## Writing an exercise
+
+- **Folders**: `exercises/NN_chapter/NAME/` and `solutions/NN_chapter/NAME/` hold the same files, and the exercise also has `hint.md`. `NAME` is the chapter's name and a number, as in `structs2`. It is the Bazel target and the crate too, so its specs are `Rattle.NAME.specs`. `exercises/order.txt` lists the exercises in order.
+- **A program or a library**: A program has `src/main.rt` and a `rattle_binary`. A library has `src/lib.rt`, a `rattle_library`, and a `rattle_test` named `NAME_test` if it has `#[test]` functions. Don't give a program a `rattle_test`, since Rattle's repository has no example of one. Copy `BUILD.bazel` from `intro2` or `functions4`.
+- **`proofs/Lib.antt`** is in every exercise, with at least the default tactic's line, as in `intro2`.
+- **It fails as handed out**, by a compile error, an open goal or a failing test, and its solution passes. The solution is the exercise with its TODOs resolved, and differs from it as little as it can.
+- **TODOs**: Each place to edit has a comment that starts with `// TODO:`, or `-- TODO:` in AnTT, and says what to do. The solution has none.
+- **The header comment** teaches the exercise's one new idea in a few sentences, for someone new to Rattle. It shows any symbol that the learner has to type, such as `≡`, so that they can copy it.
+- **`hint.md`** has two to five lines. It names the idea first, and then says what to write.
+- **Before chapter 06**, no function has a contract but `main`. A caller never sees a callee's body, and an operator on unknown numbers is an open goal. So those exercises check behavior with `#[test]`s or print it, and keep arithmetic to values that the function itself sets.
+- **Specs** import from `RattleGenerated.Prelude`, `Prim.Native.Nat`, `native` and `std`, so that `tools/check-specs.sh` can check them without the compiler. So can a file of `proofs/` that cites no goal.
+- **Never** use `#![dialect(Rust)]`, `proved = False`, `unproved` or `axioms`.
+- **Copied text**: A file that takes more than a few lines from Rattle's repository keeps Rattle's two header lines, says `Modified for Rattlings` below them, and is listed in `NOTICE`.
+
 ## Bazel and the toolchain
 
 These come from reading Rattle's files at commit `3237c14`. None has been run yet.
@@ -43,8 +57,12 @@ These come from reading Rattle's files at commit `3237c14`. None has been run ye
 
 ## Status on 2026-12-18
 
-No exercise is written, and the compiler hasn't been built anywhere that we can use. The next steps are:
+- **The compiler** is being built in the maintainer's sandbox, by a copy of `bootstrap.sh` that keeps each finished stage. It isn't done, so nothing below has been built.
+- **Checked by AnTT alone**: `tools/check-specs.sh` passes for the specs and lemmas that it can check. It says nothing of the Rattle code, the contracts or the answers to goals.
+- **Not checked at all**: every exercise and solution, `./rattlings` and `tools/check-all.sh`, beyond Bazel's analysis of a program and of a library with tests (`bazel build --nobuild`).
 
-1. Build the compiler once on a machine with 32 GiB of memory, then run a build with `--define checked=record`.
-2. Publish `build/rattle` and `build/checked` as a release of this repository, named for Rattle's commit and marked unofficial, with Rattle's license and notices. Add a setup script that fetches them into `$RATTLE_HOME`.
-3. Write `./rattlings` and chapters 00 and 01, check them with the compiler, and only then write the rest.
+The next steps are:
+
+1. Finish the compiler, then run a build with `--define checked=record`.
+2. Run `tools/check-all.sh`, and fix each exercise that it fails. Expect many.
+3. Publish `build/rattle` and `build/checked` as a release of this repository, named for Rattle's commit and marked unofficial, with Rattle's license and notices. Add a setup script that fetches them into `$RATTLE_HOME`.

@@ -1,0 +1,179 @@
+#!/bin/bash
+# Rattlings: checks the exercises under exercises/, in the order of exercises/order.txt.
+# Run it with no arguments, or with `help`, to see what it does.
+
+set -euo pipefail
+cd "$(dirname "$0")"
+
+order=exercises/order.txt
+state=.rattlings
+bold=$'\e[1m' green=$'\e[32m' red=$'\e[31m' yellow=$'\e[33m' plain=$'\e[0m'
+[ -t 1 ] || bold='' green='' red='' yellow='' plain=''
+
+usage() {
+  cat <<EOF
+Usage: ./rattlings [COMMAND]
+
+  next          Check the first exercise that you haven't finished (the default)
+  check NAME    Check one exercise, such as intro1
+  hint NAME     Show an exercise's hint
+  list          List the exercises, and which of them are done
+  reset NAME    Put an exercise back as it was, and mark it as not done
+  help          Show this text
+
+An exercise is done when its build passes, which means that Rattle has proved it,
+and when its tests pass, if it has any.
+EOF
+}
+
+fail() {
+  echo "${red}error:${plain} $*" >&2
+  exit 2
+}
+
+# Where Rattle is. Nothing else in this repository knows.
+require_rattle() {
+  [ "${RATTLE_HOME:-}" ] || fail "RATTLE_HOME isn't set. Set it to your checkout of Rattle, as the README's Setup says."
+  [ -f "$RATTLE_HOME/rattle/MODULE.bazel" ] || fail "RATTLE_HOME is $RATTLE_HOME, which isn't a checkout of Rattle."
+  [ -x "$RATTLE_HOME/rattle/build/rattle" ] ||
+    fail "$RATTLE_HOME/rattle/build/rattle is missing. Build the compiler first, as the README's Setup says."
+  command -v bazel > /dev/null || fail "There is no command 'bazel'. Install Bazelisk under that name, as the README's Setup says."
+}
+
+# The options that every build takes.
+bazel_options() {
+  options=("--override_module=rattle=$RATTLE_HOME/rattle" --ui_event_filters=-info,-debug --noshow_progress)
+  # A release's proofs of the logic and the library, if setup put them there. Otherwise the first build checks those.
+  if compgen -G "$RATTLE_HOME/rattle/build/checked/*.tar" > /dev/null; then
+    options+=(--define checked=take)
+  fi
+}
+
+# All the exercises, as CHAPTER/NAME, in order.
+exercises() {
+  grep -v -e '^#' -e '^$' "$order"
+}
+
+# path NAME: prints CHAPTER/NAME.
+path() {
+  local found
+  found=$(exercises | grep -x -e ".*/$1" -e "$1" || true)
+  [ "$found" ] || fail "There is no exercise '$1'. See ./rattlings list."
+  echo "$found"
+}
+
+is_done() {
+  grep -qsx "$1" "$state/done"
+}
+
+mark_done() {
+  mkdir -p "$state"
+  is_done "$1" || echo "$1" >> "$state/done"
+}
+
+mark_not_done() {
+  [ ! -f "$state/done" ] || sed -i "\\|^$1\$|d" "$state/done"
+}
+
+first_not_done() {
+  local exercise
+  for exercise in $(exercises); do
+    is_done "$exercise" || { echo "$exercise"; return; }
+  done
+}
+
+# binaries FOLDER: prints the path of each program that its Bazel files declare, under bazel-bin.
+binaries() {
+  local build
+  find "$1" -name BUILD.bazel | sort | while read -r build; do
+    awk -v folder="bazel-bin/${build%/BUILD.bazel}" '
+      /^rattle_binary\(/ { inside = 1 }
+      inside && /name = "/ { gsub(/.*name = "|".*/, ""); print folder "/" $0; inside = 0 }' "$build"
+  done
+}
+
+# check CHAPTER/NAME: builds it, which proves it, then runs its tests and its program, if it has those.
+check() {
+  local exercise=$1 name=${1##*/} folder=exercises/$1 program status
+  echo "${bold}Checking $name${plain} ($folder)"
+
+  if ! bazel build "${options[@]}" "//$folder/..."; then
+    echo
+    echo "${red}$name doesn't build yet.${plain} Read the first error above, or try: ./rattlings hint $name"
+    return 1
+  fi
+
+  if grep -rqs --include=BUILD.bazel '^rattle_test(' "$folder"; then
+    if ! bazel test "${options[@]}" "//$folder/..."; then
+      echo
+      echo "${red}$name is proved, but a test fails.${plain} Try: ./rattlings hint $name"
+      return 1
+    fi
+  fi
+
+  for program in $(binaries "$folder"); do
+    echo "${bold}Running ${program##*/}${plain}"
+    status=0
+    "$program" || status=$?
+    echo "(it exited with status $status)"
+  done
+
+  mark_done "$exercise"
+  echo
+  echo "${green}$name is done.${plain}"
+}
+
+announce_next() {
+  local next
+  next=$(first_not_done)
+  if [ "$next" ]; then
+    echo "Next: ${bold}${next##*/}${plain}, in exercises/$next. Run ./rattlings again when you have edited it."
+  else
+    echo "${green}That was the last exercise. Well done!${plain}"
+  fi
+}
+
+command=${1:-next}
+case $command in
+  next)
+    require_rattle
+    bazel_options
+    exercise=$(first_not_done)
+    [ "$exercise" ] || { echo "${green}Every exercise is done.${plain}"; exit 0; }
+    check "$exercise" || exit 1
+    announce_next
+    ;;
+  check)
+    [ $# = 2 ] || fail "check takes an exercise's name, as in: ./rattlings check intro1"
+    require_rattle
+    bazel_options
+    exercise=$(path "$2")
+    check "$exercise" || exit 1
+    ;;
+  hint)
+    [ $# = 2 ] || fail "hint takes an exercise's name, as in: ./rattlings hint intro1"
+    exercise=$(path "$2")
+    cat "exercises/$exercise/hint.md"
+    ;;
+  list)
+    for exercise in $(exercises); do
+      if is_done "$exercise"; then mark="${green}done${plain}"; else mark="${yellow}    ${plain}"; fi
+      printf '%s  %-22s exercises/%s\n' "$mark" "${exercise##*/}" "$exercise"
+    done
+    ;;
+  reset)
+    [ $# = 2 ] || fail "reset takes an exercise's name, as in: ./rattlings reset intro1"
+    exercise=$(path "$2")
+    git checkout --quiet HEAD -- "exercises/$exercise"
+    git clean --quiet -fd -- "exercises/$exercise"
+    mark_not_done "$exercise"
+    echo "${exercise##*/} is as it was."
+    ;;
+  help | -h | --help)
+    usage
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac
