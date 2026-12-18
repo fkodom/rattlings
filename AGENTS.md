@@ -23,7 +23,7 @@ The outline is [in the README](README.md#the-course). The maintainer agreed to i
 - **Plain Rattle from exercise 1**: No `#![dialect(Rust)]`. Each exercise sets the default tactic in its `proofs/Lib.antt`, so the early chapters need no handwritten proofs.
 - **An exercise is a crate**: `exercises/NN_chapter/NAME/` holds `src/`, and `specs/` and `proofs/` once it needs them. `solutions/` mirrors that tree, and each exercise has a hint.
 - **Passing**: An exercise passes when its verified build succeeds and its `#[test]` functions pass. As handed to the learner, it has to fail.
-- **The runner**: A Bash script, `./rattlings`, with `next`, `check NAME`, `hint NAME`, `list` and `reset NAME`. Watch mode comes later.
+- **The runner**: A Bash script, `./rattlings`, with `next`, `check NAME`, `hint NAME`, `list` and `reset NAME`. Watch mode comes later. `skip NAME..` was added afterwards, for those who know Rust.
 - **Size**: Three to five exercises in each chapter, 87 in all. The quizzes aren't written yet.
 - **Chapter 00** includes a `main` with a one-line claim about its exit status, which Part 3 returns to.
 - **Chapter 18**'s exercises are two crates each, a library and the program that uses it, as Rattle's `set` is.
@@ -43,6 +43,7 @@ The outline is [in the README](README.md#the-course). The maintainer agreed to i
 - **`hint.md`** has two to five lines. It names the idea first, and then says what to write.
 - **Before chapter 06**, no function has a contract but `main`. A caller never sees a callee's body, and an operator on unknown numbers is an open goal. So those exercises check behavior with `#[test]`s or print it, and keep arithmetic to values that the function itself sets.
 - **Specs** import from `RattleGenerated.Prelude`, `Prim.Native.Nat`, `native` and `std`, so that `tools/check-specs.sh` can check them without the compiler. So can a file of `proofs/` that cites no goal.
+- **For those who know Rust**: The README's "Already know Rust?" lists each exercise that teaches nothing beyond Rust, in a table and again in a `./rattlings skip` command. Keep both current when you add, rename or change an exercise. An exercise is on it only if neither its fix nor its header needs anything that Rust lacks.
 - **Several crates**: An exercise of more than one crate gives each a subfolder with its own `BUILD.bazel`, `src/` and `proofs/`, and keeps `hint.md` and a `BUILD.bazel` that holds only a comment at its top. See `modules1`.
 - **Running a program**: `./rattlings` runs an exercise's program with the arguments of its `arguments.txt`, one to a line, and with its `input.txt` as input, if it has those files.
 - **Never** use `#![dialect(Rust)]`, `proved = False`, `unproved` or `axioms`.

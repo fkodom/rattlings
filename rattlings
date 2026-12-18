@@ -17,12 +17,14 @@ Usage: ./rattlings [COMMAND]
   next          Check the first exercise that you haven't finished (the default)
   check NAME    Check one exercise, such as intro1
   hint NAME     Show an exercise's hint
-  list          List the exercises, and which of them are done
-  reset NAME    Put an exercise back as it was, and mark it as not done
+  list          List the exercises, and which of them are done or skipped
+  skip NAME..   Skip exercises, or whole chapters such as 01_variables, without checking them
+  reset NAME    Put an exercise back as it was, and mark it as neither done nor skipped
   help          Show this text
 
 An exercise is done when its build passes, which means that Rattle has proved it,
-and when its tests pass, if it has any.
+and when its tests pass, if it has any. If you know Rust, the README lists the
+exercises that you can skip.
 EOF
 }
 
@@ -66,19 +68,36 @@ is_done() {
   grep -qsx "$1" "$state/done"
 }
 
+is_skipped() {
+  grep -qsx "$1" "$state/skipped"
+}
+
+# unmark FILE CHAPTER/NAME: takes it off a list of the state folder.
+unmark() {
+  [ ! -f "$state/$1" ] || sed -i "\\|^$2\$|d" "$state/$1"
+}
+
 mark_done() {
   mkdir -p "$state"
   is_done "$1" || echo "$1" >> "$state/done"
+  unmark skipped "$1"
+}
+
+mark_skipped() {
+  mkdir -p "$state"
+  is_skipped "$1" || echo "$1" >> "$state/skipped"
 }
 
 mark_not_done() {
-  [ ! -f "$state/done" ] || sed -i "\\|^$1\$|d" "$state/done"
+  unmark done "$1"
+  unmark skipped "$1"
 }
 
+# The first exercise that is neither done nor skipped.
 first_not_done() {
   local exercise
   for exercise in $(exercises); do
-    is_done "$exercise" || { echo "$exercise"; return; }
+    is_done "$exercise" || is_skipped "$exercise" || { echo "$exercise"; return; }
   done
 }
 
@@ -161,9 +180,31 @@ case $command in
     ;;
   list)
     for exercise in $(exercises); do
-      if is_done "$exercise"; then mark="${green}done${plain}"; else mark="${yellow}    ${plain}"; fi
+      if is_done "$exercise"; then
+        mark="${green}done${plain}"
+      elif is_skipped "$exercise"; then
+        mark="${yellow}skip${plain}"
+      else
+        mark="    "
+      fi
       printf '%s  %-22s exercises/%s\n' "$mark" "${exercise##*/}" "$exercise"
     done
+    ;;
+  skip)
+    [ $# -ge 2 ] || fail "skip takes exercises or chapters, as in: ./rattlings skip 01_variables structs2"
+    # Every name is looked up before anything is marked, so a misspelled one skips nothing.
+    chosen=()
+    for name in "${@:2}"; do
+      found=$(exercises | grep -x -e "$name/.*" -e ".*/$name" -e "$name" || true)
+      [ "$found" ] || fail "There is no exercise or chapter '$name'. See ./rattlings list."
+      chosen+=($found)
+    done
+    count=0
+    for exercise in "${chosen[@]}"; do
+      is_done "$exercise" || is_skipped "$exercise" || { mark_skipped "$exercise"; count=$((count + 1)); }
+    done
+    echo "Marked $count as skipped. To take one up after all, run ./rattlings check with its name."
+    announce_next
     ;;
   reset)
     [ $# = 2 ] || fail "reset takes an exercise's name, as in: ./rattlings reset intro1"

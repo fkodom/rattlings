@@ -21,6 +21,30 @@ Rattlings teaches Rattle through small exercises, the way [Rustlings](https://gi
 
 You don't need to know Rust. Rattle's syntax is close to Rust's, so the exercises point out where the two are alike for those who do.
 
+### Already know Rust?
+
+Then 27 of the 87 exercises have nothing new for you, since what they teach works in Rattle as it does in Rust. You can skip these:
+
+| Chapter | Skip |
+|---|---|
+| 01 Variables, 02 Functions, 03 `if` | Every exercise |
+| 04 Primitive types | All but `primitive_types3` |
+| 08 Structs | `structs1`, `structs2` |
+| 09 Enums | `enums1`, `enums2` |
+| 10 Ownership | `ownership3`, `ownership5` |
+| 14 Options and errors | `errors1` |
+| 16 Generics and traits | `generics2`, `traits1` |
+| 17 Tests | `tests1` |
+
+This command marks them all as skipped, so that `./rattlings` passes over them:
+
+```sh
+./rattlings skip 01_variables 02_functions 03_if primitive_types1 primitive_types2 primitive_types4 primitive_types5 \
+    structs1 structs2 enums1 enums2 ownership3 ownership5 errors1 generics2 traits1 tests1
+```
+
+Do all the others, starting with chapter 00, even where a chapter's name looks familiar. In Rattle, arithmetic and indexing never panic and need a proof instead (chapters 05 and 11), and a value of your own type can't just go out of scope unless its type derives `Drop` (chapter 10).
+
 ## Setup
 
 Rattle has no prebuilt releases, so you'll build its compiler from source before you start. You only do this once, but it takes a while.
@@ -71,7 +95,7 @@ This proves a small program that copies its input to its output, and then runs i
 <!-- Remove this line with the notice at the top. -->
 🚧 Every chapter below is written, but **the Rattle compiler hasn't checked any of them yet**, as the notice at the top says. Each was modeled on Rattle's own checked examples, and we still expect a good share to need fixes.
 
-The course has three parts and 87 exercises. Every exercise is plain Rattle and passes only once its build has proved it, so verification is part of the course from the first program on.
+The course has three parts and 87 exercises. Every exercise is plain Rattle and passes only once its build has proved it, so verification is part of the course from the first program on. If you know Rust, [you can skip about a third of them](#already-know-rust).
 
 | # | Chapter | What it covers |
 |---|---|---|
@@ -113,6 +137,7 @@ Run `./rattlings` from this repository. It checks the first exercise that you ha
 ./rattlings hint intro2   # show an exercise's hint
 ./rattlings list          # list the exercises, and which of them are done
 ./rattlings check intro2  # check one exercise again
+./rattlings skip if1      # skip an exercise, or a whole chapter such as 03_if
 ./rattlings reset intro2  # put an exercise back as it was
 ```
 
