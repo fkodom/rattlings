@@ -62,6 +62,43 @@ echo hello | bazel run //tests/programs/cat
 
 This proves a small program that copies its input to its output, and then runs it, so it should print `hello`. The first build also checks Rattle's logic and standard library, which takes about 5 minutes on 12 cores.
 
+## The course
+
+🚧 This is the planned outline. No chapter is written yet, and the outline may change as they are.
+
+The course has three parts and about 75 exercises. Every exercise is plain Rattle and passes only once its build has proved it, so verification is part of the course from the first program on.
+
+| # | Chapter | What it covers |
+|---|---|---|
+| | **Part 1: Basics** | |
+| 00 | Intro | Building and running a first program, and what "proved" means |
+| 01 | Variables | `let`, `let mut` and types |
+| 02 | Functions | Parameters, return values and calls |
+| 03 | `if` | Conditions and branches |
+| 04 | Primitive types | Integers, booleans, tuples and arrays |
+| | **Part 2: Contracts and proofs** | |
+| 05 | Arithmetic needs proofs | Overflow, division by zero and casts as proof obligations |
+| 06 | Contracts | `requires`, `ensures` and `#[total]` |
+| 07 | Specs | The AnTT definitions that contracts use |
+| 08 | Structs | Your own types and their methods |
+| 09 | Enums | Enums and `match` |
+| 10 | Ownership | Moves and borrows, and linear, `Drop` and `Copy` types |
+| 11 | Vecs and slices | Indexing as a proof obligation |
+| 12 | Loops | Invariants, and measures for termination |
+| 13 | Proofs | Reading open goals, rule sets and lemmas |
+| 14 | Options and errors | `Option`, `Result` and handling failure |
+| 15 | Type invariants and models | Facts that hold for every value of a type, and the mathematical value that stands for it in contracts |
+| 16 | Generics and traits | Code over many types, and contracts on traits |
+| 17 | Tests | `#[test]` functions, which are proved too |
+| | **Part 3: Verifying modules and programs** | |
+| 18 | Verified modules | Hiding a data structure behind an invariant and a model, and proving a client from its contracts alone |
+| 19 | Verified programs | `main`'s contract as the program's theorem: first its exit status, then what it prints |
+| 20 | Spec first, speed later | Proving that a fast implementation meets the contract of an obviously correct one |
+| 21 | Is the spec right? | Strengthening a contract until a planted bug no longer proves, and what a verified build does and doesn't claim |
+| 22 | Capstone | Verifying a small program end to end |
+
+Not planned yet: strings, hash maps, modules, iterators and closures, threads, writing IO contracts from scratch, async, unsafe code, SIMD and assembly.
+
 ## Doing the exercises
 
 🚧 The first chapter is still being written. Instructions for working through the exercises will be added here along with it.
