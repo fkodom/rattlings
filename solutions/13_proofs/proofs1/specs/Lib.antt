@@ -1,0 +1,7 @@
+-- The words that this crate's contracts use.
+
+from RattleGenerated.Prelude use cond, ltb, ℕ
+
+-- The smaller of two numbers: `x` if `x` is less than `y`, and `y` otherwise.
+abbrev pub smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y

@@ -1,0 +1,36 @@
+-- The answers to this crate's goals. Every exercise before this one had a single line here,
+--
+--     pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+--
+-- which asks for a default tactic. This file leaves that line out, so nothing tries a goal
+-- that the file doesn't answer.
+--
+-- The first two lines below are the same in each file that answers a goal, but for the name
+-- after `mod`, which is `proofs` in `proofs/Lib.antt`. The third gives the short name `needs`
+-- to a module that the compiler writes: it has the goals of each function of the crate
+-- `proofs1`. The fourth brings in `inl` and `inr`, which the answer uses.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+use Rattle.proofs1.crate.needs as needs
+from std.Logic use inl, inr
+
+-- A function's goals make up a record, with a field for each goal, and a proof of the function
+-- fills in that record. For `smaller_of`, the record's type is `needs.smaller_of-needs`, and
+-- it has the one field `returns`. The `{𝓁}` after a name is always written like this.
+--
+-- A field's value is a function: it starts with `λ known.`, and `known` has the facts that
+-- the build prints above the goal. A fact is read by its name, as in `known.if-x-y.branch`.
+-- That one says which way the `if` went, so a proof can take the two ways one at a time:
+--
+--     elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ]
+--
+-- `elim` is like `match`, and `↦` is like its `=>`. `inl way` is the first way, where `x < y`
+-- was true and the function gave back `x`. `inr way` is the other, and `way` has the facts of
+-- that way. After each `↦` comes a proof of the goal for that way. `grind_qf` is a tactic: it
+-- looks for a proof by itself, from the facts that are known there, equations and arithmetic.
+pub smaller_of {𝓁} : needs.smaller_of-needs {𝓁}
+smaller_of = record {
+  returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ];
+}

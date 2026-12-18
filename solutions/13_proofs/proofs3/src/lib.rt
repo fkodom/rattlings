@@ -1,0 +1,43 @@
+// `add_up_both` adds up two lists, and its contract speaks of the two as one list:
+// `first.now ++ second.now` is the first list followed by the second. Its body calls `add_up`
+// twice, and all it learns from those calls is the sum of each list. So each of its goals
+// takes this fact, for any lists `xs` and `ys`:
+//
+//     sum (xs ++ ys) ≡ sum xs + sum ys
+//
+// It's true, but no tactic finds it. To see why it holds, you go through `xs` one number at a
+// time: it holds for the empty list, and it still holds when a number is put in front. That
+// kind of argument is called induction, and tactics do no induction.
+//
+// So you prove the fact yourself, once, as a lemma: a fact with a name and a proof. Then you
+// add the lemma to the default tactic's rule set, as you added the library's laws in
+// `proofs2`, and the tactic uses it wherever it fits.
+//
+// The lemma is `sum-append` in `proofs/Sums.antt`, and the rule set is in `proofs/Lib.antt`.
+
+/// The sum of the numbers of `items`.
+#[total]
+pub fn add_up(items: &[u32]) -> u32
+    requires { specs.sum items.now < 2 ^ 32 }
+    ensures { result ≡ specs.sum items.now }
+{
+    let mut so_far = 0;
+    for &x in items {
+        so_far += x;
+    }
+    so_far
+}
+
+/// The sum of the numbers of two lists.
+#[total]
+pub fn add_up_both(first: &[u32], second: &[u32]) -> u32
+    requires { specs.sum (first.now ++ second.now) < 2 ^ 32 }
+    ensures { result ≡ specs.sum (first.now ++ second.now) }
+{
+    add_up(first) + add_up(second)
+}
+
+#[test]
+fn adds_up_two_lists() {
+    assert_eq!(add_up_both(&[1, 2], &[3, 4]), 10);
+}

@@ -1,0 +1,9 @@
+-- The words that this crate's contracts use.
+
+from RattleGenerated.Prelude use List, [], ℕ, ◌+◌, ◌∷◌
+
+-- The sum of a list of numbers: 0 for the empty list, and otherwise the first number plus the
+-- sum of the rest.
+abbrev pub sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest

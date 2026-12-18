@@ -1,0 +1,34 @@
+// Until now, a tactic found every proof for you. Each exercise's `proofs/Lib.antt` asked for a
+// default tactic, which tries every goal that nothing else answers. This exercise asks for
+// none. So the goal of `smaller_of` is open, and you answer it by hand.
+//
+// Run `./rattlings` before you change anything, and read what the build prints for an open
+// goal. It says that `smaller_of` has goals that `proofs/` doesn't answer. Then it shows the
+// goal, on a line that starts with `goal returns`. `returns` is the goal's name, and what
+// stands between `⟦` and `⟧` is its claim: the `ensures` clause, which has to hold for the
+// value that the function gives back.
+//
+// Above that line are the facts that a proof of the goal may use, each under a name. The
+// names come from the code. The fact about the `if` below is called `if-x-y`, after the two
+// variables that the `if` compares. Its part `branch` says which way the `if` went, and the
+// build shows the two ways under `| inl way` and `| inr way`.
+//
+// An answer goes in `proofs/Lib.antt`. A function's goals make up a record, with a field for
+// each goal, and a proof of the function fills in that record. A field's value starts with
+// `λ known.`, where `known` has the facts from above the goal: this goal's proof reads
+// `known.if-x-y.branch`.
+//
+// The message ends with two ways out: the line that asks for the default tactic, and an
+// answer to paste, which is one call of a tactic. Either would do here, since this goal is an
+// easy one. But no tactic finds every proof, and then you have to know what an answer is made
+// of. So write this one yourself, as the comments in `proofs/Lib.antt` show.
+//
+// Nothing in this file has to change. The place to edit is `proofs/Lib.antt`.
+
+/// The smaller of two numbers.
+#[total]
+pub fn smaller_of(x: u8, y: u8) -> u8
+    ensures { result ≡ specs.smaller x y }
+{
+    if x < y { x } else { y }
+}

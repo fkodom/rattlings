@@ -1,0 +1,18 @@
+-- The invariant of the loop in `affordable`. The loop's variable is `price`, so the loop is
+-- named `loop-price`, and `now.price-iterator` is the list of the prices that it hasn't taken
+-- yet.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.proofs2.crate.given use affordable-given
+from Rattle.proofs2.specs use under
+from RattleGenerated.Prelude use ◌++◌, ◌≡◌
+
+-- The prices found so far, followed by the prices under the budget that are still to come, are
+-- all the prices under the budget.
+abbrev pub affordable {𝓁} : affordable-given {𝓁, _}
+affordable = record {
+  loop-price = λ now.
+      now.found ++ under now.budget now.price-iterator ≡ under now.budget now.prices.now;
+}

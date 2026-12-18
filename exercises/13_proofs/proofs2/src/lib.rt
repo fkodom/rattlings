@@ -1,0 +1,39 @@
+// The default tactic doesn't know every law. It has a rule set: the list of the laws that it
+// may use. Every exercise so far gave it the library's rule set `auto`, which has laws about
+// numbers and about the lengths of lists. It has none about `++`, which joins two lists.
+//
+// This function is right, and so is its loop's invariant. But two of its goals take a law
+// about `++`, so the tactic leaves them open, and the build fails:
+//
+// - `loop-price-preserved` asks that a turn keeps the invariant. For a turn that pushes a
+//   price, that takes `(found ++ [ price ]) ++ rest ≡ found ++ ([ price ] ++ rest)`, where
+//   `rest` is any list. This is the law `append_assoc`: in a row of lists joined by `++`, the
+//   parentheses can move.
+// - `returns` asks that the result meets the `ensures`. When no price is left, the invariant
+//   speaks of `found ++ []`, and the `ensures` of `found`. That the two are equal is the law
+//   `append-nil`: joining the empty list to a list changes nothing.
+//
+// Both laws are proved in AnTT's library, under these names. When a goal is true and the
+// tactic leaves it open, the first thing to try is to give the tactic the law that it lacks.
+//
+// Nothing in this file has to change. The place to edit is `proofs/Lib.antt`.
+
+/// The prices that are under the budget, in the order of the list.
+#[total]
+pub fn affordable(prices: &[u32], budget: u32) -> Vec<u32>
+    ensures { result ≡ specs.under budget prices.now }
+{
+    let mut found = Vec::new();
+    for &price in prices {
+        if price < budget {
+            found.push(price);
+        }
+    }
+    found
+}
+
+#[test]
+fn finds_the_prices_under_the_budget() {
+    let found = affordable(&[5, 1, 7, 2], 3);
+    assert_eq!(found.len(), 2);
+}

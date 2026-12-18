@@ -52,3 +52,7 @@
 12_loops/loops2
 12_loops/loops3
 12_loops/loops4
+13_proofs/proofs1
+13_proofs/proofs2
+13_proofs/proofs3
+13_proofs/proofs4

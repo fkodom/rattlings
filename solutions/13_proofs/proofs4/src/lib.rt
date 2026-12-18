@@ -1,0 +1,40 @@
+// Not every open goal wants a proof. Before you answer one, ask whether it follows from the
+// facts that the build prints above it. A proof may use nothing else. So if the goal doesn't
+// follow from them, no tactic, rule set or lemma can close it.
+//
+// What those facts say is up to you, though. A call's facts are what the callee ensures, since
+// a caller never sees a callee's body. A loop's facts are what its invariant says. When a goal
+// ought to be true and its facts say too little, make the contract or the invariant that the
+// facts come from say more.
+//
+// Here the goal is `overflow_sub-result`, in `left_after`: its `-` mustn't go below zero, so
+// the goal asks that what `smaller` gave back is at most `coins`. The call's fact is named
+// `smaller`, after the function, and its part `ensures` is all that `left_after` knows of the
+// number that it takes away. So `smaller` ensures that its result is at most each argument.
+
+/// The smaller of two numbers.
+#[total]
+fn smaller(a: u32, b: u32) -> u32
+    ensures { (result ≤ a) × (result ≤ b) }
+{
+    if a < b { a } else { b }
+}
+
+/// Takes `wanted` coins out of a purse that holds `coins`, or all of them if it holds fewer.
+/// Gives back how many coins are left in the purse.
+#[total]
+pub fn left_after(coins: u32, wanted: u32) -> u32
+    ensures { result ≤ coins }
+{
+    coins - smaller(wanted, coins)
+}
+
+#[test]
+fn takes_what_is_wanted() {
+    assert_eq!(left_after(10, 3), 7);
+}
+
+#[test]
+fn takes_no_more_than_there_is() {
+    assert_eq!(left_after(10, 30), 0);
+}

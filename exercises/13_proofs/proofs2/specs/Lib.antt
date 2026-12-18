@@ -1,0 +1,11 @@
+-- The words that this crate's contracts use.
+
+-- `a ++ b` is the list `a` followed by the list `b`, and `[ x ]` is the list that holds only `x`.
+from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌++◌, ◌∷◌
+
+-- The numbers of a list that are under the limit, in the order of the list. Each number gives
+-- a list of its own, which holds that number if it is under the limit, and nothing otherwise.
+-- The result is those lists joined together.
+abbrev pub under : ℕ → List ℕ → List ℕ
+under _ [] = []
+under limit (price ∷ rest) = cond (ltb price limit) [ price ] [] ++ under limit rest

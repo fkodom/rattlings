@@ -1,0 +1,11 @@
+-- The default tactic's rule set, as in `proofs2`.
+--
+-- `pub mod Sums` makes `proofs/Sums.antt` a part of this crate's proofs. The last `from` line
+-- brings in the lemma of that file, by the file's whole name: `proofs3` is this crate.
+
+pub mod Sums
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.proofs3.crate.proofs.Sums use sum-append
+
+-- TODO: Add the lemma `sum-append` to the list, after `auto`.
+pub ruleset default_tactic = (auto)

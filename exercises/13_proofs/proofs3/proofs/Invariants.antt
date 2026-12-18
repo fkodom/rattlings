@@ -1,0 +1,14 @@
+-- The invariant of the loop in `add_up`, as in `loops1`: `so_far`, plus the sum of the numbers
+-- that are still to come, is the sum of all the numbers.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.proofs3.crate.given use add_up-given
+from Rattle.proofs3.specs use sum
+from RattleGenerated.Prelude use ◌+◌, ◌≡◌
+
+abbrev pub add_up {𝓁} : add_up-given {𝓁, _}
+add_up = record {
+  loop-x = λ now. now.so_far + sum now.x-iterator ≡ sum now.items.now;
+}

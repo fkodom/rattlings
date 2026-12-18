@@ -1,0 +1,13 @@
+-- The default tactic and its rule set: the laws that it may use. Until now this file had one
+-- line,
+--
+--     pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+--
+-- which gives the tactic the library's rule set `auto`. The lines below do the same in a form
+-- that can list more. A rule set is a list in parentheses, with commas between its parts, and
+-- each part is a law or another rule set.
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from std.List use append-nil, append_assoc
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc)

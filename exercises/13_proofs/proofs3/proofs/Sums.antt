@@ -1,0 +1,28 @@
+-- A lemma about the spec `sum`.
+
+from RattleGenerated.Prelude use List, [], ℕ, ◌+◌, ◌++◌, ◌∷◌, ◌≡◌
+from Rattle.proofs3.specs use sum
+
+-- A lemma is written like a spec: a name with its type, and then a line for each case. But
+-- its type is a claim, and what stands after each `=` is a proof of that claim.
+--
+-- The type below reads: for any two lists of numbers, called `xs` and `ys`, the sum of `xs`
+-- followed by `ys` is equal to the sum of `xs` plus the sum of `ys`. `pub` lets other files
+-- use the lemma.
+--
+-- The proof goes through `xs` as `sum` does, with a case for the empty list and a case for a
+-- list that starts with some number `x`. In each case, AnTT first computes both sides of the
+-- claim as far as `sum` and `++` say:
+--
+-- - For `[]`, what is left to prove is `sum ys ≡ 0 + sum ys`. That is plain arithmetic, and
+--   the tactic `omega` proves arithmetic.
+-- - For `x ∷ xs`, what is left is `x + sum (xs ++ ys) ≡ x + sum xs + sum ys`. That is
+--   arithmetic too, once you know that `sum (xs ++ ys) ≡ sum xs + sum ys`. And that is this
+--   lemma for the shorter list `xs`, which is written `sum-append xs ys`. A lemma may use
+--   itself on a shorter list, as `sum` does. A tactic takes the facts that it should use in
+--   parentheses after its name: `omega (FACT)`.
+--
+-- TODO: Replace each `?` by the proof of its case.
+pub sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+sum-append [] ys = ?
+sum-append (x ∷ xs) ys = ?
