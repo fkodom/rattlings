@@ -1,0 +1,8 @@
+-- The words that this crate's contracts use.
+
+-- An operator is brought in under a name that has a `◌` in place of each of its operands.
+from RattleGenerated.Prelude use ℕ, ◌≤◌
+
+-- That a number is a percentage: it is at most 100.
+abbrev pub IsPercent : ℕ → Type 0
+IsPercent n = n ≤ 100

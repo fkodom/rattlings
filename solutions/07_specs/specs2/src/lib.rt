@@ -1,0 +1,10 @@
+// `specs/Lib.antt` now says what `smaller` is, and the build has proved that `best_price`
+// gives back exactly that, for every pair of prices.
+
+/// The better of two prices for the same thing, which is the lower one.
+#[total]
+pub fn best_price(first: u8, second: u8) -> u8
+    ensures { result ≡ specs.smaller first second }
+{
+    if first < second { first } else { second }
+}

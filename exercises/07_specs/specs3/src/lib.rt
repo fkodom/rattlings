@@ -1,0 +1,36 @@
+// `larger` and `smaller` gave back a number. A definition can also give back a claim, which is
+// what a clause states and a proof proves. Such a definition is called a predicate, and this
+// crate's `specs/Lib.antt` has one:
+//
+//     abbrev pub IsPercent : ℕ → Type 0
+//     IsPercent n = n ≤ 100
+//
+// `Type 0` is the type of claims. So `IsPercent` takes a number and gives back a claim about
+// it: that it's at most 100. By custom, a predicate's name starts with a capital letter.
+//
+// A call of a predicate can be a whole clause, with no `≡` in it. That's how `remaining` asks
+// for a percentage: `requires { specs.IsPercent spent }`. It needs one, since its body goes
+// below 0 for any larger number.
+
+// TODO: `remaining_of` passes this function's result on to `remaining`. So it has to prove
+// that the result is a percentage, and nothing promises that yet. Give this function an
+// `ensures` clause that calls `specs.IsPercent`.
+/// Turns any number into a percentage: whatever is above 100 becomes 100.
+#[total]
+pub fn as_percent(n: u8) -> u8 {
+    if n > 100 { 100 } else { n }
+}
+
+/// How many percent of a budget remain, once `spent` percent of it are spent.
+#[total]
+pub fn remaining(spent: u8) -> u8
+    requires { specs.IsPercent spent }
+{
+    100 - spent
+}
+
+/// The same for any number, where a budget that is overspent has nothing remaining.
+#[total]
+pub fn remaining_of(spent: u8) -> u8 {
+    remaining(as_percent(spent))
+}

@@ -1,0 +1,16 @@
+// `specs.fare` now has a line for every case, and the build has proved that this function
+// gives back what those lines say, for each of the four pairs of arguments.
+
+/// What a bus ride costs: 1 for a child, and for an adult 2 by day and 3 at night.
+#[total]
+pub fn fare(is_child: bool, is_night: bool) -> u8
+    ensures { result ≡ specs.fare is_child is_night }
+{
+    if is_child {
+        1
+    } else if is_night {
+        3
+    } else {
+        2
+    }
+}

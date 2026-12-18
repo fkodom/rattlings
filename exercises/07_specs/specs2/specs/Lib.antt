@@ -1,0 +1,9 @@
+-- The words that this crate's contracts use.
+
+-- These are the names that `larger` needed. `smaller` can be written with the same three.
+from RattleGenerated.Prelude use cond, ltb, ℕ
+
+-- The smaller of two numbers.
+abbrev pub smaller : ℕ → ℕ → ℕ
+-- TODO: `smaller` has its first line, and lacks the line that says what it is. Write that
+-- line below: `smaller x y` is `x` if `x` is less than `y`, and `y` otherwise.

@@ -1,0 +1,28 @@
+// A definition in `specs/Lib.antt` can have several lines after its type, one for each case:
+//
+//     abbrev pub fare : Bool → Bool → ℕ
+//     fare true _ = 1
+//     fare false false = 2
+//
+// `Bool` is how a clause sees a `bool`. Each line has a pattern in place of each argument, and
+// it says what `fare` is for the arguments that its patterns fit. `true` fits only `true`,
+// `false` fits only `false`, and `_` fits anything. So the first line says that a child pays 1
+// at any time, and the second that an adult pays 2 by day.
+//
+// Between them, the lines have to cover every case, and AnTT refuses a definition that leaves
+// one out. This one does, so the place to edit is `specs/Lib.antt` again. The code below is
+// right, and it shows what the missing case costs.
+
+/// What a bus ride costs: 1 for a child, and for an adult 2 by day and 3 at night.
+#[total]
+pub fn fare(is_child: bool, is_night: bool) -> u8
+    ensures { result ≡ specs.fare is_child is_night }
+{
+    if is_child {
+        1
+    } else if is_night {
+        3
+    } else {
+        2
+    }
+}

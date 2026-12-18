@@ -1,0 +1,12 @@
+-- The words that this crate's contracts use.
+
+-- `true` and `false` are brought in like any other name. If they weren't, AnTT would read a
+-- `true` in a pattern as a new variable, which fits anything.
+from RattleGenerated.Prelude use Bool, false, true, ℕ
+
+-- What a bus ride costs. The first `Bool` says whether the rider is a child, and the second
+-- whether it is night.
+abbrev pub fare : Bool → Bool → ℕ
+fare true _ = 1
+fare false false = 2
+fare false true = 3

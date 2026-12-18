@@ -1,0 +1,9 @@
+-- The words that this crate's contracts use. In AnTT, a comment starts with `--`.
+
+-- An AnTT file knows no names until it brings them in. This line brings in the three that
+-- `larger` needs. They come from the module that holds every name a clause knows.
+from RattleGenerated.Prelude use cond, ltb, ℕ
+
+-- The larger of two numbers.
+abbrev pub larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x

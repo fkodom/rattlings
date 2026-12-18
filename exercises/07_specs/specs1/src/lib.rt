@@ -1,0 +1,30 @@
+// A clause can't call a Rattle function. So a crate keeps the words that its contracts need in
+// a file of their own, `specs/Lib.antt`, and a clause calls one of them as `specs.name`. That
+// file is written in AnTT, the language of clauses, and nothing in it ever runs.
+//
+// This crate's `specs/Lib.antt` defines `larger` in two lines:
+//
+//     abbrev pub larger : ℕ → ℕ → ℕ
+//     larger x y = cond (ltb x y) y x
+//
+// The first line gives its type. `ℕ` is the type of the numbers 0, 1, 2 and so on, which is
+// how a clause sees a `u8`. The last `ℕ` is what `larger` gives back, and the two before it
+// are what it takes. `abbrev` lets proofs look inside the definition, and `pub` lets clauses
+// use it.
+//
+// The second line says what `larger x y` is, for any `x` and `y`. AnTT calls a function
+// without parentheses or commas: `ltb x y` is what Rattle would write as `ltb(x, y)`, and
+// parentheses only group. `ltb x y` tests whether `x` is less than `y`. `cond test a b` is `a`
+// if the test is true, and `b` if it's false.
+//
+// `best_bid`'s clause promises `larger first second`. Its body gives back something else.
+
+/// The better of two bids at an auction, which is the higher one.
+#[total]
+pub fn best_bid(first: u8, second: u8) -> u8
+    ensures { result ≡ specs.larger first second }
+{
+    // TODO: Work out from its definition what `larger first second` is, and make this line
+    // give back the same. Leave the clause and `specs/Lib.antt` as they are.
+    if first < second { first } else { second }
+}

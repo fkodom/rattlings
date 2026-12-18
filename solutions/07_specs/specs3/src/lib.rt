@@ -1,0 +1,24 @@
+// A call of a predicate can be a whole clause. `as_percent` now promises `IsPercent` of its
+// result, which is just what `remaining` requires of its argument.
+
+/// Turns any number into a percentage: whatever is above 100 becomes 100.
+#[total]
+pub fn as_percent(n: u8) -> u8
+    ensures { specs.IsPercent result }
+{
+    if n > 100 { 100 } else { n }
+}
+
+/// How many percent of a budget remain, once `spent` percent of it are spent.
+#[total]
+pub fn remaining(spent: u8) -> u8
+    requires { specs.IsPercent spent }
+{
+    100 - spent
+}
+
+/// The same for any number, where a budget that is overspent has nothing remaining.
+#[total]
+pub fn remaining_of(spent: u8) -> u8 {
+    remaining(as_percent(spent))
+}

@@ -1,0 +1,10 @@
+// `larger x y` is `cond (ltb x y) y x`: it is `y` if `x` is less than `y`, and `x` otherwise.
+// The body now gives back the same, and the build has proved that for every pair of bids.
+
+/// The better of two bids at an auction, which is the higher one.
+#[total]
+pub fn best_bid(first: u8, second: u8) -> u8
+    ensures { result ≡ specs.larger first second }
+{
+    if first < second { second } else { first }
+}

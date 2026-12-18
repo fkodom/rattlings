@@ -29,3 +29,7 @@
 06_contracts/contracts3
 06_contracts/contracts4
 06_contracts/contracts5
+07_specs/specs1
+07_specs/specs2
+07_specs/specs3
+07_specs/specs4
