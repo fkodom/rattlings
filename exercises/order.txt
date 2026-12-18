@@ -1,0 +1,4 @@
+# The exercises in the order that ./rattlings gives them, as CHAPTER/NAME.
+00_intro/intro1
+00_intro/intro2
+00_intro/intro3

@@ -1,0 +1,18 @@
+// You don't have to write a claim for Rattle to ask for a proof. Some operations can go wrong,
+// and Rattle asks for a proof that they don't, in place of checking as the program runs.
+//
+// A `u8` holds a number from 0 to 255. So Rattle only accepts `a + b` below once it's proved
+// that the sum is at most 255. Here it's 300, so the build fails.
+//
+// Rattle tries such proofs by itself first, with what is called a tactic. This exercise's
+// `proofs/Lib.antt` picks the tactic, and you needn't change that file yet.
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 250 }
+{
+    let a: u8 = 200;
+    // TODO: Change `b` so that the sum fits in a `u8`, and is the 250 that `main` promises.
+    let b: u8 = 100;
+    a + b
+}

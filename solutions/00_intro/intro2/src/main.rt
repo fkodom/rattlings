@@ -1,0 +1,8 @@
+// The build now proves that this program exits with status 3. Nothing checks that when it runs.
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 3 }
+{
+    3
+}

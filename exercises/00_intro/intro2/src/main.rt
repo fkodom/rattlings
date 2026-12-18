@@ -1,0 +1,18 @@
+// Rattle doesn't only compile a program. It also proves what the program claims about itself,
+// and a build fails unless every proof checks.
+//
+// This `main` returns a number, which becomes the program's exit status. The line that starts
+// with `ensures` is a claim about it: `result` is the value that the function returns, and `≡`
+// means "is equal to". So this program claims that it exits with status 3.
+//
+// `#[total]` is a second claim: that `main` never panics, and that it finishes.
+//
+// The first claim is false as the program stands, so the build fails.
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 3 }
+{
+    // TODO: Make the claim true by changing this number. Leave the `ensures` line alone.
+    2
+}

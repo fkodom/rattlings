@@ -1,0 +1,10 @@
+// 200 + 50 fits in a `u8`, and the tactic proves that by arithmetic.
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 250 }
+{
+    let a: u8 = 200;
+    let b: u8 = 50;
+    a + b
+}

@@ -1,0 +1,7 @@
+// Each statement ends with a `;`.
+
+#[unconfined]
+fn main() {
+    println!("Hello, Rattle!");
+    println!("I'm ready to prove things.");
+}

@@ -1,0 +1,15 @@
+// Welcome to Rattlings!
+//
+// Each exercise is a small Rattle program in a folder of its own, and this file, `src/main.rt`,
+// is the program. To finish an exercise, edit this file until `./rattlings` says that it's done.
+//
+// This first program prints two lines. Printing is a kind of IO, and in Rattle a function has
+// to say so before it may do any. That's what `#[unconfined]` above `main` is for. You'll soon
+// meet the other things that a function can say about itself.
+
+#[unconfined]
+fn main() {
+    // TODO: The build fails at the next line. Read the error that `./rattlings` shows, and fix it.
+    println!("Hello, Rattle!")
+    println!("I'm ready to prove things.");
+}
