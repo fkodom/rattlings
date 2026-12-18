@@ -9,6 +9,8 @@
 
 Paths inside the skills point into Rattle's repository, whose root is `$RATTLE_HOME`: the `rattle` skill's start there, and the `antt` skill's start at `$RATTLE_HOME/antt`.
 
+Claude Code looks for skills in `.claude/skills/` instead, so each skill there is a link to its folder here. Edit and update the skills only here.
+
 ## Updating
 
 Keep the skills unmodified, so that updating stays a copy. Put guidance that is specific to Rattlings in [AGENTS.md](../../AGENTS.md) instead. From the root of Rattlings:
@@ -20,4 +22,4 @@ cp -r "$RATTLE_HOME/skills/antt" "$RATTLE_HOME/skills/rattle" .agents/skills/
 cp "$RATTLE_HOME/LICENSE" "$RATTLE_HOME/NOTICE" .agents/skills/
 ```
 
-Then update the commit above to `git -C "$RATTLE_HOME" rev-parse HEAD`.
+Then update the commit above to `git -C "$RATTLE_HOME" rev-parse HEAD`. If Rattle adds or removes a skill, add or remove its link too, such as `ln -s ../../.agents/skills/NAME .claude/skills/NAME`.

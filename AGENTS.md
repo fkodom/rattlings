@@ -14,4 +14,4 @@ The skills refer to files in a checkout of [anthropics/rattle](https://github.co
 - Find Rattle only through `RATTLE_HOME`. Don't write a path to it, absolute or relative, into this repository.
 - Write for learners who are new to Rattle. Mention Rust where it helps, but don't assume they know it.
 - An exercise or solution counts as correct only once that compiler has checked it. Say so when it hasn't.
-- Don't edit `.agents/skills/`: it is copied from Rattle, and [its README](.agents/skills/README.md) says how to update it.
+- Don't edit `.agents/skills/`: it is copied from Rattle, and [its README](.agents/skills/README.md) says how to update it. `.claude/skills/` only holds links to it, for Claude Code.

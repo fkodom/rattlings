@@ -77,7 +77,7 @@ Your Rattle checkout has all of these offline, in `$RATTLE_HOME/rattle/docs/` an
 
 ## Developing Rattlings
 
-Rattle ships two [Agent Skills](https://agentskills.io), `rattle` and `antt`, that teach AI models its syntax and proof workflow. We keep copies in [`.agents/skills/`](.agents/skills/) for writing the course material. They refer to files in Rattle's repository, so set `RATTLE_HOME` first, and see [AGENTS.md](AGENTS.md) for the rest.
+Rattle ships two [Agent Skills](https://agentskills.io), `rattle` and `antt`, that teach AI models its syntax and proof workflow. We keep copies in [`.agents/skills/`](.agents/skills/) for writing the course material, with links to them in `.claude/skills/` for Claude Code. They refer to files in Rattle's repository, so set `RATTLE_HOME` first, and see [AGENTS.md](AGENTS.md) for the rest.
 
 ## License
 
