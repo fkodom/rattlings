@@ -1,0 +1,10 @@
+// A variable can't change after its `let`, unless that says `let mut`.
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 7 }
+{
+    let mut count = 3;
+    count += 4;
+    count
+}

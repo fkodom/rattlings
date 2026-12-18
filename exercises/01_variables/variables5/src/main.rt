@@ -1,0 +1,12 @@
+// A constant is a value with a name, fixed when the program is built. It's written in capital
+// letters, it can stand outside any function, and it always says its type.
+
+// TODO: This constant lacks its type. `main` returns it, so it has to be a `u8`.
+const ANSWER = 42;
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    ANSWER
+}

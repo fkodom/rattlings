@@ -1,0 +1,10 @@
+// A `let` statement makes a new variable and gives it a value.
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 5 }
+{
+    // TODO: Rattle doesn't know any `x` yet. Make this line a `let` statement.
+    x = 5;
+    x
+}

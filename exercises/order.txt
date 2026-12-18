@@ -2,3 +2,8 @@
 00_intro/intro1
 00_intro/intro2
 00_intro/intro3
+01_variables/variables1
+01_variables/variables2
+01_variables/variables3
+01_variables/variables4
+01_variables/variables5

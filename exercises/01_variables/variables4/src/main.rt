@@ -1,0 +1,13 @@
+// A second `let` with the same name makes a new variable that hides the first one. This is
+// called shadowing. The new variable may even have another type.
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 6 }
+{
+    let number = 3;
+    // TODO: Without `mut` on the line above, this can't change `number`.
+    // Make it a `let` instead, so that a new `number` shadows the old one.
+    number = number * 2;
+    number
+}

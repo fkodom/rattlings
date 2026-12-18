@@ -1,0 +1,12 @@
+// Every variable has a type, which says which values it can hold. Rattle can often work the
+// type out, and `let name: Type = value;` says it outright.
+//
+// The unsigned integer types are `u8`, `u16`, `u32` and `u64`, named after their number of
+// bits. A `u8` holds 0 to 255, and a `u16` holds 0 to 65535.
+
+#[unconfined]
+fn main() {
+    // TODO: 1000 doesn't fit in a `u8`. Give `seats` a type that it fits in.
+    let seats: u8 = 1000;
+    println!("The hall has {} seats.", seats);
+}

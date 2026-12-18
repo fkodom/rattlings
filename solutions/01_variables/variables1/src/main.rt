@@ -1,0 +1,9 @@
+// A `let` statement makes a new variable and gives it a value.
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 5 }
+{
+    let x = 5;
+    x
+}
