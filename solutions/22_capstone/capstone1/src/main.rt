@@ -1,0 +1,68 @@
+// A spec, a type with an invariant and a model, a loop with an invariant, and a total `main`
+// whose `ensures` is the program's theorem: it exits with 12, for the reason that the spec gives.
+
+use std::marker::Model;
+
+/// A budget: how much was spent so far, and the most that may be spent.
+#[derive(Drop)]
+#[total]
+struct Budget {
+    spent: u8,
+    limit: u8,
+    ghost within: { spent ≤ limit },
+}
+
+// Clauses see a budget as one number: what is left to spend.
+impl Model for Budget {
+    ghost Value = { ℕ };
+    ghost Budget = { λ spent limit. limit - spent };
+}
+
+impl Budget {
+    #[total]
+    fn new(limit: u8) -> Budget
+        ensures { result ≡ limit }
+    {
+        Budget { spent: 0, limit }
+    }
+
+    /// Pays `cost` if what is left covers it, and otherwise changes nothing.
+    #[total]
+    fn pay(&mut self, cost: u8)
+        ensures { self.new ≡ specs.after self.old cost }
+    {
+        let room = self.limit - self.spent;
+        if cost <= room {
+            self.spent += cost;
+        }
+    }
+
+    /// What is left to spend.
+    #[total]
+    fn left(&self) -> u8
+        ensures { result ≡ self.now }
+    {
+        self.limit - self.spent
+    }
+}
+
+/// Pays each cost in turn.
+#[total]
+fn pay_all(budget: &mut Budget, costs: &[u8])
+    ensures { budget.new ≡ specs.after_all budget.old costs.now }
+{
+    for &cost in costs {
+        budget.pay(cost);
+    }
+}
+
+/// Exits with what is left of 50 after the costs 20, 40 and 18.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 12 }
+{
+    let mut budget = Budget::new(50);
+    let costs: [u8; 3] = [20, 40, 18];
+    pay_all(&mut budget, &costs);
+    budget.left()
+}

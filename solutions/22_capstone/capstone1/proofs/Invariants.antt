@@ -1,0 +1,24 @@
+-- The invariant of the loop in `pay_all`: a fact that holds at the start of every turn.
+--
+-- `now` has the function's variables as they are at that moment. Each budget is seen as its
+-- model, the number that is left:
+--
+--   `now.budget.old`       what is left now
+--   `now.args.budget.old`  what was left when `pay_all` was called
+--   `now.cost-iterator`    the list of the costs that the loop hasn't paid yet
+--   `now.costs.now`        the list of all the costs
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.capstone1.crate.given use pay_all-given
+from Rattle.capstone1.specs use after_all
+from RattleGenerated.Prelude use ⊤, ◌≡◌
+
+-- Paying the costs that are still to come from what is left now gives the same as paying all
+-- the costs from what was left at the call.
+abbrev pub pay_all {𝓁} : pay_all-given {𝓁, _}
+pay_all = record {
+  loop-cost = λ now.
+      after_all now.budget.old now.cost-iterator ≡ after_all now.args.budget.old now.costs.now;
+}

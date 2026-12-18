@@ -1,0 +1,82 @@
+// This last program puts the course together. It keeps a budget, pays a list of costs from it
+// and exits with what is left. You have met each of its parts:
+//
+//   - A spec. `specs/Lib.antt` says what should be left: `after left cost` for one cost, which
+//     is paid only if what is left covers it, and `after_all left costs` for a list of costs.
+//   - A type with an invariant and a model. A `Budget` holds how much was spent, and the most
+//     that may be spent. Its invariant says that the first is never more than the second. Its
+//     model is the one number that clauses see in place of the two fields: what is left.
+//   - A loop with an invariant, in `pay_all`. That function is proved from the contracts of
+//     `Budget`'s methods alone, and never looks at the fields.
+//   - A total `main`, whose `ensures` is the program's theorem: of 50, the costs 20, 40 and 18
+//     leave 12, since the 40 can't be paid.
+//
+// Four pieces are missing, each at a TODO: the type's invariant, the body of `pay` and the
+// contract of `pay_all` in this file, and the loop's invariant in `proofs/Invariants.antt`.
+// That is a good order to work in. `≤` means "at most", and `≡` means "is equal to".
+
+use std::marker::Model;
+
+/// A budget: how much was spent so far, and the most that may be spent.
+#[derive(Drop)]
+#[total]
+struct Budget {
+    spent: u8,
+    limit: u8,
+    // TODO: State the type's invariant here, as a ghost field called `within`: no more was
+    // spent than the limit. A ghost field is written `ghost name: { claim },`.
+}
+
+// Clauses see a budget as one number: what is left to spend.
+impl Model for Budget {
+    ghost Value = { ℕ };
+    ghost Budget = { λ spent limit. limit - spent };
+}
+
+impl Budget {
+    #[total]
+    fn new(limit: u8) -> Budget
+        ensures { result ≡ limit }
+    {
+        Budget { spent: 0, limit }
+    }
+
+    /// Pays `cost` if what is left covers it, and otherwise changes nothing.
+    #[total]
+    fn pay(&mut self, cost: u8)
+        ensures { self.new ≡ specs.after self.old cost }
+    {
+        let room = self.limit - self.spent;
+        // TODO: Pay the cost by adding it to `self.spent`, but only if it is at most `room`.
+    }
+
+    /// What is left to spend.
+    #[total]
+    fn left(&self) -> u8
+        ensures { result ≡ self.now }
+    {
+        self.limit - self.spent
+    }
+}
+
+// TODO: Give `pay_all` an `ensures` clause, which says what is left in the end, with
+// `specs.after_all`. What is left on entry is `budget.old`, what is left on return is
+// `budget.new`, and the list of costs is `costs.now`.
+/// Pays each cost in turn.
+#[total]
+fn pay_all(budget: &mut Budget, costs: &[u8]) {
+    for &cost in costs {
+        budget.pay(cost);
+    }
+}
+
+/// Exits with what is left of 50 after the costs 20, 40 and 18.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 12 }
+{
+    let mut budget = Budget::new(50);
+    let costs: [u8; 3] = [20, 40, 18];
+    pay_all(&mut budget, &costs);
+    budget.left()
+}

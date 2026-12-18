@@ -1,0 +1,16 @@
+-- The program's claim, as two definitions.
+--
+-- `after left cost` is what is left of an amount once a cost has been paid from it. The cost
+-- is paid only if the amount covers it: `leb cost left` is `true` if `cost` is at most `left`,
+-- and `cond test a b` is `a` if the test is `true` and `b` if it is `false`.
+--
+-- `after_all left costs` pays each cost of a list in turn, from front to back.
+
+from RattleGenerated.Prelude use List, [], cond, leb, ℕ, ◌-◌, ◌∷◌
+
+abbrev pub after : ℕ → ℕ → ℕ
+after left cost = cond (leb cost left) (left - cost) left
+
+abbrev pub after_all : ℕ → List ℕ → ℕ
+after_all left [] = left
+after_all left (cost ∷ rest) = after_all (after left cost) rest
