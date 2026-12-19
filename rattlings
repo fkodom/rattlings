@@ -136,7 +136,7 @@ quietly() {
 check() {
   local exercise=$1 name=${1##*/} folder=exercises/$1 program status arguments input
   echo "${bold}Checking $name${plain} ($folder)"
-  [ -e bazel-bin ] || echo "The first check also sets up Rattle's library, so it takes a few minutes."
+  [ -e bazel-bin ] || echo "The first check also sets up Bazel and Rattle's library, so it takes a few minutes."
 
   if ! quietly bazel build "${options[@]}" "//$folder/..."; then
     echo

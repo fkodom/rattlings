@@ -7,7 +7,7 @@ Small exercises to get you used to reading, writing and proving [Rattle](https:/
 Rattlings is a community project, and not an official part of Rattle.
 
 > [!WARNING]
-> **Rattle is a research preview** from Anthropic. It isn't maintained or security audited, Rattle and AnTT both have known soundness holes, and it shouldn't be used in production or to verify untrusted code. See Rattle's [security considerations](https://github.com/anthropics/rattle#security-considerations).
+> **Rattle is a research preview** from Anthropic. It isn't maintained or security audited, Rattle and AnTT, its proof assistant, both have known soundness holes, through which something false can be proved, and it shouldn't be used in production or to verify untrusted code. See Rattle's [security considerations](https://github.com/anthropics/rattle#security-considerations).
 >
 > **Rattlings is new.** Rattle has proved every solution, and every exercise fails until you fix it, as it should. But no person has worked through the course as a learner yet. Expect rough edges, and breaking changes from both Rattlings and Rattle itself, and please [open an issue](https://github.com/fkodom/rattlings/issues) for anything that looks wrong or that is missing.
 
@@ -50,7 +50,7 @@ Do all the others, starting with chapter 00, even where a chapter's name looks f
 
 Rattle only supports **x86-64 Linux**. If your machine is something else, or you'd rather keep the course apart from your own files, do the same setup [in a sandbox](docs/SANDBOX.md): a machine in the cloud or a container, which is ready in a few minutes.
 
-On x86-64 Linux, these six lines set everything up:
+On x86-64 Linux, once you have [the few tools that it needs](#what-you-need), these six lines set everything up:
 
 ```sh
 git clone https://github.com/fkodom/rattlings.git
@@ -61,23 +61,25 @@ tools/setup.sh                                            # fetches Rattle and i
 ./rattlings                                               # checks the first exercise
 ```
 
-The last line takes two minutes the first time, since it also sets up Bazel and Rattle's library. It should end by saying that `intro1` doesn't build yet, and that is where the course starts.
+The last line takes about two minutes the first time, since it also sets up Rattle's library and Bazel, the build tool that Rattle uses. It should end by saying that `intro1` doesn't build yet, and that is where the course starts.
 
 ### What you need
 
 - A CPU with AVX2. `grep -m1 -o avx2 /proc/cpuinfo` should print `avx2`.
-- 4 GiB of memory, and about 12 GB of disk.
+- 4 GiB of memory, and 15 GB of free disk. The course fills 12 GB of it.
 - `git`, `curl`, `xz` and `gcc`. On Debian or Ubuntu, `sudo apt-get install git curl xz-utils build-essential` installs them.
 
 ### What the setup does
 
 **`RATTLE_HOME`** says where your checkout of Rattle is. Rattlings finds Rattle's compiler, library and docs through it, so it has to be set in every terminal that you use for the course. If your shell isn't Bash, add the `export` line to its startup file instead of `~/.bashrc`.
 
-**`tools/setup.sh`** clones Rattle into `RATTLE_HOME`. Rattle publishes no compiler that is ready to run, and building one from its source takes hours. So Rattlings has [an unofficial build of it](https://github.com/fkodom/rattlings/releases/tag/rattle-3237c14), made from the commit that the script clones. The script downloads about 350 MB of that release, checks each file's SHA-256 sum, and puts these in place:
+**`tools/setup.sh`** clones Rattle into `RATTLE_HOME`. Rattle publishes no compiler that is ready to run, and building one from its source takes hours. So Rattlings has [an unofficial build of it](https://github.com/fkodom/rattlings/releases/tag/rattle-3237c14), made from the commit that the script clones. The script downloads about 350 MB of that release, checks each file's SHA-256 sum, and puts these into that checkout:
 
-- **The compiler**, as `rattle/build/rattle` in that checkout.
+- **The compiler**, as `rattle/build/rattle`.
 - **The proofs of Rattle's logic and standard library, already checked**, as `rattle/build/checked`. Your builds take these as they are, where checking them again would need 16 GiB of memory. `tools/setup.sh --no-proofs` leaves them out, and then your first build checks them itself.
-- **[Bazelisk](https://github.com/bazelbuild/bazelisk)**, as `~/.local/bin/bazel`, if you have no `bazel`. Rattle's builds are run by Bazel, and Bazelisk fetches the version of it that they need.
+- **The licenses** of all that the two hold, as `rattle/build/notices`.
+
+If you have no `bazel`, the script also fetches [Bazelisk](https://github.com/bazelbuild/bazelisk) from its own release, as `~/.local/bin/bazel`, and checks its sum too. Bazelisk fetches the version of Bazel that Rattle's builds need.
 
 > [!NOTE]
 > **The prebuilt compiler is unofficial.** Rattle's authors had no part in it. Rattlings' maintainers built it from Rattle's source, by the steps of Rattle's own `bootstrap.sh`. Using it means trusting that build, and the prechecked proofs that come with it. To trust nothing but Rattle's source, [build the compiler yourself](#building-the-compiler-from-source).
@@ -95,13 +97,13 @@ cd rattle
 ./bootstrap.sh
 ```
 
-This builds AnTT, uses it to build a first Rattle compiler, and then has the compiler rebuild itself until two builds match byte for byte. A healthy run can be silent for an hour, and it prints a harmless note that some functions aren't compiled. The result is `$RATTLE_HOME/rattle/build/rattle`. If something goes wrong, see Rattle's [build instructions](https://github.com/anthropics/rattle/blob/main/rattle/README.md#building-from-source).
+This builds AnTT, uses it to build a first Rattle compiler, and then has the compiler rebuild itself several times and checks that the last two builds match byte for byte. A healthy run can be silent for an hour, and it prints a harmless note that some functions aren't compiled. The result is `$RATTLE_HOME/rattle/build/rattle`. If something goes wrong, see Rattle's [build instructions](https://github.com/anthropics/rattle/blob/main/rattle/README.md#building-from-source).
 
 Your first `./rattlings` then checks Rattle's logic and standard library too, which took 8 minutes and 16 GiB of memory on 4 cores.
 
 ## The course
 
-The course has four parts and 121 exercises, three of which are quizzes. Every exercise is plain Rattle and passes only once its build has proved it, so verification is part of the course from the first program on. If you know Rust, [you can skip about a quarter of them](#already-know-rust).
+The course has four parts and 121 exercises, three of which are quizzes. Every exercise passes only once its build has proved it, so verification is part of the course from the first program on. If you know Rust, [you can skip about a quarter of them](#already-know-rust).
 
 | # | Chapter | What it covers |
 |---|---|---|
@@ -146,7 +148,7 @@ The course has four parts and 121 exercises, three of which are quizzes. Every e
 | 31 | SIMD | Vectors and their lanes: operators that wrap and need no proof, masks, and proving vector code against a plain spec |
 | 32 | Assembly | An `asm fn`, whose machine code the build proves against its contract |
 
-Parts 1 to 3 build on each other, so do them in order. The chapters of Part 4 each need only those three parts, so take them in any order, and leave out what you have no use for.
+Parts 1 to 3 build on each other, so do them in order. The chapters of Part 4 each need only those three parts, so take them in any order, and leave out what you have no use for. `./rattlings check NAME` checks an exercise out of turn, and `./rattlings skip` with a chapter's folder, such as `27_threads`, leaves that chapter out.
 
 ## Doing the exercises
 
@@ -161,7 +163,7 @@ Run `./rattlings` from this repository. It checks the first exercise that you ha
 ./rattlings reset intro2  # put an exercise back as it was
 ```
 
-- **An exercise** is a folder such as `exercises/00_intro/intro2/`. Its code is in `src/main.rt` or `src/lib.rt`, and later exercises also have `specs/` and `proofs/`. Start with the comment at the top of the source file.
+- **An exercise** is a folder such as `exercises/00_intro/intro2/`. Its code is in `src/main.rt` or `src/lib.rt`. Beside it is a folder `proofs/`, which you can leave alone until an exercise sends you there, and later exercises also have `specs/`. Start with the comment at the top of the source file.
 - **What to change** is marked with `TODO`. Edit the file, and run `./rattlings` again.
 - **Done** means that the build passes, which in Rattle means that the exercise is proved, and that its tests pass if it has any. `./rattlings` then runs the program, if the exercise is one.
 - **Stuck?** Ask for the hint. If that isn't enough, `solutions/` has a solved copy of every exercise.
@@ -191,8 +193,8 @@ Your Rattle checkout has all of these offline, in `$RATTLE_HOME/rattle/docs/` an
 
 [AGENTS.md](AGENTS.md) has the course's design, how to write an exercise, and what has been checked. These scripts are for work on the course itself:
 
-- `tools/check-all.sh` proves every solution and runs its tests, and makes sure that every exercise fails as it is handed out. [A workflow](.github/workflows/check.yml) runs it on each push, on a machine that starts with nothing but `tools/setup.sh`.
-- `tools/check-specs.sh` checks an exercise's AnTT specs and lemmas with AnTT alone, which takes seconds and needs no compiler.
+- `tools/check-all.sh` proves every solution and runs its tests, and makes sure that every exercise fails as it is handed out. [A workflow](.github/workflows/check.yml) runs it on each push to `main` and on each pull request, on a new machine that it sets up with `tools/setup.sh`.
+- `tools/check-specs.sh` checks an exercise's AnTT specs and lemmas with AnTT alone, which takes seconds. It needs AnTT's own executable, which only a build from source has.
 - `tools/pack-release.sh` packs a compiler that you built from source, for [a workflow](.github/workflows/release-toolchain.yml) to publish as the release that `tools/setup.sh` fetches.
 - The [Dockerfile](Dockerfile) and [`.devcontainer/`](.devcontainer/devcontainer.json) are two of the sandboxes of [docs/SANDBOX.md](docs/SANDBOX.md). [A workflow](.github/workflows/sandbox.yml) builds both and checks exercises in them, whenever one of them or the setup changes.
 

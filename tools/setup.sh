@@ -120,5 +120,5 @@ if ! command -v bazel > /dev/null && [ ! -x "$HOME/.local/bin/bazel" ]; then
   mv "$work/bazelisk-linux-amd64" "$HOME/.local/bin/bazel"
   echo "Bazelisk is at $HOME/.local/bin/bazel."
 fi
-command -v gcc > /dev/null || echo "You still need gcc, which the builds use. On Debian or Ubuntu: sudo apt-get install -y gcc"
+command -v gcc > /dev/null || echo "You still need gcc, which the builds use. On Debian or Ubuntu: sudo apt-get install build-essential"
 echo "Keep RATTLE_HOME set in new terminals too, and run ./rattlings to start."
