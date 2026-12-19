@@ -3,6 +3,8 @@
 # fails as it is handed out. Give chapters or exercises to check only those, as in `tools/check-all.sh 00_intro`.
 #
 # It needs RATTLE_HOME and a built compiler, as ./rattlings does, and prints a line for each exercise.
+# With LOGS set to a folder, it keeps there what each build printed, as NAME.solution.txt and NAME.exercise.txt.
+# Read the second of each to see that the exercise fails for the reason that it teaches.
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -24,6 +26,11 @@ passes() {
   bazel "$command" "${options[@]}" "//$1/..." > "$log/output" 2>&1
 }
 
+# keep CHAPTER/NAME KIND: saves the last build's output, if LOGS says where.
+keep() {
+  [ -z "${LOGS:-}" ] || { mkdir -p "$LOGS"; cp "$log/output" "$LOGS/${1##*/}.$2.txt"; }
+}
+
 report() {
   echo "FAIL  $1: $2"
   sed 's/^/      /' "$log/output" | tail -40
@@ -40,12 +47,15 @@ for exercise in $(grep -v -e '^#' -e '^$' exercises/order.txt); do
   [ -d "solutions/$exercise" ] || { echo "FAIL  $exercise: it has no solution"; failures=$((failures + 1)); continue; }
 
   if passes "solutions/$exercise"; then
+    keep "$exercise" solution
     if passes "exercises/$exercise"; then
       report "$exercise" "the exercise passes as it is handed out"
     else
       echo "ok    $exercise"
     fi
+    keep "$exercise" exercise
   else
+    keep "$exercise" solution
     report "$exercise" "the solution doesn't pass"
   fi
 done
