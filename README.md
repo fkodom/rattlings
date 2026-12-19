@@ -4,14 +4,10 @@ Small exercises to get you used to reading, writing and proving [Rattle](https:/
 
 Rattlings is a community project, and not an official part of Rattle.
 
-<!-- Remove this notice once tools/check-all.sh passes for every exercise. -->
-> [!CAUTION]
-> **Rattlings is still under development, and none of it is verified yet.** All 87 exercises and their solutions are drafts. Their code compiles, but Rattle hasn't checked a single one of their proofs, and the proofs are the point. Expect some exercises that don't build, or that can't be solved as written. We'll remove this notice once every lesson has been checked. Until then, please [open an issue](https://github.com/fkodom/rattlings/issues) for anything that looks wrong.
-
 > [!WARNING]
 > **Rattle is a research preview** from Anthropic. It isn't maintained or security audited, Rattle and AnTT both have known soundness holes, and it shouldn't be used in production or to verify untrusted code. See Rattle's [security considerations](https://github.com/anthropics/rattle#security-considerations).
 >
-> **Rattlings is under active development.** The exercises are still being reviewed, so expect gaps, mistakes and breaking changes, from both Rattlings and Rattle itself.
+> **Rattlings is new.** Rattle has proved every solution, and every exercise fails until you fix it, as it should. But no one has worked through the course as a learner yet. Expect rough edges, and breaking changes from both Rattlings and Rattle itself, and please [open an issue](https://github.com/fkodom/rattlings/issues) for anything that looks wrong or that is missing.
 
 ## What is Rattlings?
 
@@ -47,23 +43,21 @@ Do all the others, starting with chapter 00, even where a chapter's name looks f
 
 ## Setup
 
-Rattle has no prebuilt releases, so you'll build its compiler from source before you start. You only do this once, but it takes a while.
+Rattle publishes no prebuilt compiler, and building one from source takes hours. So Rattlings has [an unofficial build of it](https://github.com/fkodom/rattlings/releases/tag/rattle-3237c14), which one script fetches. You can also [build the compiler yourself](#building-the-compiler-from-source).
 
 ### Requirements
 
 Rattle only supports **x86-64 Linux**. On macOS or Windows, use an x86-64 Linux machine or VM that meets these requirements:
 
 - A CPU with AVX2. `grep -m1 -o avx2 /proc/cpuinfo` should print `avx2`.
-- 32 GiB of memory to build the compiler (16 GiB to use it), and about 10 GB of disk.
-- Four to six hours on 12 cores for the build, with network access.
-- `gcc`, [rustup](https://rustup.rs), [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`, Bash 4.4 or later, and GNU coreutils 8.31 or later.
+- 8 GiB of memory, and about 12 GB of disk.
+- `git`, `curl`, `xz`, `gcc`, and [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`.
 
-### 1. Clone Rattle and Rattlings, and set `RATTLE_HOME`
+### 1. Clone Rattlings, and set `RATTLE_HOME`
 
-Clone both repositories wherever you like. Rattlings finds Rattle's compiler, library and docs through the `RATTLE_HOME` environment variable, which points at your Rattle checkout.
+Rattlings finds Rattle's compiler, library and docs through the `RATTLE_HOME` environment variable, which says where your checkout of Rattle is. Pick a place for one:
 
 ```sh
-git clone https://github.com/anthropics/rattle.git
 git clone https://github.com/fkodom/rattlings.git
 export RATTLE_HOME="$PWD/rattle"
 echo "export RATTLE_HOME=\"$RATTLE_HOME\"" >> ~/.bashrc   # so that new terminals have it too
@@ -71,29 +65,47 @@ echo "export RATTLE_HOME=\"$RATTLE_HOME\"" >> ~/.bashrc   # so that new terminal
 
 If you use another shell, add the `export` line to its startup file instead.
 
-### 2. Build the Rattle compiler
+### 2. Fetch the compiler
 
 ```sh
-cd "$RATTLE_HOME/rattle"
+cd rattlings
+tools/setup.sh
+```
+
+This clones Rattle into `RATTLE_HOME`, at the commit that the compiler was built from. Then it downloads about 350 MB, checks each file's SHA-256 sum, and puts two things into that checkout:
+
+- **The compiler**, as `rattle/build/rattle`.
+- **The proofs of Rattle's logic and standard library, already checked**, as `rattle/build/checked`. Your builds take these as they are, where checking them again would need 16 GiB of memory. `tools/setup.sh --no-proofs` leaves them out, and then your first build checks them itself.
+
+> [!NOTE]
+> **The prebuilt compiler is unofficial.** Rattle's authors had no part in it. Rattlings' maintainers built it from Rattle's source, by the steps of Rattle's own `bootstrap.sh`. Using it means trusting that build, and the prechecked proofs that come with it. To trust nothing but Rattle's source, [build the compiler yourself](#building-the-compiler-from-source).
+
+### 3. Check that it works
+
+```sh
+./rattlings
+```
+
+The first run takes a few minutes, since it also sets up Bazel and Rattle's library. It should end by saying that `intro1` doesn't build yet, and that is where the course starts.
+
+### Building the compiler from source
+
+In place of step 2, you can build the compiler yourself. Beside the requirements above, that takes 32 GiB of memory, [rustup](https://rustup.rs), Bash 4.4 or later and GNU coreutils 8.31 or later. Rattle's README gives it four to six hours on 12 cores, and it took under seven on 4 cores.
+
+```sh
+git clone https://github.com/anthropics/rattle.git "$RATTLE_HOME"
+cd "$RATTLE_HOME"
+git checkout 3237c1496bb7566637d2bacf51c67d8c984d4e56   # the commit that Rattlings is checked against
+cd rattle
 (cd ../antt && rustup target add x86_64-unknown-linux-musl)
 ./bootstrap.sh
 ```
 
 This builds AnTT, uses it to build a first Rattle compiler, and then has the compiler rebuild itself until two builds match byte for byte. A healthy run can be silent for an hour, and it prints a harmless note that some functions aren't compiled. The result is `$RATTLE_HOME/rattle/build/rattle`. If something goes wrong, see Rattle's [build instructions](https://github.com/anthropics/rattle/blob/main/rattle/README.md#building-from-source).
 
-### 3. Check that it works
-
-```sh
-cd "$RATTLE_HOME/rattle"
-echo hello | bazel run //tests/programs/cat
-```
-
-This proves a small program that copies its input to its output, and then runs it, so it should print `hello`. The first build also checks Rattle's logic and standard library, which takes about 5 minutes on 12 cores.
+Your first `./rattlings` then checks Rattle's logic and standard library too, which took 8 minutes and 16 GiB of memory on 4 cores.
 
 ## The course
-
-<!-- Remove this line with the notice at the top. -->
-🚧 Every chapter below is written, but **none of their proofs has been checked yet**, as the notice at the top says. Every solution compiles, and behaves as intended when it is built without proofs. Each was modeled on Rattle's own checked examples, and we still expect a good share to need fixes once their proofs are checked.
 
 The course has three parts and 87 exercises. Every exercise is plain Rattle and passes only once its build has proved it, so verification is part of the course from the first program on. If you know Rust, [you can skip about a third of them](#already-know-rust).
 
@@ -146,7 +158,7 @@ Run `./rattlings` from this repository. It checks the first exercise that you ha
 - **Done** means that the build passes, which in Rattle means that the exercise is proved, and that its tests pass if it has any. `./rattlings` then runs the program, if the exercise is one.
 - **Stuck?** Ask for the hint. If that isn't enough, `solutions/` has a solved copy of every exercise.
 
-The first check also proves Rattle's logic and standard library, so it takes a few minutes. `./rattlings` itself hasn't been run against a built compiler yet either.
+A check prints what Rattle's compiler says, and each test's result. When a build fails, read its first error, and the comment at the top of the exercise, which says what to look for.
 
 ## Contributing
 
@@ -168,10 +180,11 @@ Your Rattle checkout has all of these offline, in `$RATTLE_HOME/rattle/docs/` an
 
 ## Developing Rattlings
 
-[AGENTS.md](AGENTS.md) has the course's design, how to write an exercise, and what has and hasn't been checked. Two scripts check the course itself:
+[AGENTS.md](AGENTS.md) has the course's design, how to write an exercise, and what has been checked. These scripts are for work on the course itself:
 
-- `tools/check-all.sh` builds every solution, and makes sure that every exercise fails as it is handed out.
+- `tools/check-all.sh` proves every solution and runs its tests, and makes sure that every exercise fails as it is handed out. [A workflow](.github/workflows/check.yml) runs it on each push, on a machine that starts with nothing but `tools/setup.sh`.
 - `tools/check-specs.sh` checks an exercise's AnTT specs and lemmas with AnTT alone, which takes seconds and needs no compiler.
+- `tools/pack-release.sh` packs a compiler that you built from source, for [a workflow](.github/workflows/release-toolchain.yml) to publish as the release that `tools/setup.sh` fetches.
 
 Rattle ships two [Agent Skills](https://agentskills.io), `rattle` and `antt`, that teach AI models its syntax and proof workflow. We keep copies in [`.agents/skills/`](.agents/skills/) for writing the course material, with links to them in `.claude/skills/` for Claude Code. They refer to files in Rattle's repository, so set `RATTLE_HOME` first.
 

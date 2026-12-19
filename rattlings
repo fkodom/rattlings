@@ -35,10 +35,12 @@ fail() {
 
 # Where Rattle is. Nothing else in this repository knows.
 require_rattle() {
-  [ "${RATTLE_HOME:-}" ] || fail "RATTLE_HOME isn't set. Set it to your checkout of Rattle, as the README's Setup says."
-  [ -f "$RATTLE_HOME/rattle/MODULE.bazel" ] || fail "RATTLE_HOME is $RATTLE_HOME, which isn't a checkout of Rattle."
+  [ "${RATTLE_HOME:-}" ] ||
+    fail "RATTLE_HOME isn't set. Set it to where your checkout of Rattle is, or should be, as the README's Setup says."
+  [ -f "$RATTLE_HOME/rattle/MODULE.bazel" ] ||
+    fail "RATTLE_HOME is $RATTLE_HOME, which isn't a checkout of Rattle. tools/setup.sh makes one there."
   [ -x "$RATTLE_HOME/rattle/build/rattle" ] ||
-    fail "$RATTLE_HOME/rattle/build/rattle is missing. Build the compiler first, as the README's Setup says."
+    fail "$RATTLE_HOME/rattle/build/rattle is missing. tools/setup.sh fetches that compiler, or build it as the README says."
   command -v bazel > /dev/null || fail "There is no command 'bazel'. Install Bazelisk under that name, as the README's Setup says."
 }
 
