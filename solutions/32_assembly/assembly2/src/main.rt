@@ -1,0 +1,33 @@
+// An `asm fn` is proved twice: its reference against the contract, and its machine code
+// against the same contract. The second proof is about the instructions themselves, so the
+// build finds a mistake in them even where the reference, the contract and every caller are
+// right.
+//
+// A function finds its first argument in `rdi` and its second in `rsi`. `add rax rsi` adds
+// the number in `rsi` to the number in `rax`, and leaves the sum in `rax`. A register holds 64
+// bits, and a sum of 2 ^ 64 or more wraps, as `wrapping_add` does. The `requires` rules that
+// out, for the reference's `+` and for the machine code alike.
+//
+// The code used to add `rdx`, which holds no argument of `sum`, and only whatever number the
+// code before the call left there. Running the program might never have shown that. The proof
+// in `proofs/Lib.antt` did: it knows what `rdi` and `rsi` hold, and nothing of `rdx`.
+
+// The names that machine code is written with.
+ghost { from RattleAssembly.Mnemonics use add, machine_code, mov, rax, rdi, rdx, rsi, ret };
+
+/// The sum of two numbers, if it fits in a `u64`.
+#[total]
+asm fn sum(a: u64, b: u64) -> u64
+    requires { a + b < 2 ^ 64 }
+    ensures { result ≡ a + b }
+    for "x86-64-v3" { machine_code [ mov rax rdi, add rax rsi, ret ] }
+{
+    a + b
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    sum(40, 2) as u8
+}

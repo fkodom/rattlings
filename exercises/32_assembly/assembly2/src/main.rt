@@ -1,0 +1,56 @@
+// An `asm fn` is proved twice: its reference against the contract, and its machine code
+// against the same contract. The second proof is about the instructions themselves. So the
+// build finds a mistake in them even where the reference, the contract and every caller are
+// right, as they are here.
+//
+// `sum` adds two numbers, which takes a little more of the machine:
+//
+// - The convention goes on. A function finds its first argument in `rdi`, its second in `rsi`
+//   and its third in `rdx`. A register that holds no argument isn't empty: it holds whatever
+//   number the code before the call left in it.
+// - `add TO FROM` adds the number in the register FROM to the number in TO, and leaves the sum
+//   in TO.
+// - A register holds 64 bits, and `add` never fails. A sum of 2 ^ 64 or more wraps: it goes on
+//   counting from 0, as `wrapping_add` does. That's why `sum` has its `requires`. The
+//   reference needs it to prove that its `+` doesn't overflow. The machine code needs it too,
+//   to prove that the wrapped sum is the sum. (`2 ^ 64` is 2 to the power of 64.)
+//
+// The build proves the reference, and `main`'s claim, which rests on the contract alone. But
+// the machine code is what runs, and it has a slip: one of its registers is the wrong one.
+// Running the program might never show that. If that register happened to hold a 2 when
+// `main` made its call, the program would exit with 42 all the same.
+//
+// The proof doesn't miss it. The build's error is in `proofs/Lib.antt`, at the fact `in_rax`.
+// Its first line says that two types, which are claims to AnTT, differ only where one has
+// `rdx` and the other has `rsi`. Further down it shows the two in full:
+//
+//     expected type `wrap size64 (entry.general rdi + entry.general rdx) ≡ a + b`,
+//     but this has type `wrap size64 (entry.general rdi + entry.general rsi) ≡ a + b`
+//
+// `entry.general rdx` is the number that `rdx` holds when the code starts, and `wrap size64`
+// cuts a sum to 64 bits. The second claim is what the proof has: `rdi` and `rsi` hold `a` and
+// `b`, so their sum is `a + b`. The first is what this code would take: the same of `rdi` and
+// `rdx`. The error ends by telling what it would take to paste those claims into the proof.
+// The proof isn't what is wrong, so leave it as it is.
+
+// The names that machine code is written with.
+ghost { from RattleAssembly.Mnemonics use add, machine_code, mov, rax, rdi, rdx, rsi, ret };
+
+/// The sum of two numbers, if it fits in a `u64`.
+#[total]
+asm fn sum(a: u64, b: u64) -> u64
+    requires { a + b < 2 ^ 64 }
+    ensures { result ≡ a + b }
+    // TODO: One instruction reads a register that holds no argument of `sum`. Make it read the
+    // right one. Change nothing else, and nothing in `proofs/`.
+    for "x86-64-v3" { machine_code [ mov rax rdi, add rax rdx, ret ] }
+{
+    a + b
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    sum(40, 2) as u8
+}

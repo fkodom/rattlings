@@ -1,0 +1,70 @@
+// A processor doesn't run Rattle. It runs machine code: a list of small instructions, each of
+// which does one simple thing to a few numbers. Usually the compiler writes that list from
+// your code. An `asm fn` is a function whose machine code you write yourself, for the rare
+// place where you can do better than the compiler. In most languages nothing checks such code.
+// In Rattle, the build proves that it meets the function's contract, on a model of the
+// processor that says what each instruction does.
+//
+// `same` below is an `asm fn`. After its header and its contract come two more parts:
+//
+// - The clause that starts with `for` has the machine code. `"x86-64-v3"` names the processors
+//   that the code is for: the 64-bit ones of Intel and AMD, as most have been built for the
+//   last ten years. `machine_code [ .. ]` is the list of instructions. It has a comma between
+//   two instructions, and it needs a space after `[` and before `]`.
+// - The body is the reference: the same function in ordinary Rattle. The build proves it
+//   against the same contract, and it runs where the machine code can't, as in a build for
+//   processors that the code isn't for.
+//
+// Machine code has no variables. It works on registers: a register is a place in the processor
+// that holds one number of 64 bits, and each register has a fixed name. A convention says
+// where a function finds its arguments, and where it leaves its result:
+//
+//     rdi    holds the first argument when the function starts
+//     rax    has to hold the result when the function returns
+//
+// This exercise takes two instructions:
+//
+//     mov TO FROM    copies the number in the register FROM to the register TO
+//     ret            returns to the caller
+//
+// The list's comma stands between two instructions, and none between an instruction's own
+// registers: `mov TO FROM`, not `mov TO, FROM`.
+//
+// The default tactic leaves machine code alone, so the code's proof is written by hand. It's
+// in `proofs/Lib.antt`, under the name `same-asm-by_hand`, and it's finished. It follows the
+// code to the `ret`, and shows that `rax` holds the result there.
+//
+// As handed out, the code is a lone `ret`, and the build fails with an error in that proof:
+//
+//     expected type `entry.general rax ≡ x`, but this has type `entry.general rdi ≡ x`
+//
+// To AnTT a claim is a type, so these are two claims. `entry.general rdi` is the number that
+// `rdi` holds when the code starts. The second claim is what the proof has: `rdi` holds `x`
+// then, by the convention. The first is what this code would take: that `rax` held `x` from
+// the start, since nothing ever puts a number there.
+//
+// The error's other lines say the same in a longer notation, and tell what it would take to
+// paste that into the proof. The proof isn't what is wrong, so leave it as it is.
+
+// The names that machine code is written with. A `ghost` line brings them in, as it did
+// `get_elem?` in chapter 11.
+ghost { from RattleAssembly.Mnemonics use machine_code, mov, rax, rdi, ret };
+
+/// Gives back the number that it's given.
+#[total]
+asm fn same(x: u64) -> u64
+    ensures { result ≡ x }
+    // TODO: Put one instruction in front of the `ret`, which copies the argument to the
+    // register that the result has to be in. Change nothing else, and nothing in `proofs/`.
+    for "x86-64-v3" { machine_code [ ret ] }
+{
+    x
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 7 }
+{
+    // 7 fits in a `u8`, and the build proves that from the contract of `same`.
+    same(7) as u8
+}

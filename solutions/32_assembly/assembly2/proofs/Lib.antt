@@ -1,0 +1,50 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+-- Modified for Rattlings
+
+-- The proof that the machine code of `sum` meets its contract. It's finished, and nothing
+-- here has to change: the place to edit in this exercise is `src/main.rt`.
+--
+-- It has the shape of the proof of `same` in the last exercise, whose comments say what each
+-- of the six fields is for.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+use Rattle.assembly2.crate.assembly as assembly
+-- `wrap size64 n` is what is left of the number `n` in a register of 64 bits: `n % 2 ^ 64`.
+from RattleAssembly.Operands use wrap
+from RattleAssembly.Proofs.Running use begin
+-- The registers' names. The proof speaks of two of them, and the rest are here so that an
+-- error can call them by their short names.
+from RattleAssembly.State use rax, rdi, rdx, rsi, size64
+from RattleGenerated.Prelude use ◌+◌
+from std.Path use refl, ◌≡◌
+
+-- The proof takes the arguments `a` and `b`, and the function's `requires`, here named `fits`:
+-- `a + b < 2 ^ 64`.
+pub sum-asm-by_hand {𝓁} : assembly.sum {𝓁}
+sum-asm-by_hand _ a b valid fits = record {
+  -- The answer that the code gives.
+  result = a + b;
+  left = tt;
+  -- The answer is a `u64`, which is just what `fits` says.
+  is_valid = (fits, tt);
+  is_allowed = refl;
+  is_only = λ _ _ _ allowed. (allowed, refl);
+  computes = begin omega λ entry known.
+      -- The convention: when the code starts, the register `rdi` holds the first argument,
+      -- and `rsi` holds the second.
+      let in_rdi : entry.general rdi ≡ a = known.passes.0 in
+      let in_rsi : entry.general rsi ≡ b = known.passes.1.0 in
+      -- So what those two registers hold adds up to `a + b`, also when the sum is cut to 64
+      -- bits: by `fits`, the cut takes nothing away. `omega` proves this from the three facts.
+      let in_rax : wrap size64 (entry.general rdi + entry.general rsi) ≡ a + b =
+        omega (in_rdi, in_rsi, fits) in
+      -- At the `ret`, `rax` has to hold the answer. The build works out what the code has put
+      -- there, in terms of what the registers held at the start. If that is the sum above,
+      -- then `in_rax` proves it.
+      (refl, in_rax, tt);
+}

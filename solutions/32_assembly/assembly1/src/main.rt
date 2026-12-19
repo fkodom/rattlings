@@ -1,0 +1,30 @@
+// An `asm fn` has machine code of its own, in the clause that starts with `for`. The build
+// proves that this code meets the function's contract, on a model of the processor that says
+// what each instruction does. The body is the reference: the same function in ordinary
+// Rattle, which the build proves against the same contract.
+//
+// A function finds its first argument in the register `rdi`, and has to leave its result in
+// the register `rax`. So `mov rax rdi` copies the argument to where the result belongs, and
+// `ret` returns to the caller. The proof of the code is in `proofs/Lib.antt`. At the `ret` it
+// has to show that `rax` holds `x`, and now it can.
+
+// The names that machine code is written with. A `ghost` line brings them in, as it did
+// `get_elem?` in chapter 11.
+ghost { from RattleAssembly.Mnemonics use machine_code, mov, rax, rdi, ret };
+
+/// Gives back the number that it's given.
+#[total]
+asm fn same(x: u64) -> u64
+    ensures { result ≡ x }
+    for "x86-64-v3" { machine_code [ mov rax rdi, ret ] }
+{
+    x
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 7 }
+{
+    // 7 fits in a `u8`, and the build proves that from the contract of `same`.
+    same(7) as u8
+}

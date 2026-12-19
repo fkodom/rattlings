@@ -1,0 +1,55 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+-- Modified for Rattlings
+
+-- The proof that the machine code of `same` meets its contract. It's finished, and nothing
+-- here has to change: the place to edit in this exercise is `src/main.rt`.
+--
+-- The default tactic proves the reference, which is the body of `same`. It leaves machine
+-- code alone, so the code's proof is written by hand, as the proofs of chapter 13 were. The
+-- build looks for it under the function's name followed by `-asm-by_hand`.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+-- The compiler writes the module `assembly`, as it writes `needs`. For each `asm fn` it has
+-- the claim that the code meets the contract. `begin` comes from Rattle's model of the
+-- processor, and so do the registers' names.
+use Rattle.assembly1.crate.assembly as assembly
+from RattleAssembly.Proofs.Running use begin
+from RattleAssembly.State use rax, rdi
+from std.Path use refl, ◌≡◌
+
+-- The proof takes the function's argument `x`, and the fact `valid.0` that `x` is a `u64`:
+-- `x < 2 ^ 64`. Each `_` stands for something that this proof doesn't use. The proof is a
+-- record of six fields.
+pub same-asm-by_hand {𝓁} : assembly.same {𝓁}
+same-asm-by_hand _ x valid _ = record {
+  -- The answer that the code gives.
+  result = x;
+  -- What the code leaves in each `&mut` parameter. `same` has none, and `tt` says so.
+  left = tt;
+  -- The answer is a `u64`, since `x` is one.
+  is_valid = (valid.0, tt);
+  -- The contract allows the answer: here that is `x ≡ x`, which `refl` proves.
+  is_allowed = refl;
+  -- The contract allows no other answer. So the code and the reference, which both meet the
+  -- contract, give the same answer.
+  is_only = λ _ _ _ allowed. (allowed, refl);
+  -- The code computes the answer. `begin` follows the instructions on the model, up to the
+  -- `ret`. (The `omega` after it proves a small thing that the convention asks for: at most
+  -- eight of the arguments are floats.)
+  computes = begin omega λ entry known.
+      -- `entry` is the processor's state when the code starts, and `entry.general rdi` is the
+      -- number in its register `rdi`. By the convention, that is the first argument.
+      let in_rdi : entry.general rdi ≡ x = known.passes.0 in
+      -- Three things are due at the `ret`. The registers that a function has to leave as it
+      -- found them are unchanged, which `refl` proves. `rax` holds the answer. And each `&mut`
+      -- parameter holds what `left` says, which is nothing here.
+      --
+      -- For the second, the build works out what `rax` holds at the `ret`, in terms of what
+      -- the registers held at the start. If that is what `rdi` held, then `in_rdi` proves it.
+      (refl, in_rdi, tt);
+}

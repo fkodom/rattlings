@@ -118,3 +118,5 @@ quizzes/quiz3
 31_simd/simd1
 31_simd/simd2
 31_simd/simd3
+32_assembly/assembly1
+32_assembly/assembly2
