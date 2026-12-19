@@ -20,6 +20,7 @@
 04_primitive_types/primitive_types3
 04_primitive_types/primitive_types4
 04_primitive_types/primitive_types5
+quizzes/quiz1
 05_arithmetic/arithmetic1
 05_arithmetic/arithmetic2
 05_arithmetic/arithmetic3
@@ -48,6 +49,7 @@
 11_vecs_and_slices/vecs2
 11_vecs_and_slices/slices1
 11_vecs_and_slices/slices2
+quizzes/quiz2
 12_loops/loops1
 12_loops/loops2
 12_loops/loops3
@@ -72,6 +74,7 @@
 17_tests/tests2
 17_tests/tests3
 17_tests/tests4
+quizzes/quiz3
 18_verified_modules/modules1
 18_verified_modules/modules2
 18_verified_modules/modules3

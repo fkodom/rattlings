@@ -1,0 +1,101 @@
+// Quiz 2
+//
+// This is a quiz on chapters 05 to 11: arithmetic that needs proofs, contracts, specs, structs,
+// enums, ownership, and vectors and slices. Like the first quiz, it teaches nothing new, and
+// `./rattlings hint quiz2` only names the exercises to look back at.
+//
+// A tram climbs a hill, and a machine sells the tickets for it. A passenger pays with a card
+// that holds credit. This program is the machine, in three functions:
+//
+// - `fare_to` looks up what a single ticket to a stop costs. It gets a slice that has the fare
+//   for each stop of the line, and the stop's position in that slice.
+// - `price` is what a ticket of some kind costs, where a single ticket costs `fare`.
+// - `pay` takes the cost of a ticket off a card. The machine sells nothing to a card that
+//   holds too little, so `pay` may ask its callers for a card that holds enough.
+//
+// `main` is one sale: a return ticket and a child's ticket to stop 3, for a card that holds 30.
+// It exits with what is left on the card in the end, and its `ensures` claims that this is 8.
+//
+// The build proves each function by itself, and a caller never sees a body. So `main`'s claim
+// rests on what the three contracts say. `price` has its contract, and you write a body that
+// keeps it. `fare_to` and `pay` have neither. Give each of them a body, and a contract that
+// says enough: what the function needs of its callers, and what it promises them. In a
+// clause, `≡` means "is equal to" and `≤` means "is at most". `-` subtracts there too, but it
+// stops at 0: to a clause, `3 - 5` is 0.
+//
+// As handed out, the build stops at `fare_to` and at `price`: their empty bodies give back
+// nothing, which Rattle writes `()`, where the headers promise a number. For `price`, the
+// error points at the `{` where its body starts.
+//
+// Once the bodies are written, the build turns to the goals. A goal in `price` is about its
+// body: an operator that may overflow, or a clause that the body doesn't keep. A goal in
+// `fare_to` or in `pay` asks for a fact that only a caller can know. A goal in `main` asks for
+// one that only a contract can tell it. Leave `main`, the contract of `price` and
+// `specs/Lib.antt` as they are.
+
+// For 64-bit Linux only. Without this line, each goal must also hold where a `usize` has 32 bits.
+#![targets("x86_64-linux")]
+
+ghost { from native.List use get_elem? };
+
+/// The kinds of ticket that the machine sells.
+#[derive(Clone, Copy)]
+enum Ticket {
+    /// One ride.
+    Single,
+    /// A ride there and a ride back.
+    Return,
+    /// One ride for a child.
+    Child,
+}
+
+/// A card that holds credit to pay for tickets with.
+#[derive(Drop)]
+struct Card {
+    credit: u16,
+}
+
+// TODO: Give this function a contract. It requires that `fares` has a position `stop`, and it
+// ensures that the value at that position is the result.
+/// What a single ticket to a stop costs. `fares` has that fare for each stop of the line, and
+/// `stop` is the stop's position in it.
+#[total]
+fn fare_to(fares: &[u8], stop: usize) -> u8 {
+    // TODO: Write this function's body, which reads the fare at position `stop`.
+}
+
+/// What a ticket of some kind costs, to a stop where a single ticket costs `fare`. A return
+/// ticket costs twice the fare. A child pays half the fare, but never less than 1.
+#[total]
+fn price(ticket: Ticket, fare: u8) -> u16
+    ensures single { ticket ≡ types.Single → result ≡ fare }
+    ensures both_ways { ticket ≡ types.Return → result ≡ 2 * fare }
+    ensures child { ticket ≡ types.Child → result ≡ specs.reduced fare }
+{
+    // TODO: Write this function's body, with an arm for each kind of ticket. The contract says
+    // what each kind costs, and `specs/Lib.antt` says what `reduced` is. Mind the types: `fare`
+    // is a `u8`, and twice a `u8` doesn't always fit in a `u8`.
+}
+
+// TODO: Give this function a contract. It requires that the card holds at least `cost`, and it
+// ensures what the card holds afterwards.
+/// Takes the cost of a ticket off a card.
+#[total]
+fn pay(card: &mut Card, cost: u16) {
+    // TODO: Write this function's body, which takes `cost` off the card's credit. Do it with
+    // `-=`, which subtracts as `+=` adds, and not with `saturating_sub`.
+}
+
+/// Sells a return ticket and a child's ticket to stop 3, to someone whose card holds 30.
+/// The exit status is the credit that is left on the card.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 8 }
+{
+    let fares: [u8; 4] = [2, 3, 5, 9];
+    let mut card = Card { credit: 30 };
+    let fare = fare_to(&fares, 3);
+    pay(&mut card, price(Ticket::Return, fare));
+    pay(&mut card, price(Ticket::Child, fare));
+    card.credit as u8
+}

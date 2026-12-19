@@ -1,0 +1,106 @@
+// Quiz 1, on chapters 00 to 04: the three functions of a ferry's ticket booth.
+//
+// The build has proved that no sum in `fare` overflows, and that each position that
+// `next_ferry` reads is inside the array.
+
+/// What one passenger pays for a crossing. A child under 12 pays 3, and anyone else pays 6.
+/// A passenger who takes a bicycle along pays 2 more.
+pub fn fare(age: u8, has_bicycle: bool) -> u8 {
+    let mut price = if age < 12 { 3 } else { 6 };
+    if has_bicycle {
+        price += 2;
+    }
+    price
+}
+
+/// The hours of the day at which the ferry leaves, from the first to the last.
+pub fn departures() -> [u8; 3] {
+    [7, 12, 17]
+}
+
+/// For someone who comes to the pier at `hour`: the hour at which the next ferry leaves, and
+/// whether that is still today.
+pub fn next_ferry(hour: u8) -> (u8, bool) {
+    let times = departures();
+    if hour <= times[0] {
+        (times[0], true)
+    } else if hour <= times[1] {
+        (times[1], true)
+    } else if hour <= times[2] {
+        (times[2], true)
+    } else {
+        (times[0], false)
+    }
+}
+
+/// Whether a passenger may go on board. That takes a ticket, and a full ferry takes only
+/// islanders.
+pub fn may_board(has_ticket: bool, is_full: bool, is_islander: bool) -> bool {
+    has_ticket && (!is_full || is_islander)
+}
+
+#[test]
+fn an_adult_pays_6() {
+    assert_eq!(fare(30, false), 6);
+}
+
+#[test]
+fn a_child_pays_3() {
+    assert_eq!(fare(11, false), 3);
+}
+
+#[test]
+fn at_12_the_full_fare_is_due() {
+    assert_eq!(fare(12, false), 6);
+}
+
+#[test]
+fn a_bicycle_costs_2_more() {
+    assert_eq!(fare(30, true), 8);
+    assert_eq!(fare(8, true), 5);
+}
+
+#[test]
+fn an_early_riser_takes_the_first_ferry() {
+    let (leaves_at, is_today) = next_ferry(6);
+    assert_eq!(leaves_at, 7);
+    assert!(is_today);
+}
+
+#[test]
+fn a_ferry_can_be_caught_at_the_hour_when_it_leaves() {
+    let (leaves_at, is_today) = next_ferry(12);
+    assert_eq!(leaves_at, 12);
+    assert!(is_today);
+}
+
+#[test]
+fn the_last_ferry_leaves_at_17() {
+    let next = next_ferry(13);
+    assert_eq!(next.0, 17);
+    assert!(next.1);
+}
+
+#[test]
+fn after_the_last_ferry_comes_the_first_of_tomorrow() {
+    let (leaves_at, is_today) = next_ferry(18);
+    assert_eq!(leaves_at, 7);
+    assert!(!is_today);
+}
+
+#[test]
+fn a_ticket_gets_you_on_board() {
+    assert!(may_board(true, false, false));
+}
+
+#[test]
+fn nobody_boards_without_a_ticket() {
+    assert!(!may_board(false, false, false));
+    assert!(!may_board(false, false, true));
+}
+
+#[test]
+fn a_full_ferry_takes_only_islanders() {
+    assert!(!may_board(true, true, false));
+    assert!(may_board(true, true, true));
+}

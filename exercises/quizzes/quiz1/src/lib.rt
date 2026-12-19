@@ -1,0 +1,119 @@
+// Quiz 1
+//
+// This is a quiz on chapters 00 to 04: variables, functions, `if` and the primitive types. A
+// quiz teaches nothing new, and it asks for more than an exercise did: here you write the
+// whole bodies of three functions, where an exercise had you change a line or two. A quiz has
+// no hint of its own, so `./rattlings hint quiz1` only names the exercises to look back at.
+//
+// A small ferry takes people to an island, and the booth that sells its tickets needs three
+// functions:
+//
+// - `fare` is what one passenger pays for a crossing. A child under 12 pays 3, and anyone else
+//   pays 6. A passenger who takes a bicycle along pays 2 more.
+// - `next_ferry` is for someone who comes to the pier at some hour of the day. It gives back
+//   two things: the hour at which the next ferry leaves, and whether that is still today. The
+//   ferry leaves at the hours that `departures` gives, and it can still be caught at the hour
+//   when it leaves. After the last ferry of the day, the next one is the first of tomorrow.
+// - `may_board` says whether a passenger may go on board. That takes a ticket. And once the
+//   ferry is full, it takes only islanders.
+//
+// The tests at the end say the same in code, so read them too.
+//
+// As handed out, the three functions have no bodies. So each gives back nothing, which Rattle
+// writes `()`, where its header promises a value, and the build says so of each.
+//
+// The build also proves what you write, as it has since the intro: that no sum overflows, and
+// that each position in square brackets is inside its array. It finds those proofs by itself
+// as long as each number that you add is written in the function itself, as a 3 or a 2 is.
+
+/// What one passenger pays for a crossing. A child under 12 pays 3, and anyone else pays 6.
+/// A passenger who takes a bicycle along pays 2 more.
+pub fn fare(age: u8, has_bicycle: bool) -> u8 {
+    // TODO: Write this function's body. Start with the fare for the passenger's age, and then
+    // add what a bicycle costs.
+}
+
+/// The hours of the day at which the ferry leaves, from the first to the last.
+pub fn departures() -> [u8; 3] {
+    [7, 12, 17]
+}
+
+/// For someone who comes to the pier at `hour`: the hour at which the next ferry leaves, and
+/// whether that is still today.
+pub fn next_ferry(hour: u8) -> (u8, bool) {
+    // TODO: Write this function's body. Call `departures` for the array of hours, and compare
+    // `hour` with one of them after another. Don't write 7, 12 or 17 here: read them from the
+    // array. Give back a tuple.
+}
+
+/// Whether a passenger may go on board. That takes a ticket, and a full ferry takes only
+/// islanders.
+pub fn may_board(has_ticket: bool, is_full: bool, is_islander: bool) -> bool {
+    // TODO: Write this function's body. One line is enough.
+}
+
+#[test]
+fn an_adult_pays_6() {
+    assert_eq!(fare(30, false), 6);
+}
+
+#[test]
+fn a_child_pays_3() {
+    assert_eq!(fare(11, false), 3);
+}
+
+#[test]
+fn at_12_the_full_fare_is_due() {
+    assert_eq!(fare(12, false), 6);
+}
+
+#[test]
+fn a_bicycle_costs_2_more() {
+    assert_eq!(fare(30, true), 8);
+    assert_eq!(fare(8, true), 5);
+}
+
+#[test]
+fn an_early_riser_takes_the_first_ferry() {
+    let (leaves_at, is_today) = next_ferry(6);
+    assert_eq!(leaves_at, 7);
+    assert!(is_today);
+}
+
+#[test]
+fn a_ferry_can_be_caught_at_the_hour_when_it_leaves() {
+    let (leaves_at, is_today) = next_ferry(12);
+    assert_eq!(leaves_at, 12);
+    assert!(is_today);
+}
+
+#[test]
+fn the_last_ferry_leaves_at_17() {
+    let next = next_ferry(13);
+    assert_eq!(next.0, 17);
+    assert!(next.1);
+}
+
+#[test]
+fn after_the_last_ferry_comes_the_first_of_tomorrow() {
+    let (leaves_at, is_today) = next_ferry(18);
+    assert_eq!(leaves_at, 7);
+    assert!(!is_today);
+}
+
+#[test]
+fn a_ticket_gets_you_on_board() {
+    assert!(may_board(true, false, false));
+}
+
+#[test]
+fn nobody_boards_without_a_ticket() {
+    assert!(!may_board(false, false, false));
+    assert!(!may_board(false, false, true));
+}
+
+#[test]
+fn a_full_ferry_takes_only_islanders() {
+    assert!(!may_board(true, true, false));
+    assert!(may_board(true, true, true));
+}

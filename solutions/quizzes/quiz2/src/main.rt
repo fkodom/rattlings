@@ -1,0 +1,74 @@
+// Quiz 2, on chapters 05 to 11: a tram's ticket machine.
+//
+// The build has proved `main`'s claim from the contracts of the three functions that it calls,
+// and each of those functions from its own contract.
+
+// For 64-bit Linux only. Without this line, each goal must also hold where a `usize` has 32 bits.
+#![targets("x86_64-linux")]
+
+ghost { from native.List use get_elem? };
+
+/// The kinds of ticket that the machine sells.
+#[derive(Clone, Copy)]
+enum Ticket {
+    /// One ride.
+    Single,
+    /// A ride there and a ride back.
+    Return,
+    /// One ride for a child.
+    Child,
+}
+
+/// A card that holds credit to pay for tickets with.
+#[derive(Drop)]
+struct Card {
+    credit: u16,
+}
+
+/// What a single ticket to a stop costs. `fares` has that fare for each stop of the line, and
+/// `stop` is the stop's position in it.
+#[total]
+fn fare_to(fares: &[u8], stop: usize) -> u8
+    requires { stop < length fares.now }
+    ensures { get_elem? fares.now stop ≡ Some result }
+{
+    fares[stop]
+}
+
+/// What a ticket of some kind costs, to a stop where a single ticket costs `fare`. A return
+/// ticket costs twice the fare. A child pays half the fare, but never less than 1.
+#[total]
+fn price(ticket: Ticket, fare: u8) -> u16
+    ensures single { ticket ≡ types.Single → result ≡ fare }
+    ensures both_ways { ticket ≡ types.Return → result ≡ 2 * fare }
+    ensures child { ticket ≡ types.Child → result ≡ specs.reduced fare }
+{
+    match ticket {
+        Ticket::Single => fare as u16,
+        Ticket::Return => 2 * fare as u16,
+        Ticket::Child => if fare < 2 { 1 } else { fare as u16 / 2 },
+    }
+}
+
+/// Takes the cost of a ticket off a card.
+#[total]
+fn pay(card: &mut Card, cost: u16)
+    requires { cost ≤ card.old.credit }
+    ensures { card.new.credit ≡ card.old.credit - cost }
+{
+    card.credit -= cost;
+}
+
+/// Sells a return ticket and a child's ticket to stop 3, to someone whose card holds 30.
+/// The exit status is the credit that is left on the card.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 8 }
+{
+    let fares: [u8; 4] = [2, 3, 5, 9];
+    let mut card = Card { credit: 30 };
+    let fare = fare_to(&fares, 3);
+    pay(&mut card, price(Ticket::Return, fare));
+    pay(&mut card, price(Ticket::Child, fare));
+    card.credit as u8
+}

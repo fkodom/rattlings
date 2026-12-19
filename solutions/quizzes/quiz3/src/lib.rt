@@ -1,0 +1,99 @@
+// Quiz 3, on chapters 12 to 17: counting the ballots of a vote.
+//
+// The build has proved that `count` counts what the spec says, and that no `Count` has more
+// ballots for yes than ballots. The last test is proved to pass before it runs.
+
+// For 64-bit Linux only. Without this line, each goal must also hold where a `usize` has 32 bits.
+#![targets("x86_64-linux")]
+
+/// The two sides of a vote.
+#[derive(Clone, Copy)]
+pub enum Side {
+    Yes,
+    No,
+}
+
+/// What a count of the ballots found: how many said yes, and how many there were.
+#[derive(Drop)]
+pub struct Count {
+    yes: usize,
+    votes: usize,
+    ghost no_more: { yes ≤ votes },
+}
+
+impl Count {
+    /// How many ballots said no.
+    #[total]
+    pub fn noes(&self) -> usize
+        ensures { result ≡ self.now.votes - self.now.yes }
+    {
+        self.votes - self.yes
+    }
+
+    /// The side that more ballots are for, or `None` for a tie.
+    #[total]
+    pub fn winner(&self) -> Option<Side>
+        ensures yes { self.now.votes - self.now.yes < self.now.yes → result ≡ Some types.Yes }
+        ensures no { self.now.yes < self.now.votes - self.now.yes → result ≡ Some types.No }
+        ensures tie { self.now.yes ≡ self.now.votes - self.now.yes → result ≡ None }
+    {
+        let noes = self.noes();
+        if self.yes > noes {
+            Some(Side::Yes)
+        } else if self.yes < noes {
+            Some(Side::No)
+        } else {
+            None
+        }
+    }
+}
+
+/// Counts the ballots of a vote. A ballot is `true` if it says yes, and `false` if it says no.
+#[total]
+pub fn count(ballots: &[bool]) -> Count
+    ensures { (result.yes ≡ specs.ayes ballots.now) × (result.votes ≡ length ballots.now) }
+{
+    let mut yes = 0;
+    let mut votes = 0;
+    for &ballot in ballots {
+        if ballot {
+            yes += 1;
+        }
+        votes += 1;
+    }
+    Count { yes, votes }
+}
+
+#[test]
+fn counts_the_ballots() {
+    let counted = count(&[true, false, true, true, false]);
+    assert_eq!(counted.yes, 3);
+    assert_eq!(counted.votes, 5);
+    assert_eq!(counted.noes(), 2);
+}
+
+#[test]
+fn no_wins_with_more_ballots() {
+    let counted = count(&[false, true, false]);
+    assert!(matches!(counted.winner(), Some(Side::No)));
+}
+
+#[test]
+fn a_tie_has_no_winner() {
+    let counted = count(&[true, false]);
+    assert!(matches!(counted.winner(), None));
+}
+
+#[test]
+fn an_empty_ballot_box_has_no_winner() {
+    let counted = count(&[]);
+    assert!(matches!(counted.winner(), None));
+}
+
+/// The build proves this test from the contracts of `count` and `winner`.
+#[test]
+#[total]
+fn yes_wins_with_three_of_five() {
+    let counted = count(&[true, false, true, true, false]);
+    assert!(matches!(counted.winner(), Some(Side::Yes)));
+}

@@ -1,0 +1,9 @@
+-- The words that this crate's contracts use.
+
+from RattleGenerated.Prelude use Bool, List, [], cond, ℕ, ◌+◌, ◌∷◌
+
+-- How many ballots of a list say yes. A ballot is a `Bool`: it counts as 1 if it is `true`,
+-- and as 0 if it is `false`.
+abbrev pub ayes : List Bool → ℕ
+ayes [] = 0
+ayes (ballot ∷ rest) = cond ballot 1 0 + ayes rest

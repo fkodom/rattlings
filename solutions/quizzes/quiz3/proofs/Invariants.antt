@@ -1,0 +1,36 @@
+-- The invariant of the loop in `count`: a claim that holds at the start of every turn, and
+-- when the loop is done.
+--
+-- `now` has the function's variables as they are at that moment:
+--
+--   now.yes              the variable `yes`
+--   now.votes            the variable `votes`
+--   now.ballot-iterator  the list of the ballots that the loop hasn't taken yet
+--   now.ballots.now      the list of all the ballots
+--
+-- `ayes LIST` is the spec: how many ballots of a list say yes. `length LIST` is how many
+-- ballots a list has.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.quiz3.crate.given use count-given
+from Rattle.quiz3.specs use ayes
+from RattleGenerated.Prelude use length, ⊤, ◌+◌, ◌≡◌, ◌≤◌
+
+-- The first two claims say what the loop's two variables mean:
+--
+--   1. `yes`, plus the ayes among the ballots that are still to come, is equal to the ayes
+--      among all the ballots.
+--   2. `votes`, plus the number of ballots that are still to come, is equal to the number of
+--      all the ballots.
+--
+-- The third says that `yes` is at most `votes`. A turn needs it to prove that `yes += 1`
+-- doesn't overflow, and the `Count` that is made after the loop needs it for its invariant.
+abbrev pub count {𝓁} : count-given {𝓁, _}
+count = record {
+  loop-ballot = λ now.
+      (now.yes + ayes now.ballot-iterator ≡ ayes now.ballots.now)
+      × (now.votes + length now.ballot-iterator ≡ length now.ballots.now)
+      × (now.yes ≤ now.votes);
+}

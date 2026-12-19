@@ -1,0 +1,116 @@
+// Quiz 3
+//
+// This is a quiz on chapters 12 to 17: loops and their invariants, open goals, options, types
+// with an invariant, and tests. Like the other quizzes, it teaches nothing new, and
+// `./rattlings hint quiz3` only names the exercises to look back at.
+//
+// The members of a club vote on a plan. Each of them puts a ballot into a box, which says yes
+// or no, and this crate counts the ballots:
+//
+// - A `Count` is what a count found: how many ballots said yes, and how many ballots there
+//   were. No box holds more ballots for yes than ballots, and the type should say so, as its
+//   invariant. `noes` relies on that.
+// - `count` goes through the ballots of a box, which is a slice of `bool`s, and makes a
+//   `Count` of them. Its contract says what the two numbers are. `ayes` there is the spec, in
+//   `specs/Lib.antt`.
+// - `winner` gives the side that more ballots are for. A tie has no winner, so it gives an
+//   `Option`. Its contract has a clause for each of the three cases.
+//
+// Four pieces are missing, each at a TODO: the body of `winner`, the invariant of `Count` and
+// the body of the loop in this file, and the loop's invariant in `proofs/Invariants.antt`.
+// That is a good order to work in. The contracts, the spec and the tests are written, so
+// leave them as they are. In a clause, `≤` means "is at most" and `≡` means "is equal to".
+//
+// As handed out, the build stops at `winner`: its empty body gives back nothing, which Rattle
+// writes `()`, where the header promises an `Option<Side>`. The error points at the `{` where
+// that body starts. Once the body is written, the build turns to the goals. Build after each
+// piece, and read which goals are still open. One of them is in `noes`, which the build calls
+// `impl-Count-noes`. That method has no TODO: its goal needs the invariant of `Count`, and no
+// change to the method.
+//
+// The last test is marked `#[total]`, so the build proves from the contracts that it passes.
+
+// For 64-bit Linux only. Without this line, each goal must also hold where a `usize` has 32 bits.
+#![targets("x86_64-linux")]
+
+/// The two sides of a vote.
+#[derive(Clone, Copy)]
+pub enum Side {
+    Yes,
+    No,
+}
+
+/// What a count of the ballots found: how many said yes, and how many there were.
+#[derive(Drop)]
+pub struct Count {
+    yes: usize,
+    votes: usize,
+    // TODO: State the type's invariant here, as a ghost field: `yes` is at most `votes`.
+}
+
+impl Count {
+    /// How many ballots said no.
+    #[total]
+    pub fn noes(&self) -> usize
+        ensures { result ≡ self.now.votes - self.now.yes }
+    {
+        self.votes - self.yes
+    }
+
+    /// The side that more ballots are for, or `None` for a tie.
+    #[total]
+    pub fn winner(&self) -> Option<Side>
+        ensures yes { self.now.votes - self.now.yes < self.now.yes → result ≡ Some types.Yes }
+        ensures no { self.now.yes < self.now.votes - self.now.yes → result ≡ Some types.No }
+        ensures tie { self.now.yes ≡ self.now.votes - self.now.yes → result ≡ None }
+    {
+        // TODO: Write this method's body. `self.noes()` is the number of ballots that said no.
+    }
+}
+
+/// Counts the ballots of a vote. A ballot is `true` if it says yes, and `false` if it says no.
+#[total]
+pub fn count(ballots: &[bool]) -> Count
+    ensures { (result.yes ≡ specs.ayes ballots.now) × (result.votes ≡ length ballots.now) }
+{
+    let mut yes = 0;
+    let mut votes = 0;
+    for &ballot in ballots {
+        // TODO: Write the loop's body. Each turn counts one ballot.
+    }
+    Count { yes, votes }
+}
+
+#[test]
+fn counts_the_ballots() {
+    let counted = count(&[true, false, true, true, false]);
+    assert_eq!(counted.yes, 3);
+    assert_eq!(counted.votes, 5);
+    assert_eq!(counted.noes(), 2);
+}
+
+#[test]
+fn no_wins_with_more_ballots() {
+    let counted = count(&[false, true, false]);
+    assert!(matches!(counted.winner(), Some(Side::No)));
+}
+
+#[test]
+fn a_tie_has_no_winner() {
+    let counted = count(&[true, false]);
+    assert!(matches!(counted.winner(), None));
+}
+
+#[test]
+fn an_empty_ballot_box_has_no_winner() {
+    let counted = count(&[]);
+    assert!(matches!(counted.winner(), None));
+}
+
+/// The build proves this test from the contracts of `count` and `winner`.
+#[test]
+#[total]
+fn yes_wins_with_three_of_five() {
+    let counted = count(&[true, false, true, true, false]);
+    assert!(matches!(counted.winner(), Some(Side::Yes)));
+}
