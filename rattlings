@@ -113,29 +113,18 @@ binaries() {
 
 # quietly COMMAND..: runs it, and leaves out the lines that Bazel adds around what Rattle and the tests print.
 # A step that ends in any other way than a plain failure keeps its line, since nothing else would explain it.
-# Several steps can report the same errors, so a report that repeats an earlier one is left out too.
+# A library is compiled with its tests and without them, and both report the same mistakes. So each error
+# shows once, and the compiler's counts of them are left out, since they would no longer add up.
 quietly() {
   "$@" 2>&1 | awk '
-    function emit(line) {
-      if (line == "") { pending = printed; return }
-      if (pending) print ""
-      pending = 0; printed = 1
-      print line
-    }
-    # A report is all the lines up to the compiler'"'"'s count of its errors.
-    function report(   i, text) {
-      for (i = 1; i <= count; i++) text = text held[i] "\n"
-      if (!(text in seen)) for (i = 1; i <= count; i++) emit(held[i])
-      seen[text] = 1; count = 0
-      fflush()
-    }
     /^INFO: / || /^Use --(sandbox_debug|verbose_failures) / || /^Target \/\/.* failed to build$/ { next }
     /^ERROR: Build did NOT complete successfully/ || /^(FAIL|PASSED): \/\// || /^Executed [0-9]+ out of [0-9]+ test/ { next }
     /^ERROR: .*BUILD\.bazel:[0-9]+:[0-9]+: .* failed: \(Exit 1\)/ { next }
-    /^=+ Test output for / || /^=+$/ || /^Starting local Bazel server/ { next }
-    { held[++count] = $0 }
-    /^found [0-9]+ errors?$/ { report() }
-    END { report() }'
+    /^=+ Test output for / || /^=+$/ || /^Starting local Bazel server/ || /^found [0-9]+ errors?$/ { next }
+    { print; fflush() }' | awk '
+    # An error is a block of lines with no empty line in it.
+    BEGIN { RS = "" }
+    !seen[$0]++ { if (shown++) print ""; print; fflush() }'
   return "${PIPESTATUS[0]}"
 }
 
