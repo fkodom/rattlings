@@ -29,7 +29,7 @@ jobs:
         with:
           ref: ${{ inputs.branch }}
 
-      # A push can't hold a file above 100 MB, so pack-release.sh cuts the larger ones into parts.
+      # A push can't hold a large file, so pack-release.sh cuts those into parts.
       - name: Join the parts and check every file
         working-directory: release
         run: |

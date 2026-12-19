@@ -53,10 +53,11 @@ A prebuilt [Rattle](https://github.com/anthropics/rattle) compiler for the exerc
 All of them fit that one commit of Rattle's source, and no other. Unpacked, the compiler's SHA-256 sum is \`$sum_of_rattle\`.
 EOF
 
-# A push to GitHub can't hold a file above 100 MB, so the workflow joins these parts again.
+# GitHub refuses a push with a file above 100 MB, and a proxy on the way may refuse far less in one
+# push. So a large file is cut into parts, which the workflow joins again. Push them a commit at a time.
 for file in rattle-x86_64-linux.xz checked.tar.xz; do
-  if [ "$(stat --format=%s "$file")" -gt 90000000 ]; then
-    split --bytes=90M "$file" "$file.part-"
+  if [ "$(stat --format=%s "$file")" -gt $((32 * 1024 * 1024)) ]; then
+    split --bytes=32M "$file" "$file.part-"
     rm "$file"
   fi
 done
