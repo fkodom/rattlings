@@ -1,0 +1,3 @@
+# What a build or a learner's work leaves behind. `.git` stays in, since `./rattlings reset` needs it.
+bazel-*
+.rattlings

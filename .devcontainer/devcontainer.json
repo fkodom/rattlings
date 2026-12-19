@@ -1,0 +1,9 @@
+// For GitHub Codespaces and for VS Code's Dev Containers: an x86-64 Linux machine in which
+// tools/setup.sh has fetched Rattle's compiler. docs/SANDBOX.md says how to use it.
+{
+  "name": "Rattlings",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "hostRequirements": { "cpus": 2, "memory": "4gb", "storage": "32gb" },
+  "containerEnv": { "RATTLE_HOME": "/home/vscode/rattle" },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential xz-utils && tools/setup.sh"
+}
