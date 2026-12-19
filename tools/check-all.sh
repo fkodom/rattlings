@@ -10,6 +10,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 : "${RATTLE_HOME:?Set RATTLE_HOME to your checkout of Rattle}"
+command -v bazel > /dev/null || [ ! -x "$HOME/.local/bin/bazel" ] || PATH=$HOME/.local/bin:$PATH
 options=("--override_module=rattle=$RATTLE_HOME/rattle" --ui_event_filters=-info,-debug --noshow_progress)
 if compgen -G "$RATTLE_HOME/rattle/build/checked/*.tar" > /dev/null; then
   options+=(--define checked=take)

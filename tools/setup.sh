@@ -14,6 +14,9 @@
 #     your first build checks them itself, which took 8 minutes and 16 GiB of memory on 4 cores;
 #   - build/notices, the licenses of all that the two hold.
 #
+# The builds also need Bazelisk under the name `bazel`. If you have no `bazel`, this fetches
+# Bazelisk too, as ~/.local/bin/bazel, and checks it against its sum.
+#
 # The release is unofficial. Rattlings' maintainers built it from Rattle's source with Rattle's
 # own bootstrap.sh, and Rattle's authors had no part in it. To trust nothing but the source,
 # build the compiler yourself, as the README says.
@@ -28,6 +31,9 @@ sum_of_proofs=c6832fc8e27914c4fc7a74ac82f384bcda247e42482d79aee85644901ae75873
 sum_of_notices=e09fe3d7d359b9ba89a4c1a4dcf183e261f7fd900dd50fafb5acf6f0554b1261
 # The compiler itself, once it is unpacked.
 sum_of_rattle=f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+# Bazelisk, which fetches the Bazel that .bazelversion names.
+bazelisk=https://github.com/bazelbuild/bazelisk/releases/download/v1.31.0/bazelisk-linux-amd64
+sum_of_bazelisk=37c6c243a5a0d2cb6a16a74012c108c47ae9eb5c0455251881e66e7f393a4ce1
 
 fail() {
   echo "setup.sh: $1" >&2
@@ -69,10 +75,11 @@ fi
 work=$(mktemp -d "$build/setup.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 
-# fetch FILE SUM: downloads a file of the release, and stops unless it is the one that was released.
+# fetch FILE SUM [ADDRESS]: downloads a file, from the release unless an address says otherwise,
+# and stops unless it is the one that was released.
 fetch() {
   echo "Downloading $1"
-  curl --fail --location --silent --show-error --retry 3 --output "$work/$1" "$release/$1"
+  curl --fail --location --silent --show-error --retry 3 --output "$work/$1" "${3:-$release/$1}"
   echo "$2  $work/$1" | sha256sum --check --status || fail "$1 isn't the file that was released, so it wasn't used"
 }
 
@@ -104,6 +111,14 @@ if compgen -G "$build/checked/*.tar" > /dev/null; then
 else
   echo "Your first build checks Rattle's logic and library, which takes a while."
 fi
-command -v bazel > /dev/null || echo "You still need Bazelisk, installed as bazel. The README's Setup has three lines that do it."
-command -v gcc > /dev/null || echo "You still need gcc, which the builds use."
+
+# ./rattlings looks in ~/.local/bin too, so this works even where that folder isn't on the PATH yet.
+if ! command -v bazel > /dev/null && [ ! -x "$HOME/.local/bin/bazel" ]; then
+  fetch bazelisk-linux-amd64 "$sum_of_bazelisk" "$bazelisk"
+  mkdir -p "$HOME/.local/bin"
+  chmod +x "$work/bazelisk-linux-amd64"
+  mv "$work/bazelisk-linux-amd64" "$HOME/.local/bin/bazel"
+  echo "Bazelisk is at $HOME/.local/bin/bazel."
+fi
+command -v gcc > /dev/null || echo "You still need gcc, which the builds use. On Debian or Ubuntu: sudo apt-get install -y gcc"
 echo "Keep RATTLE_HOME set in new terminals too, and run ./rattlings to start."

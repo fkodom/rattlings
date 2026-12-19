@@ -41,7 +41,9 @@ require_rattle() {
     fail "RATTLE_HOME is $RATTLE_HOME, which isn't a checkout of Rattle. tools/setup.sh makes one there."
   [ -x "$RATTLE_HOME/rattle/build/rattle" ] ||
     fail "$RATTLE_HOME/rattle/build/rattle is missing. tools/setup.sh fetches that compiler, or build it as the README says."
-  command -v bazel > /dev/null || fail "There is no command 'bazel'. Install Bazelisk under that name, as the README's Setup says."
+  # tools/setup.sh puts Bazelisk here, which a shell that was open before doesn't search yet.
+  command -v bazel > /dev/null || [ ! -x "$HOME/.local/bin/bazel" ] || PATH=$HOME/.local/bin:$PATH
+  command -v bazel > /dev/null || fail "There is no command 'bazel'. tools/setup.sh fetches Bazelisk under that name."
 }
 
 # The options that every build takes.
