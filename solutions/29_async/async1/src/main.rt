@@ -1,0 +1,65 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Modified for Rattlings
+
+// `double(21)` only makes a future, and `run` polls that to its end. An `async fn`'s `ensures`
+// holds when its future has come to its end, and `run` ensures that this one did, with the
+// value that `run` gives back. So `main` proves that it exits with 42, if it returns.
+
+// What `run` needs from the library. Braces let one `use` line bring in several names.
+use std::task::{Context, Poll, Waker};
+
+/// Twice a number. This body never has to wait, so the first poll of its future is ready.
+async fn double(n: u8) -> u8
+    requires { n < 128 }
+    ensures { result ≡ n + n }
+{
+    n + n
+}
+
+// This `main` isn't `#[total]`. For all that the contract of `run` says, it may poll forever.
+// So `main` claims only what its exit status is if it returns.
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    run(double(21))
+}
+
+/// Runs a future to its end, and gives back the value that it ends with. There is nothing here
+/// to change, and the next exercises have this function as it is. You can use `run` without
+/// knowing how it works. The rest of this comment is for the curious, and no exercise depends
+/// on it.
+///
+/// Its header: `F` is the type of the future. The bound `F: Future + Drop` asks two things of
+/// that type, joined by `+`. It is a future, which means that it has the library's trait
+/// `Future`, and its values may be dropped. `F::Output` is the type of the value that such a
+/// future ends with: for `double`'s, a `u8`.
+///
+/// Its body: every poll is handed a `Context`. Through that, a future that has to wait can ask
+/// to be polled again when it is worth it. This loop polls again at once in any case, so its
+/// context has a waker that does nothing, `Waker::noop()`. `&pin mut future` lends the future
+/// as `&mut future` would, and pins it too: from then on, it may not move to another place in
+/// memory. A future may hold references into itself, which a move would break, so `poll`
+/// takes only a pinned future. `F::poll(..)` calls the method `poll` that `F` has from the
+/// trait, and the loop ends at the `return`, once a poll is ready.
+///
+/// Its contract is in the trait's words. `F-Future.reaches` is a ghost member of `Future`, as
+/// `side_count` was of `Shape` in `traits2`. A poll changes a future, and
+/// `reaches start now answer` says that polls can change the future `start` into the future
+/// `now`, the last of them giving `answer`. In a clause, a poll's two answers are written
+/// `Poll.Pending` and `Poll.Ready value`, and a future that was never polled counts as
+/// `Pending`. So `run` requires a future that hasn't been ready yet. It ensures that polls
+/// changed it into some future `last`, the last of them giving `Ready result`:
+/// `(last : F) × ..` reads "there is a `last` for which ..". The loop's invariant is in
+/// `proofs/Invariants.antt`.
+fn run<F: Future + Drop>(mut future: F) -> F::Output
+    requires { F-Future.reaches future future Poll.Pending }
+    ensures { (last : F) × F-Future.reaches future last (Poll.Ready result) }
+{
+    let mut context = Context::from_waker(Waker::noop());
+    loop {
+        if let Poll::Ready(output) = F::poll(&pin mut future, &mut context) {
+            return output;
+        }
+    }
+}

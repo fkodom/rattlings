@@ -1,0 +1,112 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Modified for Rattlings
+
+// `run` is for plain code such as `main`. Inside an `async fn` there is a shorter way to get
+// a future's value: `.await`, written after the future.
+//
+//     let twice = double(n).await;
+//
+// An `.await` makes the other future a part of this one. When a poll of this future gets to
+// the `.await`, it polls the other one. If that is ready, the `.await` gives its value, and
+// the body goes on. If it's pending, this future is pending too, and its next poll goes on
+// from the same `.await`. So an `.await` marks a place where an `async fn` may stop for a
+// while. Only async code can stop and go on like that. In `main`, the build would say that
+// `await` needs an `async` function or block.
+//
+// To a proof, an `.await` is like a call. What `double` requires has to hold where
+// `double(n)` is written. After the `.await`, the build knows of the value what `double`
+// ensures, and nothing more, since a caller never sees a body. Below, the second call of
+// `double` needs `twice < 128`. That follows from what the first call ensures, which is
+// `twice ≡ n + n`, and from `quadruple`'s own `requires`.
+//
+// `double` now waits once before it answers. Its first line awaits a `Pause`, which is a
+// future written by hand, further down in this file. So `run` polls `quadruple(11)` three
+// times: the first poll stops at the pause of the first `double`, the second at the pause of
+// the second `double`, and the third comes to the end.
+//
+// As handed out, `quadruple` has no `.await` yet. So what it returns is a future, and so is
+// `twice`, each where a `u8` is expected. The build has an error for each, both at the last
+// line of the body.
+//
+// Once the build passes, try `n < 128` in `quadruple`'s `requires`. The build then stops at
+// the goal `double-2-requires`: the second call can no longer prove what `double` requires
+// of `twice`. Then put `n < 64` back.
+
+use std::task::{Context, Poll, Waker};
+
+/// Twice a number, after a pause.
+async fn double(n: u8) -> u8
+    requires { n < 128 }
+    ensures { result ≡ n + n }
+{
+    Pause { is_over: false }.await;
+    n + n
+}
+
+/// Four times a number, by doubling it twice.
+async fn quadruple(n: u8) -> u8
+    requires { n < 64 }
+    ensures { result ≡ 4 * n }
+{
+    // TODO: Each call of `double` only makes a future. Wait for each of the two with `.await`,
+    // so that `twice` is a number, and so that this function returns one.
+    let twice = double(n);
+    double(twice)
+}
+
+fn main() -> u8
+    ensures { result ≡ 44 }
+{
+    run(quadruple(11))
+}
+
+/// A future that waits once: its first poll gives `Pending`, and each later one gives `Ready`.
+/// A real program would wait like this for a timer, or for a message to arrive.
+///
+/// An `async fn` is one way to make a future. This is the other: a type of your own is a
+/// future once it has an impl of the trait `Future`. That impl has three parts. `Output` is
+/// the type of the value that the future ends with. For a `Pause` that is `()`, which holds
+/// nothing. `poll` is the method that `run` and `.await` call. Its `&pin mut self` is a
+/// `&mut self` that is pinned, and its second parameter is the context. The `<'_>` after
+/// `Context` is part of how that type is written, and you can read past it. A real future
+/// would use the context to ask for another poll. A `Pause` leaves it alone, since `run`
+/// polls again in any case, and the `_` in front of `_context` is the custom for a parameter
+/// that isn't used. `finish` uses up a future that was ready, as an `.await` does once it has
+/// the value, and a `Pause` has nothing to tidy up then.
+///
+/// The trait's ghost members, such as the `reaches` in `run`'s contract, need no line here:
+/// unlike `side_count` in `traits2`, each has a default definition in the trait, which an
+/// impl gets if it gives none.
+#[derive(Drop)]
+struct Pause {
+    is_over: bool,
+}
+
+impl Future for Pause {
+    type Output = ();
+
+    fn poll(&pin mut self, _context: &mut Context<'_>) -> Poll<()> {
+        if self.is_over {
+            return Poll::Ready(());
+        }
+        self.is_over = true;
+        Poll::Pending
+    }
+
+    fn finish(pin self) {}
+}
+
+/// Runs a future to its end, and gives back the value that it ends with. This is the `run` of
+/// `async1`, which explains each of its lines.
+fn run<F: Future + Drop>(mut future: F) -> F::Output
+    requires { F-Future.reaches future future Poll.Pending }
+    ensures { (last : F) × F-Future.reaches future last (Poll.Ready result) }
+{
+    let mut context = Context::from_waker(Waker::noop());
+    loop {
+        if let Poll::Ready(output) = F::poll(&pin mut future, &mut context) {
+            return output;
+        }
+    }
+}

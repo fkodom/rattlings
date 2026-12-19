@@ -109,3 +109,6 @@ quizzes/quiz3
 28_io_contracts/io1
 28_io_contracts/io2
 28_io_contracts/io3
+29_async/async1
+29_async/async2
+29_async/async3

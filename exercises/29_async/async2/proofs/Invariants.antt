@@ -1,0 +1,22 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+-- Modified for Rattlings
+
+-- The invariant of the loop in `run`. There is nothing here to change.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.async2.crate.contracts use run-Generics
+from Rattle.async2.crate.given use run-given
+from RattleGenerated.Prelude use Poll
+
+-- The build names this loop `loop-future`. Its invariant is in the words of `run`'s contract:
+-- polls have changed the future that `run` was handed, which is `now.args.future`, into the
+-- one that it holds now, `now.future`, and the last of them gave `Pending`. Since `run` is
+-- generic, its invariants take `generics` first, and the trait's ghost member `reaches` is
+-- read from there.
+abbrev pub run {𝓁} : (generics : run-Generics {𝓁}) → run-given {𝓁, _} generics
+run generics = record {
+  loop-future = λ now. generics.F-Future.reaches now.args.future now.future Poll.Pending;
+}

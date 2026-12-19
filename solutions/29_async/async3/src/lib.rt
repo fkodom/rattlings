@@ -1,0 +1,100 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Modified for Rattlings
+
+// A future that is dropped before it was ready is canceled, and its `canceled` clause says
+// what holds then. The build proves that clause for each place where the body can be left:
+// before its first poll, and at each `.await`.
+//
+// `take_ticket` now changes the roll only after its `.await`. So a take that is canceled
+// leaves the roll as it was, and one that comes to its end has taken one ticket: all or
+// nothing. The two tests try both ways at run time.
+//
+// Cancellation is also why Rattle lets no linear value, such as the `Ticket` of `ownership1`,
+// stay alive across an `.await`: a future that is dropped there would lose the value.
+
+use std::task::{Context, Poll, Waker};
+
+/// A roll of numbered tickets, as at a counter where each customer takes a number. `next` is
+/// the number on the next ticket.
+#[derive(Drop)]
+pub struct Roll {
+    pub next: u8,
+}
+
+/// Takes the next ticket from the roll, and gives its number. The ticket takes a moment to
+/// come off, which is the `Pause`.
+///
+/// As for any `&mut`, `roll.old` is the roll when this function is called. `roll.new` is the
+/// roll as the future leaves it, whether it comes to its end or is canceled.
+pub async fn take_ticket(roll: &mut Roll) -> u8
+    requires { roll.old.next < 255 }
+    ensures { (result ≡ roll.old.next) × (roll.new.next ≡ roll.old.next + 1) }
+    canceled { roll.new.next ≡ roll.old.next }
+{
+    let ticket = roll.next;
+    Pause { is_over: false }.await;
+    roll.next = ticket + 1;
+    ticket
+}
+
+#[test]
+fn a_take_that_ends_takes_one_ticket() {
+    let mut roll = Roll { next: 10 };
+    assert_eq!(run(take_ticket(&mut roll)), 10);
+    assert_eq!(roll.next, 11);
+}
+
+#[test]
+fn a_canceled_take_takes_none() {
+    let mut roll = Roll { next: 10 };
+    // The one poll stops at the pause, and then `poll_once` drops the future.
+    assert!(matches!(poll_once(take_ticket(&mut roll)), None));
+    assert_eq!(roll.next, 10);
+}
+
+/// A future that waits once: its first poll gives `Pending`, and each later one gives `Ready`.
+/// This is the `Pause` of `async2`, which explains its parts.
+#[derive(Drop)]
+struct Pause {
+    is_over: bool,
+}
+
+impl Future for Pause {
+    type Output = ();
+
+    fn poll(&pin mut self, _context: &mut Context<'_>) -> Poll<()> {
+        if self.is_over {
+            return Poll::Ready(());
+        }
+        self.is_over = true;
+        Poll::Pending
+    }
+
+    fn finish(pin self) {}
+}
+
+/// Runs a future to its end, and gives back the value that it ends with. This is the `run` of
+/// `async1`, which explains each of its lines.
+fn run<F: Future + Drop>(mut future: F) -> F::Output
+    requires { F-Future.reaches future future Poll.Pending }
+    ensures { (last : F) × F-Future.reaches future last (Poll.Ready result) }
+{
+    let mut context = Context::from_waker(Waker::noop());
+    loop {
+        if let Poll::Ready(output) = F::poll(&pin mut future, &mut context) {
+            return output;
+        }
+    }
+}
+
+/// Polls a future once. If it is ready, this gives `Some` of its value, and `None` if it isn't.
+/// Either way, the future goes out of scope when this function returns, which drops it. For a
+/// future that wasn't ready, that is a cancellation.
+fn poll_once<F: Future + Drop>(mut future: F) -> Option<F::Output> {
+    let mut context = Context::from_waker(Waker::noop());
+    match F::poll(&pin mut future, &mut context) {
+        Poll::Ready(output) => Some(output),
+        Poll::Pending => None,
+    }
+}

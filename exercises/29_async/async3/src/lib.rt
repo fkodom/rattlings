@@ -1,0 +1,125 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Modified for Rattlings
+
+// A future needn't be run to its end. Whoever has one may drop it before it is ready, and
+// then the rest of its body never runs. This is called canceling the future, and it's how
+// async code gives up on work that takes too long or is no longer wanted. The body can only
+// be left where it has stopped to wait: before its first poll, or at one of its `.await`s.
+//
+// That leaves a gap in a contract. An `ensures` holds when the future has come to its end, and
+// says nothing of one that was canceled on the way. A `canceled` clause fills the gap. It
+// states what holds if the future is dropped before it was ready:
+//
+//     canceled { roll.new.next ≡ roll.old.next }
+//
+// The build proves this clause for each place where the body can be left. The goal for an
+// `.await` is named after the future that is awaited there, as in `await-Pause-canceled`.
+//
+// `take_ticket` takes the next ticket from a roll of numbered tickets, and has to wait a
+// moment for it. Its contract says "all or nothing": if the future comes to its end, one
+// ticket is gone from the roll, and if it's canceled, none is. The body breaks the second
+// promise. It moves the roll on and then waits, so a take that is canceled at the pause has
+// used up a ticket that nobody got.
+//
+// So the build fails with the goal `await-Pause-canceled`. Its line shows the clause only by
+// a name, `(take_ticket-clauses args.roll).canceled`. The facts above it come in two groups.
+// The first is for a future that is dropped before its first poll, and its `end-roll` says
+// that the roll is left as it was. That goal is proved. The second group starts below the
+// line `no longer known`, and is for the pause. There `end-roll` says that the roll is left
+// with a `next` that is one more than it was. Below the goal, the build gives numbers that
+// break it: a roll whose `next` was 0 is left with 1.
+//
+// The two tests try both ways at run time. `poll_once`, at the end of this file, polls a
+// future once and then drops it.
+
+use std::task::{Context, Poll, Waker};
+
+/// A roll of numbered tickets, as at a counter where each customer takes a number. `next` is
+/// the number on the next ticket.
+#[derive(Drop)]
+pub struct Roll {
+    pub next: u8,
+}
+
+/// Takes the next ticket from the roll, and gives its number. The ticket takes a moment to
+/// come off, which is the `Pause`.
+///
+/// As for any `&mut`, `roll.old` is the roll when this function is called. `roll.new` is the
+/// roll as the future leaves it, whether it comes to its end or is canceled.
+pub async fn take_ticket(roll: &mut Roll) -> u8
+    requires { roll.old.next < 255 }
+    ensures { (result ≡ roll.old.next) × (roll.new.next ≡ roll.old.next + 1) }
+    canceled { roll.new.next ≡ roll.old.next }
+{
+    let ticket = roll.next;
+    // TODO: This line changes the roll before the pause, so a take that is canceled at the
+    // pause has used up a ticket all the same. Move the line below the `.await`. The goal is
+    // false as the body stands, so the proof that the build offers to paste is no way out.
+    // Leave the clauses as they are too: without its `canceled` clause the build would pass,
+    // and the second test would fail when it runs.
+    roll.next = ticket + 1;
+    Pause { is_over: false }.await;
+    ticket
+}
+
+#[test]
+fn a_take_that_ends_takes_one_ticket() {
+    let mut roll = Roll { next: 10 };
+    assert_eq!(run(take_ticket(&mut roll)), 10);
+    assert_eq!(roll.next, 11);
+}
+
+#[test]
+fn a_canceled_take_takes_none() {
+    let mut roll = Roll { next: 10 };
+    // The one poll stops at the pause, and then `poll_once` drops the future.
+    assert!(matches!(poll_once(take_ticket(&mut roll)), None));
+    assert_eq!(roll.next, 10);
+}
+
+/// A future that waits once: its first poll gives `Pending`, and each later one gives `Ready`.
+/// This is the `Pause` of `async2`, which explains its parts.
+#[derive(Drop)]
+struct Pause {
+    is_over: bool,
+}
+
+impl Future for Pause {
+    type Output = ();
+
+    fn poll(&pin mut self, _context: &mut Context<'_>) -> Poll<()> {
+        if self.is_over {
+            return Poll::Ready(());
+        }
+        self.is_over = true;
+        Poll::Pending
+    }
+
+    fn finish(pin self) {}
+}
+
+/// Runs a future to its end, and gives back the value that it ends with. This is the `run` of
+/// `async1`, which explains each of its lines.
+fn run<F: Future + Drop>(mut future: F) -> F::Output
+    requires { F-Future.reaches future future Poll.Pending }
+    ensures { (last : F) × F-Future.reaches future last (Poll.Ready result) }
+{
+    let mut context = Context::from_waker(Waker::noop());
+    loop {
+        if let Poll::Ready(output) = F::poll(&pin mut future, &mut context) {
+            return output;
+        }
+    }
+}
+
+/// Polls a future once. If it is ready, this gives `Some` of its value, and `None` if it isn't.
+/// Either way, the future goes out of scope when this function returns, which drops it. For a
+/// future that wasn't ready, that is a cancellation.
+fn poll_once<F: Future + Drop>(mut future: F) -> Option<F::Output> {
+    let mut context = Context::from_waker(Waker::noop());
+    match F::poll(&pin mut future, &mut context) {
+        Poll::Ready(output) => Some(output),
+        Poll::Pending => None,
+    }
+}

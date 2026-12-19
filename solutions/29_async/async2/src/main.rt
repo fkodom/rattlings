@@ -1,0 +1,86 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Modified for Rattlings
+
+// Inside an `async fn`, `.await` after a future waits for it and gives its value. To a proof
+// it is like a call: the second call of `double` needs `twice < 128`, which follows from what
+// the first call ensures, `twice ≡ n + n`, and from `quadruple`'s own `requires`.
+//
+// Each `double` waits once, at its `Pause`. So `run` polls `quadruple(11)` three times, and
+// each poll goes on from the `.await` where the one before it stopped.
+
+use std::task::{Context, Poll, Waker};
+
+/// Twice a number, after a pause.
+async fn double(n: u8) -> u8
+    requires { n < 128 }
+    ensures { result ≡ n + n }
+{
+    Pause { is_over: false }.await;
+    n + n
+}
+
+/// Four times a number, by doubling it twice.
+async fn quadruple(n: u8) -> u8
+    requires { n < 64 }
+    ensures { result ≡ 4 * n }
+{
+    let twice = double(n).await;
+    double(twice).await
+}
+
+fn main() -> u8
+    ensures { result ≡ 44 }
+{
+    run(quadruple(11))
+}
+
+/// A future that waits once: its first poll gives `Pending`, and each later one gives `Ready`.
+/// A real program would wait like this for a timer, or for a message to arrive.
+///
+/// An `async fn` is one way to make a future. This is the other: a type of your own is a
+/// future once it has an impl of the trait `Future`. That impl has three parts. `Output` is
+/// the type of the value that the future ends with. For a `Pause` that is `()`, which holds
+/// nothing. `poll` is the method that `run` and `.await` call. Its `&pin mut self` is a
+/// `&mut self` that is pinned, and its second parameter is the context. The `<'_>` after
+/// `Context` is part of how that type is written, and you can read past it. A real future
+/// would use the context to ask for another poll. A `Pause` leaves it alone, since `run`
+/// polls again in any case, and the `_` in front of `_context` is the custom for a parameter
+/// that isn't used. `finish` uses up a future that was ready, as an `.await` does once it has
+/// the value, and a `Pause` has nothing to tidy up then.
+///
+/// The trait's ghost members, such as the `reaches` in `run`'s contract, need no line here:
+/// unlike `side_count` in `traits2`, each has a default definition in the trait, which an
+/// impl gets if it gives none.
+#[derive(Drop)]
+struct Pause {
+    is_over: bool,
+}
+
+impl Future for Pause {
+    type Output = ();
+
+    fn poll(&pin mut self, _context: &mut Context<'_>) -> Poll<()> {
+        if self.is_over {
+            return Poll::Ready(());
+        }
+        self.is_over = true;
+        Poll::Pending
+    }
+
+    fn finish(pin self) {}
+}
+
+/// Runs a future to its end, and gives back the value that it ends with. This is the `run` of
+/// `async1`, which explains each of its lines.
+fn run<F: Future + Drop>(mut future: F) -> F::Output
+    requires { F-Future.reaches future future Poll.Pending }
+    ensures { (last : F) × F-Future.reaches future last (Poll.Ready result) }
+{
+    let mut context = Context::from_waker(Waker::noop());
+    loop {
+        if let Poll::Ready(output) = F::poll(&pin mut future, &mut context) {
+            return output;
+        }
+    }
+}
