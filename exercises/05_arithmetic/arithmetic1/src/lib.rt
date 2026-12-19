@@ -7,6 +7,9 @@
 // One answer is to add in a wider type. `as` turns a number into another type: `first as u16`
 // is the same number as a `u16`, which holds up to 65535. Such a cast needs a proof too, that
 // the number fits its new type. Every `u8` fits in a `u16`, so the tactic finds that one.
+//
+// For a goal that is false, the build's error also gives numbers that break it. They stand
+// below the goal, after the word `at`, and they are a case that the code has to get right.
 
 /// The points of a game's two rounds, added up.
 pub fn points(first: u8, second: u8) -> u16 {

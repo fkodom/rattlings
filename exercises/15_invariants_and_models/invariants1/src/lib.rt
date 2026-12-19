@@ -17,6 +17,9 @@ pub struct Percent {
 
 impl Percent {
     /// A percentage of `value`, or of 100 if `value` is larger than that.
+    ///
+    /// `new` has no `self`, so it is called on the type, as `Percent::new(40)`. And
+    /// `Percent { value }` is short for `Percent { value: value }`.
     pub fn new(value: u8) -> Percent {
         // TODO: Make a `Percent` of 100 where `value` is above 100. Leave the struct as it is.
         Percent { value }

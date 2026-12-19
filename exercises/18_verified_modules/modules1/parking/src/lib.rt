@@ -18,11 +18,7 @@
 use std::marker::Model;
 
 /// A garage with 10 places.
-///
-/// As in the chapter on models, `#[total]` on a type is about dropping it: letting a `Garage`
-/// go out of scope ends and doesn't panic.
 #[derive(Drop)]
-#[total]
 pub struct Garage {
     cars: u8,
     ghost fits: { cars ≤ 10 },

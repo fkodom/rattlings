@@ -2,6 +2,7 @@
 // the top, and only the block of the first true one runs.
 
 /// Sorts a temperature in degrees Celsius: 0 means cold, 1 means mild and 2 means hot.
+/// An `i8` is a small integer that may be negative: it holds -128 to 127.
 pub fn warmth(celsius: i8) -> u8 {
     if celsius < 10 {
         0

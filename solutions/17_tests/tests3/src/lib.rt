@@ -7,7 +7,7 @@
 // but an error of the build.
 
 /// The number of days in a month of an ordinary year, where January is month 1.
-/// It panics for a number that isn't a month.
+/// It panics for a number that isn't a month. In a pattern, `|` means "or".
 pub fn days_in_month(month: u8) -> u8 {
     match month {
         2 => 28,

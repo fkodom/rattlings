@@ -12,7 +12,7 @@
 // build refuse the body, and then fix the body.
 
 // TODO: No `u8` is below 0, so no caller can meet the `requires` of `share`. Make it say
-// that `count` is above 0.
+// that `count` is above 0. Leave `main` as it is.
 /// How much each of `count` people gets, if they share `total` evenly.
 #[total]
 fn share(total: u8, count: u8) -> u8

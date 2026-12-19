@@ -16,7 +16,7 @@
 // each part in parentheses, as in `((result ≡ a) ⊎ (result ≡ b)) × (result ≥ a)`.
 
 // TODO: Strengthen the `ensures` of `larger` until `main` proves. Say that the result is `a`
-// or `b`, and that it is at least `a`, and that it is at least `b`.
+// or `b`, and that it is at least `a`, and that it is at least `b`. Leave `main` as it is.
 /// The larger of two numbers.
 #[total]
 fn larger(a: u8, b: u8) -> u8

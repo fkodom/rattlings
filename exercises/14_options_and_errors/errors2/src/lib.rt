@@ -22,7 +22,7 @@ pub enum BillError {
 }
 
 // TODO: Give `share` a second `ensures` clause, named `fails`, for the other case: if the result
-// is `Err types.NoPeople`, then `people ≡ 0`.
+// is `Err types.NoPeople`, then `people ≡ 0`. Leave both bodies as they are.
 /// What each person pays, when `people` share a bill equally.
 #[total]
 pub fn share(bill: u32, people: u32) -> Result<u32, BillError>

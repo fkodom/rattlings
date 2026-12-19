@@ -1,6 +1,8 @@
 // A `requires` clause says what a function needs. An `ensures` clause says what it promises: a
 // fact that holds whenever the function returns. In it, `result` is the value that the function
 // gives back, and `≡` means "is equal to". `main` has had such a clause since the intro.
+// Where code compares with `==`, a clause needs `≡`, so copy the symbol from here. Arithmetic
+// is written as it is in code: `+` and `*` work on numbers in a clause too.
 //
 // A function's header and its clauses are its contract. The build proves each function by
 // itself, and when it proves a caller, it never looks inside the functions that are called. It

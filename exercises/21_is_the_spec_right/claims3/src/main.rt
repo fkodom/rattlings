@@ -15,7 +15,7 @@
 // build refuses.
 
 // TODO: In the `ensures` of `left_after`, replace the `⊤` with what has to hold when the
-// answer is `None`: the budget is less than the cost.
+// answer is `None`: the budget is less than the cost. Leave `main` as it is.
 /// What is left of `budget` after paying `cost`, or `None` if the budget doesn't cover it.
 #[total]
 fn left_after(budget: u8, cost: u8) -> Option<u8>

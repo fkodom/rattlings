@@ -14,10 +14,7 @@
 
 use std::marker::Model;
 
-// `#[total]` on a type is about the code that `#[derive(Drop)]` writes: dropping a `Stopwatch`
-// ends and doesn't panic. A total `main` needs that to let one go out of scope.
 #[derive(Drop)]
-#[total]
 struct Stopwatch {
     seconds: u8,
 }

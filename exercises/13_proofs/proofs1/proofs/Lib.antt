@@ -30,6 +30,8 @@ from std.Logic use inl, inr
 -- was true and the function gave back `x`. `inr way` is the other, and `way` has the facts of
 -- that way. After each `↦` comes a proof of the goal for that way. `grind_qf` is a tactic: it
 -- looks for a proof by itself, from the facts that are known there, equations and arithmetic.
+-- This goal is easy enough for `grind_qf` to manage without the `elim`. Write the `elim`
+-- anyway, since a harder goal needs its cases taken apart like this.
 --
 -- TODO: Answer the goal of `smaller_of`. Write these lines below this comment, with the goal's
 -- name in place of GOAL and the `elim` from above in place of PROOF:

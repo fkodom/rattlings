@@ -23,7 +23,8 @@ use std::io;
 const OUTPUT: u32 = 1;
 
 /// The text to print. `while let` runs its block for as long as the pattern fits: here, until
-/// `next_bytes` gives `None` because no argument is left.
+/// `next_bytes` gives `None` because no argument is left. `mut` before a parameter makes
+/// it a variable that the function may change, as `let mut` does.
 fn lines(mut arguments: Args) -> Vec<u8>
     ensures { result ≡ specs.lines arguments }
 {
@@ -37,6 +38,8 @@ fn lines(mut arguments: Args) -> Vec<u8>
 
 /// Writes the text to file 1, the standard output, and gives the exit status. A write may take
 /// only some of the bytes, so this goes on with the rest until none is left.
+/// `bytes.split_at(n)` cuts the slice in two after its first `n` bytes, and `.1` is the second
+/// part. `return` leaves the function at once, with the value that follows it.
 ///
 /// Its `io` clauses are steps on the way to `main`'s. In them, `io.old` is the log when the
 /// function is called, and `io.new` is the log when it returns.

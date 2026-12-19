@@ -12,7 +12,8 @@
 // measure is `loop-left-measure`.
 //
 // This loop has an invariant, but no measure yet, so the build fails. Nothing in this file has
-// to change. The place to edit is `proofs/Invariants.antt`.
+// to change. The place to edit is `proofs/Invariants.antt`. Leave `#[total]` where it is:
+// without that promise the build would ask for no measure, and prove less.
 
 /// How many wheels `bikes` bicycles have, counted one bicycle at a time.
 #[total]

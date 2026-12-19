@@ -7,7 +7,7 @@ Rattlings is a community set of small exercises for learning Rattle, modeled on 
 | Rattle code, contracts or proofs (`.rt` files, `specs/`, `proofs/`) | [.agents/skills/rattle/SKILL.md](.agents/skills/rattle/SKILL.md), then the one below |
 | AnTT definitions or proofs (`.antt` files) | [.agents/skills/antt/SKILL.md](.agents/skills/antt/SKILL.md) |
 
-The skills refer to files in a checkout of [anthropics/rattle](https://github.com/anthropics/rattle) whose root is `$RATTLE_HOME`. The `rattle` skill's paths start there, and the `antt` skill's `ANTT` is `$RATTLE_HOME/antt`. If `RATTLE_HOME` isn't set, ask the user where their checkout is, or clone one and set it. Its docs need no build, but checking or running code needs the compiler at `$RATTLE_HOME/rattle/build/rattle`. If it isn't there, `tools/setup.sh` fetches a prebuilt one in a minute, and clones Rattle too if `RATTLE_HOME` names an empty place. Don't [build it from source](https://github.com/anthropics/rattle/blob/main/rattle/README.md#building-from-source) unless you are asked to: that takes hours.
+The skills refer to files in a checkout of [anthropics/rattle](https://github.com/anthropics/rattle) whose root is `$RATTLE_HOME`. The `rattle` skill's paths start there, and the `antt` skill's `ANTT` is `$RATTLE_HOME/antt`. If `RATTLE_HOME` isn't set, ask the user where their checkout is, or clone one and set it. Its docs need no build, but checking or running code needs the compiler at `$RATTLE_HOME/rattle/build/rattle`. If it isn't there, `tools/setup.sh` fetches a prebuilt one in a minute, and clones Rattle too if `RATTLE_HOME` names an empty place. Don't [build it from source](https://github.com/anthropics/rattle/blob/main/rattle/README.md#building-from-source) unless you are asked to: that takes hours. The builds also need `gcc` and Bazelisk installed as `bazel`, and the README's Setup has the three lines that install the second.
 
 ## Rules
 
@@ -58,7 +58,7 @@ The outline is [in the README](README.md#the-course). The maintainer agreed to i
 - **The Rust toolchain**: Bazel builds AnTT's checker with rules_rust, which reads only the root module's settings. So our `MODULE.bazel` repeats the `rust.toolchain(..)` of Rattle's, and our `.bazelrc` its options.
 - **The compiler is one file**: The rules run `$RATTLE_HOME/rattle/build/rattle`, which is statically linked. `tools/setup.sh` puts the released one there, in a checkout of the commit that it was built from.
 - **Prechecked proofs**: `--define checked=take` copies the proof results of Rattle's logic and library from `build/checked/*.tar`, in place of checking them. They are trusted, and their keys hash the compiler and every input. `./rattlings` and `tools/check-all.sh` pass that option when the folder has them. It covers Rattle's own crates only, so an exercise's proofs are always checked. See `bazel/checked.bzl`.
-- **What a build costs**, on 4 cores: checking one exercise takes 4 to 13 seconds and under 1 GB of memory, beside about 2 GB for Bazel. `tools/check-all.sh` takes 25 minutes for all 87. Without the prechecked proofs, the first build takes 8 minutes more, and 16 GiB.
+- **What a build costs**, on 4 cores: checking one exercise takes 4 to 13 seconds and under 1 GB of memory, beside about 2 GB for Bazel. `tools/check-all.sh` takes 25 minutes for all 87 there, and 12 on GitHub's runner. Without the prechecked proofs, the first build takes 8 minutes more, and 16 GiB.
 - **Trying one change**: `./rattlings check NAME` is the fastest full check. `./rattlings reset NAME` puts the exercise back.
 
 ## Releasing a compiler
@@ -83,17 +83,19 @@ What has been checked, all with that compiler:
 - **Each exercise fails for the reason that it teaches**: each was run through `./rattlings` as handed out, and what it printed was compared with its header, TODOs and hint. About thirty of those texts were then corrected.
 - **The steps on the way that the texts describe**: the second error of `contracts1` and of `enums1`, the test of `primitive_types3` that fails once it builds, the goal `loop-left-smaller` of `loops3`, the two other ways out of `proofs1`, `modules3` with only its model mended, `capstone1` after each of its four pieces, and the middle step of `claims1` to `claims4`, where the contract is mended and the build then refuses the planted bug.
 - **`./rattlings`**: `next`, `check`, `hint`, `list`, `skip` and `reset` on real builds, for programs, libraries with tests, exercises of two crates, and programs with arguments and input.
-- **`tools/setup.sh`**: from an empty folder against the published release. The files that it put in place were the same, byte for byte, as those that were built.
+- **`tools/setup.sh`**: from an empty folder against the published release. The files that it put in place were the same, byte for byte, as those that were built. The workflow then passed on GitHub's runner, which had nothing but what that script fetched.
+- **A first walk through the course**: four agents, each told to play a learner who knows no Rattle and to keep away from `solutions/`, solved all 87 exercises from the header, the TODOs and the build's output alone. None needed a hint or Rattle's guide. Their notes led to some forty more changes of the texts, and to dropping a `#[total]` from six structs, where a comment gave it a purpose that it doesn't have.
 
 What hasn't:
 
-- **No one has worked through the course as a learner**, so nothing says yet whether each step is small enough.
-- **Other ways to pass an exercise**: `contracts3` also passes if `main` loses its `#[total]`, and its TODO now says to leave that. Nothing has looked for such ways in the other exercises.
+- **No person has worked through the course.** The agents above know Rust and write Rattle easily, so they say little about whether each step is small enough for a newcomer.
+- **The hints**: none was needed in that walk, so they were only compared with the solutions and the build's output, and never used to get unstuck.
+- **Other ways to pass an exercise**: an exercise can often be passed by an edit that skips its lesson, such as deleting a claim or a `#[total]`. Where one was found, the TODO now says what to leave alone: `intro2`, `variables4`, `contracts3`, `ownership1`, `loops3`, `errors2`, `invariants2`, `tests4`, `programs1` and `claims1` to `claims4`. Nothing has looked for the rest, and the runner doesn't stop any.
 - **`tools/check-specs.sh` with the release**: it needs AnTT's own executable, `build/cargo/release/antt`, which only a build from source has.
 
 The next steps are:
 
-1. Have someone who is new to Rattle work through the course, or an agent that sees only the exercises and the hints, and fix what stops them.
+1. Have someone who is new to Rattle work through the course, and fix what stops them.
 2. Write the quizzes.
 3. Add a watch mode to `./rattlings`.
 4. Write the chapters that the README lists as not written yet.

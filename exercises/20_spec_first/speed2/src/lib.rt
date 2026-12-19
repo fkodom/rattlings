@@ -1,5 +1,6 @@
 // The plain version of the last exercise visits every number, even after it has met one that
-// settles the answer. This version returns at the first number that isn't below the limit.
+// settles the answer. This version returns at the first number that isn't below the limit:
+// `return false;` leaves the function at once, with that answer.
 //
 // Look at its `ensures`: it is the plain version's, character for character. A caller never
 // sees a function's body, only its contract. So whatever calls the plain version can call
@@ -15,7 +16,7 @@
 // `false` nor `true` can be proved to be what the spec says. This file needs no change.
 //
 // Once the build passes, try `>` in place of `>=` below. Neither test would notice, but the
-// build does, since the spec doesn't share the mistake.
+// build does, since the spec doesn't share the mistake. Then put `>=` back.
 
 #[total]
 pub fn all_below_fast(items: &[u32], limit: u32) -> bool

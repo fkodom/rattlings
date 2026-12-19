@@ -6,6 +6,7 @@
 // call `unwrap`, but only where the build can prove that the option is a `Some`.
 
 /// The price in cents of the snack in a slot of a vending machine, or `None` for an empty slot.
+/// In a `match` on a number, `_` is the arm for every number that has no arm of its own.
 #[total]
 pub fn price(slot: u8) -> Option<u32> {
     match slot {

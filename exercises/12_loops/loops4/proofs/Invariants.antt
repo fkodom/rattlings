@@ -17,7 +17,8 @@ from RattleGenerated.Prelude use length, ◌+◌, ◌≡◌, ◌≤◌
 --
 --   length LIST        How many values a list has.
 --   A ≤ B              A is at most B.
---   (CLAIM) × (CLAIM)  Both claims hold. Each of the two goes in parentheses.
+--   (CLAIM) × (CLAIM)  Both claims hold. Each of the two goes in parentheses. `×` is built
+--                      in, so the line above that brings names in needs no change.
 abbrev pub count_over {𝓁} : count_over-given {𝓁, _}
 count_over = record {
   loop-score = λ now. now.count + over now.mark now.score-iterator ≡ over now.mark now.scores.now;

@@ -13,8 +13,11 @@
 // and panics on a `None`, which stops the program at once. Code that may panic can call it
 // anywhere. But `can_buy` is marked `#[total]`, which promises that it never panics. So the build
 // asks for a proof that this option is never `None`, and there is none to give: slot 9 is empty.
+// The goal is `unwrap-cost-allowed`. It says that if the option is `None`, then `can_buy` is
+// allowed to panic, and a total function never is.
 
 /// The price in cents of the snack in a slot of a vending machine, or `None` for an empty slot.
+/// In a `match` on a number, `_` is the arm for every number that has no arm of its own.
 #[total]
 pub fn price(slot: u8) -> Option<u32> {
     match slot {

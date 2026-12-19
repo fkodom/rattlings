@@ -6,7 +6,8 @@
 // says which of the promises the body breaks.
 
 // TODO: The build's error names one of `clamp`'s two promises. Find the block of the `if` that
-// breaks it, and mend that block. Leave the clauses as they are.
+// breaks it, and mend that block. The line that the error gives is where the whole `if` ends,
+// and not the block at fault. Leave the clauses as they are.
 /// Brings a number into the range from `low` to `high`. A number below the range becomes
 /// `low`, a number above it becomes `high`, and a number inside it stays as it is.
 #[total]

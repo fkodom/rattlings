@@ -6,4 +6,5 @@ from RattleGenerated.Prelude use cond, ltb, ℕ
 -- The smaller of two numbers.
 abbrev pub smaller : ℕ → ℕ → ℕ
 -- TODO: `smaller` has its first line, and lacks the line that says what it is. Write that
--- line below: `smaller x y` is `x` if `x` is less than `y`, and `y` otherwise.
+-- line below: `smaller x y` is `x` if `x` is less than `y`, and `y` otherwise. The build's error
+-- also speaks of an `axiom`, which is a claim with nothing behind it. A crate may not make one.

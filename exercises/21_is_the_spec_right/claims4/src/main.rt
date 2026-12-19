@@ -33,7 +33,7 @@ const FINE: u8 = 50;
 // TODO: In the `ensures` of `fine_for`, `Some FINE` matches a fine of any amount. Change that
 // case so that it also says what the fine is: give the number inside a name of its own, and
 // say that it is equal to `types.FINE`. In a clause `×` means "and", and each side goes in
-// parentheses.
+// parentheses. Leave `main` as it is.
 /// The fine for driving at `speed`: `Some(FINE)` above the limit, and `None` otherwise.
 #[total]
 fn fine_for(speed: u8) -> Option<u8>

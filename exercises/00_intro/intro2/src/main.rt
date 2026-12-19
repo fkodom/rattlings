@@ -5,7 +5,8 @@
 // with `ensures` is a claim about it: `result` is the value that the function returns, and `≡`
 // means "is equal to". So this program claims that it exits with status 3.
 //
-// `#[total]` is a second claim: that `main` never panics, and that it finishes.
+// `#[total]` is a second claim: that `main` never panics, and that it finishes. (A panic is a
+// program stopping itself at once, because it met something that it can't go on with.)
 //
 // The first claim is false as the program stands, so the build fails. Its error is long, and
 // one line of it matters now: the one that starts with `goal`. A goal is a fact that Rattle

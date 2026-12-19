@@ -14,7 +14,8 @@
 #[derive(Drop)]
 pub struct Percent {
     value: u8,
-    // TODO: State the invariant that `value` is at most 100, as a ghost field.
+    // TODO: State the invariant that `value` is at most 100, as a ghost field. Leave the
+    // methods below as they are.
 }
 
 impl Percent {

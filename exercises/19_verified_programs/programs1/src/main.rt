@@ -40,6 +40,7 @@ fn main() -> u8
     ensures { result ≡ 5 }
 {
     // TODO: Make the claim true by a call of `change`, whose contract says what it needs and
-    // what it gives back. Leave the claim as it is.
+    // what it gives back. Leave the claim as it is. A plain `5` would build too, but then the
+    // claim would rest on nothing that this program computes.
     0
 }

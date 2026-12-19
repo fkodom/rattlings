@@ -1,5 +1,5 @@
 // A part of a tuple can also be read by its position, after a dot. As in an array, positions
-// start at 0.
+// start at 0, so `pair.0` is the first part of `pair`.
 
 pub fn numbers() -> (u8, u8, u8) {
     (10, 20, 30)

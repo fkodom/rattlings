@@ -57,6 +57,9 @@ fn write_all(mut bytes: &[u8]) -> Result<(), Errno>
 }
 
 /// Reads up to 4,096 bytes at a time, and writes them, until a read gives none.
+///
+/// `[0; 4096]` is an array of 4,096 zeros. `loop` runs its block again and again, until a
+/// `return` or a `?` leaves the function.
 fn copy() -> Result<(), Errno>
     requires io { specs.Behind io.old [] }
     always io { specs.Own specs.Copying io.log }

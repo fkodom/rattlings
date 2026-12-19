@@ -6,10 +6,12 @@
 // ordinary test checks what the code does, a `#[total]` test checks what the contract says.
 //
 // Both tests below are right about `half`, and would pass if they ran. But `half` promises
-// nothing about what it gives back, so the build can't prove them.
+// nothing about what it gives back, so the build can't prove them. Each open goal ends in
+// `-allowed`: it says that its assertion may fail only if the test may panic, and a total test
+// never may.
 
 // TODO: Give `half` an `ensures` clause that says what `result` is equal to, so that the build
-// can prove the tests. "Is equal to" is `≡`.
+// can prove the tests. "Is equal to" is `≡`. Leave the tests' `#[total]` marks where they are.
 /// Half of a number, rounded down.
 #[total]
 pub fn half(n: u32) -> u32 {

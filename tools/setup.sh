@@ -104,6 +104,6 @@ if compgen -G "$build/checked/*.tar" > /dev/null; then
 else
   echo "Your first build checks Rattle's logic and library, which takes a while."
 fi
-command -v bazel > /dev/null || echo "You still need Bazelisk, installed as bazel: https://bazel.build/install/bazelisk"
+command -v bazel > /dev/null || echo "You still need Bazelisk, installed as bazel. The README's Setup has three lines that do it."
 command -v gcc > /dev/null || echo "You still need gcc, which the builds use."
 echo "Keep RATTLE_HOME set in new terminals too, and run ./rattlings to start."

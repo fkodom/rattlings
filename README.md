@@ -1,5 +1,7 @@
 # Rattlings
 
+[![Check every exercise](https://github.com/fkodom/rattlings/actions/workflows/check.yml/badge.svg)](https://github.com/fkodom/rattlings/actions/workflows/check.yml)
+
 Small exercises to get you used to reading, writing and proving [Rattle](https://github.com/anthropics/rattle) code. _Recommended in parallel to reading [the Rattle guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md) 📚️_
 
 Rattlings is a community project, and not an official part of Rattle.
@@ -7,7 +9,7 @@ Rattlings is a community project, and not an official part of Rattle.
 > [!WARNING]
 > **Rattle is a research preview** from Anthropic. It isn't maintained or security audited, Rattle and AnTT both have known soundness holes, and it shouldn't be used in production or to verify untrusted code. See Rattle's [security considerations](https://github.com/anthropics/rattle#security-considerations).
 >
-> **Rattlings is new.** Rattle has proved every solution, and every exercise fails until you fix it, as it should. But no one has worked through the course as a learner yet. Expect rough edges, and breaking changes from both Rattlings and Rattle itself, and please [open an issue](https://github.com/fkodom/rattlings/issues) for anything that looks wrong or that is missing.
+> **Rattlings is new.** Rattle has proved every solution, and every exercise fails until you fix it, as it should. But no person has worked through the course as a learner yet. Expect rough edges, and breaking changes from both Rattlings and Rattle itself, and please [open an issue](https://github.com/fkodom/rattlings/issues) for anything that looks wrong or that is missing.
 
 ## What is Rattlings?
 
@@ -52,6 +54,14 @@ Rattle only supports **x86-64 Linux**. On macOS or Windows, use an x86-64 Linux 
 - A CPU with AVX2. `grep -m1 -o avx2 /proc/cpuinfo` should print `avx2`.
 - 8 GiB of memory, and about 12 GB of disk.
 - `git`, `curl`, `xz`, `gcc`, and [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`.
+
+Bazelisk is one file. If you don't have it, this installs it for you alone, as long as `~/.local/bin` is on your `PATH`:
+
+```sh
+mkdir -p ~/.local/bin
+curl -fL -o ~/.local/bin/bazel https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64
+chmod +x ~/.local/bin/bazel
+```
 
 ### 1. Clone Rattlings, and set `RATTLE_HOME`
 

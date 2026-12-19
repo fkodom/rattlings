@@ -18,7 +18,6 @@ use std::marker::Model;
 
 /// A garage with 10 places.
 #[derive(Drop)]
-#[total]
 pub struct Garage {
     free: u8,
     ghost fits: { free ≤ 10 },

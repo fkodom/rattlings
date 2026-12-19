@@ -3,6 +3,8 @@
 //
 // The unsigned integer types are `u8`, `u16`, `u32` and `u64`, named after their number of
 // bits. A `u8` holds 0 to 255, and a `u16` holds 0 to 65535.
+//
+// In the text of a `println!`, `{}` marks the place of the value that comes after the text.
 
 #[unconfined]
 fn main() {

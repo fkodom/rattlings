@@ -19,7 +19,8 @@ impl Pair<T> {
         Pair { first, second }
     }
 
-    /// The same two values, the other way round.
+    /// The same two values, the other way round. `self` without `&` takes the pair itself,
+    /// and the `let` takes it apart into its two fields.
     pub fn swap(self) -> Pair<T> {
         let Pair { first, second } = self;
         Pair { first: second, second: first }

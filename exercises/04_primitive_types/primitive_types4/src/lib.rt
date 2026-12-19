@@ -1,6 +1,6 @@
 // A tuple groups a fixed number of values, which may differ in type. `(u8, bool)` is the type
 // of a pair of a `u8` and a `bool`. A `let` with a pattern in parentheses takes a tuple apart,
-// and gives each part a name.
+// and gives each part a name, as in `let (first, second) = pair;`.
 
 /// A cat's age in years, and whether it is asleep.
 pub fn cat() -> (u8, bool) {

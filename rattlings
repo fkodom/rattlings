@@ -130,25 +130,11 @@ quietly() {
   return "${PIPESTATUS[0]}"
 }
 
-# check CHAPTER/NAME: builds it, which proves it, then runs its tests and its program, if it has those.
+# check CHAPTER/NAME: builds it, which proves it, and then runs its tests and its program, if it has those.
 check() {
   local exercise=$1 name=${1##*/} folder=exercises/$1 program status arguments input
   echo "${bold}Checking $name${plain} ($folder)"
   [ -e bazel-bin ] || echo "The first check also sets up Rattle's library, so it takes a few minutes."
-
-  # A library's tests come first. They are built from the same source, so its errors show only once.
-  if grep -rqs --include=BUILD.bazel '^rattle_test(' "$folder"; then
-    if ! quietly bazel build "${options[@]}" --build_tests_only "//$folder/..."; then
-      echo
-      echo "${red}$name doesn't build yet.${plain} Read the first error above, or try: ./rattlings hint $name"
-      return 1
-    fi
-    if ! quietly bazel test "${options[@]}" --build_tests_only --test_output=all --test_summary=none "//$folder/..."; then
-      echo
-      echo "${red}$name is proved, but a test fails.${plain} Try: ./rattlings hint $name"
-      return 1
-    fi
-  fi
 
   if ! quietly bazel build "${options[@]}" "//$folder/..."; then
     echo
@@ -156,6 +142,16 @@ check() {
     return 1
   fi
   echo "The build passed, so Rattle has proved $name."
+
+  # The build has proved the tests too. Now they run.
+  if grep -rqs --include=BUILD.bazel '^rattle_test(' "$folder"; then
+    echo "${bold}Running its tests${plain}"
+    if ! quietly bazel test "${options[@]}" --test_output=all --test_summary=none "//$folder/..."; then
+      echo
+      echo "${red}$name is proved, but a test fails.${plain} Try: ./rattlings hint $name"
+      return 1
+    fi
+  fi
 
   # A program gets the arguments of the exercise's arguments.txt, one to a line, and reads its input.txt.
   for program in $(binaries "$folder"); do

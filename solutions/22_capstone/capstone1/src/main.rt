@@ -5,7 +5,6 @@ use std::marker::Model;
 
 /// A budget: how much was spent so far, and the most that may be spent.
 #[derive(Drop)]
-#[total]
 struct Budget {
     spent: u8,
     limit: u8,
