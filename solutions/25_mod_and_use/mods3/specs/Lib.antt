@@ -1,0 +1,12 @@
+-- The words that this crate's contracts use, in whichever module a contract is.
+
+from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌+◌, ◌∷◌
+
+-- What a visitor of that age pays: 4 below the age of 12, and 8 from then on.
+abbrev pub price : ℕ → ℕ
+price age = cond (ltb age 12) 4 8
+
+-- What a group pays, given the list of its visitors' ages.
+abbrev pub total : List ℕ → ℕ
+total [] = 0
+total (age ∷ rest) = price age + total rest

@@ -1,0 +1,39 @@
+// `adult` is `pub` now, so `main` can name it from outside the module, as `tickets::adult()`.
+// `half` is still private. Only code inside `tickets` can call it, so the module's author can
+// change it or drop it without a look at the rest of the crate.
+//
+// The whole program is one crate, which one build proves. `main` is proved from the contracts
+// of `adult` and `child`, as it would be if they stood beside it.
+
+mod tickets {
+    /// What an adult pays.
+    #[total]
+    pub fn adult() -> u8
+        ensures { result ≡ 8 }
+    {
+        8
+    }
+
+    /// What a child pays: half of what an adult pays.
+    #[total]
+    pub fn child() -> u8
+        ensures { result ≡ 4 }
+    {
+        half(adult())
+    }
+
+    /// Half of a price. Only this module needs it, so it stays private.
+    #[total]
+    fn half(price: u8) -> u8
+        ensures { result ≡ price / 2 }
+    {
+        price / 2
+    }
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 20 }
+{
+    tickets::adult() + tickets::adult() + tickets::child()
+}

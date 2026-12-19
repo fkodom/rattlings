@@ -1,0 +1,26 @@
+-- The invariants of this crate's loops, whichever module a loop is in. The comments in `loops1`
+-- show how to read this file.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+-- TODO: This file still calls the function `total_of`, as it did before the function moved
+-- into the module `tickets`. Once the clauses in `src/tickets.rt` are mended, the build has
+-- two errors for that. The first says that there is no `total_of-given`. The second says that
+-- `tickets-total_of` has goals that its tactic doesn't prove. No record here has that name,
+-- so its loop has no invariant yet, and the goals `overflow_add-sum` and `returns` need one.
+-- That error also shows the names that the build looks for.
+--
+-- Give the function its new name in each place: in the next line, twice in the line that
+-- starts with `abbrev`, and at the start of the line after that. The names `total` and
+-- `loop-age` are right as they are. The error ends with an answer to paste for a goal. Leave
+-- that out: the goals prove by themselves once the loop has its invariant.
+from Rattle.mods3.crate.given use total_of-given
+from Rattle.mods3.specs use total
+from RattleGenerated.Prelude use ◌+◌, ◌≡◌
+
+-- `sum`, plus what the visitors who are still to come pay, is what the whole group pays.
+abbrev pub total_of {𝓁} : total_of-given {𝓁, _}
+total_of = record {
+  loop-age = λ now. now.sum + total now.age-iterator ≡ total now.ages.now;
+}

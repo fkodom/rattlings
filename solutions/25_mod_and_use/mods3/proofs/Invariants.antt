@@ -1,0 +1,15 @@
+-- The invariants of this crate's loops, whichever module a loop is in. The comments in `loops1`
+-- show how to read this file.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.mods3.crate.given use tickets-total_of-given
+from Rattle.mods3.specs use total
+from RattleGenerated.Prelude use ◌+◌, ◌≡◌
+
+-- `sum`, plus what the visitors who are still to come pay, is what the whole group pays.
+abbrev pub tickets-total_of {𝓁} : tickets-total_of-given {𝓁, _}
+tickets-total_of = record {
+  loop-age = λ now. now.sum + total now.age-iterator ≡ total now.ages.now;
+}

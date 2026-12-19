@@ -1,0 +1,31 @@
+// A crate has one `specs/` and one `proofs/` for all its modules, and AnTT knows an item of a
+// module by its path from the crate's root, with `-` where code has `::`. So the constant
+// `tickets::ADULT` is `types.tickets-ADULT` in a clause, also in a clause inside `tickets`.
+// And the function `tickets::total_of` is `tickets-total_of` to the build and in
+// `proofs/Invariants.antt`.
+
+pub mod tickets;
+
+/// What two adults and two children pay.
+#[total]
+pub fn family() -> u32
+    ensures { result ≡ 24 }
+{
+    tickets::total_of(&[40, 38, 9, 6])
+}
+
+#[test]
+fn a_family_of_four_pays_24() {
+    assert_eq!(family(), 24);
+}
+
+#[test]
+fn nobody_pays_nothing() {
+    assert_eq!(tickets::total_of(&[]), 0);
+}
+
+#[test]
+fn a_visitor_of_twelve_pays_as_an_adult() {
+    assert_eq!(tickets::price_of(11), tickets::CHILD);
+    assert_eq!(tickets::price_of(12), tickets::ADULT);
+}

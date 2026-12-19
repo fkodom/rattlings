@@ -96,3 +96,6 @@ quizzes/quiz3
 24_hash_maps/hash_maps1
 24_hash_maps/hash_maps2
 24_hash_maps/hash_maps3
+25_mod_and_use/mods1
+25_mod_and_use/mods2
+25_mod_and_use/mods3

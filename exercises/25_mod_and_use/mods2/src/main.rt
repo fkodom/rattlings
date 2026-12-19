@@ -1,0 +1,55 @@
+// A module can have a file of its own. The line `mod tickets;` below ends in `;` where the
+// last exercise had braces. It says that the items of `tickets` are in `src/tickets.rt`: the
+// file beside this one that has the module's name.
+//
+// A module can also hold other modules, and `tickets` holds one, `evening`. So a crate is a
+// tree of modules. This file is its root, which a path calls `crate`, and every item has a
+// path from there, such as `crate::tickets::evening::family`.
+//
+// A name is looked up in the module where it's written. The modules around that one and inside
+// it don't count. To name an item of another module, code writes a path, whose first word says
+// where to start:
+//
+//     crate::prices::adult    `crate` is the crate's root, so this means the same anywhere
+//     super::family           `super` is the parent: the module that holds this one
+//     self::family            `self` is this module itself
+//     tickets::family         any other first word is looked up in this module, as a name is
+//
+// A `use` line brings a name into the module that it stands in, so that the code there can
+// leave the path out. After `use crate::prices::adult;`, plain `adult()` will do. Braces take
+// several items of one module, as in `use crate::prices::{adult, child};`. A module's name can
+// be brought in too: the `use` line below lets `main` write `evening::two_families()`. Such a
+// line serves its own module only, and not the modules inside that one.
+//
+// Nothing in this file has to change. `src/tickets.rt` calls functions of other modules by
+// names that mean nothing where they stand. So the build fails, and its first error is
+// "nothing named `adult` is in scope". Both places to edit are in that file.
+
+mod prices {
+    /// What an adult pays.
+    #[total]
+    pub fn adult() -> u8
+        ensures { result ≡ 8 }
+    {
+        8
+    }
+
+    /// What a child pays.
+    #[total]
+    pub fn child() -> u8
+        ensures { result ≡ 4 }
+    {
+        4
+    }
+}
+
+mod tickets;
+
+use tickets::evening;
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 56 }
+{
+    tickets::family() + evening::two_families()
+}

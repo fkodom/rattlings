@@ -1,0 +1,43 @@
+// This file is the module `tickets`, because `src/main.rt` says `mod tickets;`. The comment at
+// the top of that file is this exercise's header.
+
+use crate::prices::{adult, child};
+
+/// What two adults and a child pay by day.
+#[total]
+pub fn family() -> u8
+    ensures { result ≡ 20 }
+{
+    adult() + adult() + child()
+}
+
+/// A price with 2 taken off. It isn't `pub`, and `evening` may call it all the same: a
+/// module's private items are open to the modules inside it.
+#[total]
+fn reduced(price: u8) -> u8
+    requires { 2 ≤ price }
+    ensures { result ≡ price - 2 }
+{
+    price - 2
+}
+
+/// The tickets that are sold after six. A module is an item of its parent, so it's private
+/// too unless it is `pub`. Without that word, `main` couldn't name `evening`.
+pub mod evening {
+    /// What two adults and a child pay in the evening: 2 less than by day.
+    #[total]
+    pub fn family() -> u8
+        ensures { result ≡ 18 }
+    {
+        super::reduced(super::family())
+    }
+
+    /// What two such families pay in the evening. `self::` makes plain that this is the
+    /// `family` of this module, and not its parent's. A bare `family()` would mean the same.
+    #[total]
+    pub fn two_families() -> u8
+        ensures { result ≡ 36 }
+    {
+        self::family() + self::family()
+    }
+}

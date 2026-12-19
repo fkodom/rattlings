@@ -1,0 +1,61 @@
+// A module is a group of items under one name. `mod tickets { .. }` below makes the module
+// `tickets`, and the three functions between its braces are its items. A struct, an enum or a
+// constant can be an item of a module too.
+//
+// Code outside the module names an item by a path: the module's name, then `::`, then the
+// item's name, as in `tickets::child()`. Code inside the module says just the name, as where
+// `child` calls `half`.
+//
+// A module is also a wall. Its items are private, which means that only code inside the module
+// can name them. `pub` in front of an item lets code outside name it too. So a module's author
+// chooses what the rest of the crate may lean on, and stays free to change everything else,
+// such as `half` below. (Earlier exercises said that `pub` lets code outside the file use an
+// item. That was this rule: a file is a module too, as the next exercise shows.)
+//
+// Chapter 18 cut a program into crates. Each crate had a `BUILD.bazel` and a `proofs/` of its
+// own, and Rattle built and proved it apart from the other. That chapter used the word
+// "module" loosely, for a type that keeps its inside to itself. From here on, the word means a
+// group of items under one name, such as `mod` makes. A module is a smaller cut, inside one
+// crate. This program is still one crate, with one `BUILD.bazel` and one `proofs/`, and one
+// build proves all of it. What chapter 18 showed of contracts holds here as it does between
+// any two functions: `main` is proved from the contracts of `adult` and `child`, and never
+// sees their bodies.
+//
+// `main` sells two tickets to adults and one to a child. But `adult` is private, so the build
+// fails. Its error, "`adult` is private", points at each call in `main`. The line to change is
+// where the function is defined.
+
+mod tickets {
+    // TODO: `main` calls this function from outside the module. Write `pub` in front of its
+    // `fn`, so that code out there can name it. Leave `main` as it is.
+    /// What an adult pays.
+    #[total]
+    fn adult() -> u8
+        ensures { result ≡ 8 }
+    {
+        8
+    }
+
+    /// What a child pays: half of what an adult pays.
+    #[total]
+    pub fn child() -> u8
+        ensures { result ≡ 4 }
+    {
+        half(adult())
+    }
+
+    /// Half of a price. Only this module needs it, so it stays private.
+    #[total]
+    fn half(price: u8) -> u8
+        ensures { result ≡ price / 2 }
+    {
+        price / 2
+    }
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 20 }
+{
+    tickets::adult() + tickets::adult() + tickets::child()
+}

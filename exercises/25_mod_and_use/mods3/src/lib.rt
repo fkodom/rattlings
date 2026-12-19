@@ -1,0 +1,64 @@
+// Rattle's `mod`, `use` and `::` are for Rattle's code. Clauses, specs and proofs are written
+// in AnTT, which has modules and `use` lines of its own: `proofs/Invariants.antt` has the line
+// `from Rattle.mods3.specs use total`. But those know nothing of the modules in your code. So
+// how does a clause, a spec or a proof name what lives in one of your modules?
+//
+// First, a crate has one `specs/` and one `proofs/`, however many modules its code has. A
+// clause in any module writes `specs.name` for a word of `specs/Lib.antt`, as `total_of` does
+// in `src/tickets.rt`. `proofs/Invariants.antt` has the invariants of every module's loops.
+// And an answer to a goal may stand in `proofs/Lib.antt` or in any file that it names with
+// `pub mod`, as `proofs3` named `Sums`: the build finds an answer by its name, so the files of
+// `proofs/` needn't follow the code's modules.
+//
+// Second, AnTT knows an item by its path from the crate's root, with `-` where code has `::`:
+//
+//     in code               in AnTT
+//     tickets::ADULT        types.tickets-ADULT    a constant, in a clause
+//     tickets::total_of     tickets-total_of       a function, in `proofs/` and in errors
+//
+// That path always starts at the root. The code's `use` and `super::` don't shorten it, so a
+// clause inside `tickets` writes `types.tickets-ADULT` too, where the code beside it says
+// `ADULT`. (An enum's variants are the exception. They keep their bare names in every
+// module, so a variant `tickets::Visitor::Child` would still be `types.Child`.)
+//
+// A function's name is where other names start. The record that gives `tickets::total_of` its
+// loop's invariant is called `tickets-total_of`, and that record's type is
+// `tickets-total_of-given`. An error about the function says that `tickets-total_of` has
+// goals, and an answer to its goal `returns` would be called `tickets-total_of-returns`.
+//
+// This crate was a single file until today. Then its author moved the prices and the two
+// functions that use them into a module, `tickets`, and mended the code: `family` below calls
+// `tickets::total_of`. But two places still have the names from before the move: the clauses
+// of `price_of`, and `proofs/Invariants.antt`.
+//
+// The build stops at the clauses first. Its error says that the module `Rattle.mods3.types`
+// has no `CHILD`, and that module is what a clause calls `types`. Once the clauses are mended,
+// the build gets as far as `proofs/Invariants.antt`, and the TODO there says what it prints.
+//
+// Nothing in this file has to change. Start in `src/tickets.rt`.
+
+pub mod tickets;
+
+/// What two adults and two children pay.
+#[total]
+pub fn family() -> u32
+    ensures { result ≡ 24 }
+{
+    tickets::total_of(&[40, 38, 9, 6])
+}
+
+#[test]
+fn a_family_of_four_pays_24() {
+    assert_eq!(family(), 24);
+}
+
+#[test]
+fn nobody_pays_nothing() {
+    assert_eq!(tickets::total_of(&[]), 0);
+}
+
+#[test]
+fn a_visitor_of_twelve_pays_as_an_adult() {
+    assert_eq!(tickets::price_of(11), tickets::CHILD);
+    assert_eq!(tickets::price_of(12), tickets::ADULT);
+}

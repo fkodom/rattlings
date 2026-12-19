@@ -1,0 +1,33 @@
+// `mod tickets;` puts the items of `tickets` in `src/tickets.rt`. A name is looked up in the
+// module where it's written, so that file brings in two names of `prices` with a `use` line,
+// by a path from the crate's root. Its module `evening` reaches the parent's functions with
+// `super::`, and this file brings in the name `evening` for `main`.
+
+mod prices {
+    /// What an adult pays.
+    #[total]
+    pub fn adult() -> u8
+        ensures { result ≡ 8 }
+    {
+        8
+    }
+
+    /// What a child pays.
+    #[total]
+    pub fn child() -> u8
+        ensures { result ≡ 4 }
+    {
+        4
+    }
+}
+
+mod tickets;
+
+use tickets::evening;
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 56 }
+{
+    tickets::family() + evening::two_families()
+}
