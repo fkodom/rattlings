@@ -1,0 +1,39 @@
+// To a clause, a `HashMap` is the list of its entries, in an order that no contract promises.
+// So `restock`'s clauses say what the map has for a key, by `lookup`, and nothing of where an
+// entry is: `this` speaks of the item itself, and `others` of every other item.
+//
+// With `auto` alone, the build doesn't get from a fact like `others` to what `get` finds, in
+// `main`. So this exercise's `proofs/Lib.antt` asks for `with_maps` instead, the library's
+// rule set for code that uses hash maps.
+
+use std::collections::HashMap;
+
+ghost { from Rattle.std.specs.Collections.Hashed use lookup };
+
+/// Puts `count` of an item on a shop's shelf, in place of whatever the shelf had of that item.
+/// `stock` has, for each item's number, how many of it are on the shelf.
+#[total]
+fn restock(stock: &mut HashMap<u32, u8>, item: u32, count: u8)
+    ensures this { lookup stock.new (eqb item) ≡ Some count }
+    ensures others {
+        (other : ℕ) → other ≢ item → lookup stock.new (eqb other) ≡ lookup stock.old (eqb other)
+    }
+{
+    stock.insert(item, count);
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 5 }
+{
+    let mut stock = HashMap::new();
+    // By the clause `this`, the shelf now has 5 of item 3.
+    restock(&mut stock, 3, 5);
+    // By the clause `others`, it still has them after this call, which is about item 8.
+    restock(&mut stock, 8, 2);
+
+    match stock.get(&3) {
+        Some(&count) => count,
+        None => 0,
+    }
+}

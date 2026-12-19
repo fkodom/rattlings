@@ -1,0 +1,22 @@
+// A `BTreeMap` keeps its entries sorted by their keys, and its contracts say so: to a clause,
+// it is the list of its entries in the order of their keys, with the lowest key first. So the
+// build proves that the first key is 3, the lowest ticket, whatever the order of the
+// `insert`s. A `HashMap`'s contracts promise no order, so there the first key could be any of
+// the three.
+
+use std::collections::BTreeMap;
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 3 }
+{
+    let mut waiting: BTreeMap<u8, u8> = BTreeMap::new();
+    waiting.insert(7, 2);
+    waiting.insert(3, 4);
+    waiting.insert(5, 1);
+
+    match waiting.keys().next() {
+        Some(&ticket) => ticket,
+        None => 0,
+    }
+}

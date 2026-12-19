@@ -93,3 +93,6 @@ quizzes/quiz3
 23_strings/strings2
 23_strings/strings3
 23_strings/strings4
+24_hash_maps/hash_maps1
+24_hash_maps/hash_maps2
+24_hash_maps/hash_maps3

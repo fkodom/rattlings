@@ -1,0 +1,68 @@
+// To a clause, a `Vec` is the list of its values, and the contract of `push` says where the
+// new value goes: `self.new ≡ self.old ++ [ value ]` puts it at the end.
+//
+// To a clause, a `HashMap` is a list too: the list of its entries, where an entry is a pair
+// `(key, value)`. But no contract says where in that list an entry is. A hash map works out a
+// number from each key, the key's hash, and that number decides where the entry goes. And
+// when a key comes or goes, the other entries may move. So a clause about a map doesn't speak
+// of positions. It asks what the map has for a key:
+//
+//     lookup map (eqb key)
+//
+// That is `Some value` if `map` has `value` for `key`, and `None` if it doesn't have the key.
+// `lookup` takes a map and a test, and gives the value of the entry whose key passes the test.
+// `eqb a b` tests whether two numbers are equal, as `ltb a b` tests whether `a` is less. With
+// only its first number, as in `eqb key`, it is the test "is equal to `key`". The line below
+// that starts with `ghost` brings `lookup` in from the library, as `slices2` brought in
+// `get_elem?`.
+//
+// `restock` has two clauses. The one named `others` is right: for any number `other` that
+// isn't `item`, the new map has what the old map had. (`≢` means "is not equal to".) The one
+// named `this` was written as if the map were a `Vec`. It says that the new entry comes at the
+// end of the list. Nothing promises that, so the build can't prove it, and fails with the goal
+// `returns-clause-this`. The clause isn't even true: for an item that the map already has,
+// `insert` only replaces the value, and the list gets no longer.
+//
+// Above the goal, the fact named `insert` is what `insert` ensures. It's long, and you needn't
+// read it all. See only that it speaks of `specs.hashed.lookup`, which is the `lookup` from
+// above, and nowhere of `++` or of a position.
+//
+// With `auto` alone, the build doesn't get from a fact like `others` to what `get` finds, in
+// `main`. So this exercise's `proofs/Lib.antt` asks for `with_maps` instead, the library's
+// rule set for code that uses hash maps.
+
+use std::collections::HashMap;
+
+ghost { from Rattle.std.specs.Collections.Hashed use lookup };
+
+// TODO: Rewrite the clause `this`, so that it says what the new map has for `item`. Use
+// `lookup`, as the clause `others` does. Leave that clause and both bodies as they are. The
+// build's error ends with a proof to paste. That is for a goal which is true, and this one is
+// false, so it's the clause that has to change.
+/// Puts `count` of an item on a shop's shelf, in place of whatever the shelf had of that item.
+/// `stock` has, for each item's number, how many of it are on the shelf.
+#[total]
+fn restock(stock: &mut HashMap<u32, u8>, item: u32, count: u8)
+    ensures this { stock.new ≡ stock.old ++ [ (item, count) ] }
+    ensures others {
+        (other : ℕ) → other ≢ item → lookup stock.new (eqb other) ≡ lookup stock.old (eqb other)
+    }
+{
+    stock.insert(item, count);
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 5 }
+{
+    let mut stock = HashMap::new();
+    // By the clause `this`, the shelf now has 5 of item 3.
+    restock(&mut stock, 3, 5);
+    // By the clause `others`, it still has them after this call, which is about item 8.
+    restock(&mut stock, 8, 2);
+
+    match stock.get(&3) {
+        Some(&count) => count,
+        None => 0,
+    }
+}

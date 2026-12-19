@@ -1,0 +1,31 @@
+// `get` gives an `Option<&u8>`: `None` for a key that the map doesn't have, and `Some` of a
+// reference to the value for one that it has. The `match` takes that apart, and the `&` in
+// `Some(&count)` takes the number out of its reference.
+//
+// The build knows what the map holds from the contracts of `new`, `insert`, `contains_key`
+// and `get`. So it proves that the program exits with 3, the goals of player 10: not with 2,
+// which the last `insert` replaced, and not by the `return`, since no key is 4.
+
+use std::collections::HashMap;
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 3 }
+{
+    let mut goals: HashMap<u32, u8> = HashMap::new();
+    goals.insert(10, 2);
+    goals.insert(7, 1);
+    // Player 10 scores once more. This 3 takes the place of the 2.
+    goals.insert(10, 3);
+
+    // Nobody has stored anything for player 4. The build proves that too, so it knows that
+    // this `return` never runs. If it could run, the claim would be false.
+    if goals.contains_key(&4) {
+        return 0;
+    }
+
+    match goals.get(&10) {
+        Some(&count) => count,
+        None => 0,
+    }
+}

@@ -1,0 +1,43 @@
+// A map can also hand out all of its keys. `map.keys()` gives them one after another, in the
+// order of the map's entries, and `next()` takes the first of them. An empty map has no first
+// key, so `next()` gives an `Option`: `None`, or `Some` of a reference to the key.
+//
+// This program is for a shop where each customer takes a ticket with a number, and waits. Its
+// map has a key for each ticket whose owner still waits, and the value is how many things
+// that customer wants. The lowest number is served next, and `main` claims to exit with that
+// number. It takes the map's first key for it.
+//
+// But a `HashMap`'s first key can be any of its keys. The last exercise said why: to a clause,
+// the map is the list of its entries, and no contract says what their order is. So the build
+// can't prove the claim, and fails with the goal `returns`. Above the goal, the fact named
+// `keys` says that the keys come in the order of `specs.hashed.entries`, the map's entries,
+// and no fact says more of that order. The build is right not to guess: run without its
+// claim, this program exited with 7 when the exercise was written.
+//
+// The library has a second kind of map for this. A `BTreeMap` keeps its entries sorted by
+// their keys, and its contracts say so: to a clause, a `BTreeMap` is the list of its entries
+// in the order of their keys, with the lowest key first. It's used as a `HashMap` is, with
+// `new`, `insert`, `get`, `contains_key` and `keys`. Its price is speed, since it finds a key
+// by comparing it with other keys, where a `HashMap` works out from the key where to look.
+
+// TODO: Bring in `BTreeMap` in place of `HashMap`. It's in `std::collections` too, so only the
+// last word of the `use` line changes.
+use std::collections::HashMap;
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 3 }
+{
+    // TODO: Make this map a `BTreeMap`, and leave the claim and the rest of `main` as they are.
+    // The build's error ends with a proof to paste, but no proof can close its goal: the facts
+    // above the goal don't say which key comes first.
+    let mut waiting: HashMap<u8, u8> = HashMap::new();
+    waiting.insert(7, 2);
+    waiting.insert(3, 4);
+    waiting.insert(5, 1);
+
+    match waiting.keys().next() {
+        Some(&ticket) => ticket,
+        None => 0,
+    }
+}

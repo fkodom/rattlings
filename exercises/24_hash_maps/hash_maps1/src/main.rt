@@ -1,0 +1,47 @@
+// A `Vec` finds a value by its position: 0, 1, 2 and so on. A `HashMap` finds a value by its
+// key, and the keys of a map can be any numbers at all. `HashMap<u32, u8>` is the type of a map
+// whose keys are `u32`s and whose values are `u8`s. The map below has a team's goals: a key is
+// a player's shirt number, and its value is how often that player has scored.
+//
+//     HashMap::new()            makes an empty map
+//     map.insert(key, value)    stores a value under a key, in place of any value that the
+//                               key had before, since a key has one value
+//     map.contains_key(&key)    says whether the map has the key
+//     map.get(&key)             looks up the key's value
+//
+// The last two only read the key, so they borrow it: `&10` lends them the number 10. The `use`
+// line below brings the name `HashMap` in from the standard library.
+//
+// A map needn't have the key that it's asked for. So `get` gives an `Option`: `None` if the
+// key isn't there, and `Some` if it is. What the `Some` holds is a reference to the value, and
+// not the value itself, which stays in the map. So here `get` gives an `Option<&u8>`. In a
+// pattern, a `&` takes a number out of its reference, as it did in `for &x in items`. So the
+// arm `Some(&count) => ..` gives the name `count` to the number.
+//
+// The build learns what a map holds as it learns what a `Vec` holds: from the contracts of
+// the methods that were called on it. So it can prove what this `main` claims, that the
+// program exits with the goals of player 10. But first `main` has to give back a number. As
+// handed out, it gives back what `get` gave it, and the build refuses that.
+
+use std::collections::HashMap;
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 3 }
+{
+    let mut goals: HashMap<u32, u8> = HashMap::new();
+    goals.insert(10, 2);
+    goals.insert(7, 1);
+    // Player 10 scores once more. This 3 takes the place of the 2.
+    goals.insert(10, 3);
+
+    // Nobody has stored anything for player 4. The build proves that too, so it knows that
+    // this `return` never runs. If it could run, the claim would be false.
+    if goals.contains_key(&4) {
+        return 0;
+    }
+
+    // TODO: `main` gives back a `u8`, and `get` gives an `Option<&u8>`. Take the option apart
+    // with a `match`: give back the number of a `Some`, and 0 for a `None`.
+    goals.get(&10)
+}
