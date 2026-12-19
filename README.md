@@ -6,7 +6,7 @@ Rattlings is a community project, and not an official part of Rattle.
 
 <!-- Remove this notice once tools/check-all.sh passes for every exercise. -->
 > [!CAUTION]
-> **Rattlings is still under development, and none of it is verified yet.** All 87 exercises and their solutions are drafts that the Rattle compiler hasn't checked. Expect some that don't build, or that can't be solved as written. We'll remove this notice once every lesson has been checked. Until then, please [open an issue](https://github.com/fkodom/rattlings/issues) for anything that looks wrong.
+> **Rattlings is still under development, and none of it is verified yet.** All 87 exercises and their solutions are drafts. Their code compiles, but Rattle hasn't checked a single one of their proofs, and the proofs are the point. Expect some exercises that don't build, or that can't be solved as written. We'll remove this notice once every lesson has been checked. Until then, please [open an issue](https://github.com/fkodom/rattlings/issues) for anything that looks wrong.
 
 > [!WARNING]
 > **Rattle is a research preview** from Anthropic. It isn't maintained or security audited, Rattle and AnTT both have known soundness holes, and it shouldn't be used in production or to verify untrusted code. See Rattle's [security considerations](https://github.com/anthropics/rattle#security-considerations).
@@ -93,7 +93,7 @@ This proves a small program that copies its input to its output, and then runs i
 ## The course
 
 <!-- Remove this line with the notice at the top. -->
-🚧 Every chapter below is written, but **the Rattle compiler hasn't checked any of them yet**, as the notice at the top says. Each was modeled on Rattle's own checked examples, and we still expect a good share to need fixes.
+🚧 Every chapter below is written, but **none of their proofs has been checked yet**, as the notice at the top says. Every solution compiles, and behaves as intended when it is built without proofs. Each was modeled on Rattle's own checked examples, and we still expect a good share to need fixes once their proofs are checked.
 
 The course has three parts and 87 exercises. Every exercise is plain Rattle and passes only once its build has proved it, so verification is part of the course from the first program on. If you know Rust, [you can skip about a third of them](#already-know-rust).
 

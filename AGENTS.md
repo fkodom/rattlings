@@ -59,16 +59,20 @@ These come from reading Rattle's files at commit `3237c14`. None has been run ye
 - **Prechecked proofs**: `--define checked=record` packs the proof results of the logic and the library into `build/checked/*.tar`, and `--define checked=take` copies them from there in place of checking again. They are trusted, and their keys hash the compiler and every input. See `bazel/checked.bzl`.
 - **Memory**: `bazel/proofs.bzl` measures about 4.4 GB for the theorem of a 3,000-line crate. What a small exercise takes isn't known yet.
 
-## Status on 2026-12-18
+## Status on 2026-12-19
 
-All 23 chapters are written, and **the compiler has checked none of them**. It is being built in the maintainer's sandbox, by a copy of `bootstrap.sh` that keeps each finished stage.
+All 23 chapters are written, and **no proof of theirs has been checked**. The compiler is being built in the maintainer's sandbox, by a copy of `bootstrap.sh` that keeps each finished stage. Its stage 2, which is the whole compiler before it has optimized itself, was used for the second and third checks below.
 
 What has been checked:
 
 - **Bazel's analysis** of every target under `exercises/` and `solutions/` (`bazel build --nobuild`), so the build files load.
+- **The compiler's front end**, by the steps `interface` and `mir` of the stage-2 compiler, with each library's tests kept: all 90 crates of the solutions parse, type-check and pass the borrow checker. Of the exercises, 30 fail there, each with the error that it is meant to teach (chapters 00 to 04, and `structs1`, `structs2`, `enums1`, `enums2`, `ownership1`, `ownership2`, `ownership3`, `ownership5`, `errors1`, `generics1`, `generics2` and `traits1`). The other 57 pass it, so they can only fail by a proof or a test.
+- **Behavior without proofs**, by linking each solution with that compiler's `--unproved` and running it: the 29 programs whose `main` claims an exit status exit with it, the other programs print what they should, and all 42 libraries pass their tests through Rattle's own test harness. The exercises `tests1` and `tests3` fail their tests as they are meant to. An unproved build guarantees nothing, so this says only that the code does what its contracts claim on the inputs that were run.
 - **AnTT alone**, by `tools/check-specs.sh`: the specs and lemmas of every solution that has any pass, except `programs2` and `programs3`, which import std's specs and so can't be checked that way. The exercises `specs2`, `specs4` and `proofs3` fail there, as they are meant to.
 
-What hasn't: all Rattle code, every contract, every `proofs/Invariants.antt` and every answer to a goal, `./rattlings` and `tools/check-all.sh`. The names of goals and of a loop's variables in `proofs/` were derived from Rattle's rules for them, and not read from a build. Some authors also restated the goals that they expected as AnTT lemmas and proved those. That is evidence, and no check.
+What hasn't: every contract's clauses, every `proofs/Invariants.antt` and every answer to a goal, and so whether any exercise or solution is proved. Nor have `./rattlings` and `tools/check-all.sh` been run on a build. The names of goals and of a loop's variables in `proofs/` were derived from Rattle's rules for them, and not read from a build. Some authors also restated the goals that they expected as AnTT lemmas and proved those. That is evidence, and no check.
+
+The two checks with the stage-2 compiler were run by scripts outside this repository, since they read the library's interfaces and objects from a folder of the bootstrap. With a finished compiler, `bazel build --output_groups=code @rattle//library/...` should give the same files, and then they could become a tool here.
 
 Where the authors were least sure of the solution: `capstone1` (low), and `contracts4`, `enums3`, `vecs1`, `slices2`, `loops2`, `loops3`, `proofs2`, `proofs3`, `proofs4`, `errors2`, `models2`, `traits2`, `modules1` to `modules3`, `programs1`, `speed1` to `speed3` and `claims2` to `claims4` (medium).
 
