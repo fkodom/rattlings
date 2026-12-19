@@ -19,6 +19,8 @@ Rattlings teaches Rattle through small exercises, the way [Rustlings](https://gi
 
 You don't need to know Rust. Rattle's syntax is close to Rust's, so the exercises point out where the two are alike for those who do.
 
+**To start right away**, follow [Start Rattlings on Agent 37](docs/AGENT37.md): it takes you to your first exercise in about ten minutes, with only a browser.
+
 ### Already know Rust?
 
 Then 30 of the 121 exercises have nothing new for you, since what they teach works in Rattle as it does in Rust. You can skip these:
@@ -48,9 +50,9 @@ Do all the others, starting with chapter 00, even where a chapter's name looks f
 
 ## Setup
 
-Rattle only supports **x86-64 Linux**. If your machine is something else, or you'd rather keep the course apart from your own files, do the same setup [in a sandbox](docs/SANDBOX.md): a machine in the cloud or a container, which is ready in a few minutes.
+**The quickest start, on any computer:** [Start Rattlings on Agent 37](docs/AGENT37.md) takes you from a new account to your first exercise in about ten minutes, on a Linux machine in the cloud that costs about 1.5 cents an hour while you use it. All you need on your own computer is a browser.
 
-On x86-64 Linux, once you have [the few tools that it needs](#what-you-need), these six lines set everything up:
+Rattle itself only supports **x86-64 Linux**. [docs/SANDBOX.md](docs/SANDBOX.md) has two other sandboxes, Codespaces and Docker. On an x86-64 Linux machine of your own, once you have [the few tools that it needs](#what-you-need), these six lines set everything up:
 
 ```sh
 git clone https://github.com/fkodom/rattlings.git

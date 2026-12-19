@@ -6,7 +6,7 @@ This page has three of them. All run the same [setup](../README.md#setup) as the
 
 | Sandbox | What it is | You need | To the first exercise |
 |---|---|---|---|
-| [Agent 37](#agent-37) | A Linux machine in the cloud that is yours until you delete it, with a terminal in the browser and, if you like, an AI agent beside you | An Agent 37 account, which bills by the hour | About 5 minutes |
+| [Agent 37](#agent-37) | A Linux machine in the cloud that is yours until you delete it, with a terminal in the browser and, if you like, an AI agent beside you | An Agent 37 account, which bills by the hour | About 10 minutes |
 | [GitHub Codespaces](#github-codespaces) | VS Code in the browser, on a machine in the cloud | A GitHub account | About 5 minutes |
 | [Docker](#docker) | A container on your own machine | An x86-64 machine with Docker, and 20 GB of free disk | About 5 minutes |
 
