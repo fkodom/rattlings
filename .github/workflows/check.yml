@@ -1,0 +1,53 @@
+# Proves every solution and runs its tests, and checks that every exercise fails as it is handed out.
+# It starts from an empty machine, so it also tries tools/setup.sh.
+
+name: Check every exercise
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      # The builds take about 12 GB, which is most of what a runner has free.
+      - name: Make room on the disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Install Bazelisk as bazel
+        run: |
+          mkdir -p "$HOME/bin"
+          curl --fail --location --silent --show-error --output "$HOME/bin/bazel" \
+            https://github.com/bazelbuild/bazelisk/releases/download/v1.31.0/bazelisk-linux-amd64
+          chmod +x "$HOME/bin/bazel"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch the compiler
+        run: |
+          echo "RATTLE_HOME=$RUNNER_TEMP/rattle" >> "$GITHUB_ENV"
+          RATTLE_HOME=$RUNNER_TEMP/rattle tools/setup.sh
+
+      - name: Check every exercise
+        run: LOGS="$RUNNER_TEMP/logs" tools/check-all.sh
+
+      - name: Keep what the builds printed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: ${{ runner.temp }}/logs
