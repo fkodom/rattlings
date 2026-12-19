@@ -1,0 +1,47 @@
+-- The lemma that ties the vector code to the spec. It is proved, and nothing in this file has
+-- to change.
+--
+-- A clause sees a vector as the list of its lanes, so the contracts of the three methods that
+-- `all_below_wide` calls speak of lists:
+--
+--   u32x4::splat(limit)         gives `replicate 4 limit`, the list that holds `limit` four
+--                               times.
+--   readings.simd_lt(limits)    gives a mask whose lanes are `zip_with ltb readings limits`.
+--                               `ltb x y` tests whether `x` is less than `y`, and `zip_with`
+--                               makes one list of two, lane by lane: `ltb` of the two lanes 0,
+--                               then `ltb` of the two lanes 1, and so on.
+--   mask.all()                  gives `all` of the mask's lanes: whether each one is `true`.
+--
+-- So the function returns `all (zip_with ltb readings (replicate 4 limit))`, and it ensures
+-- `all_below limit readings`. The lemma says that the two are equal, and not only for 4 lanes:
+-- it holds for any list `lanes` whose length is `count`, compared with `count` limits.
+--
+-- Its proof goes through the lanes one at a time, as `sum-append` went through a list in
+-- `proofs3`. With no lanes, both sides are `true`. With a first lane `x`, both sides are
+-- `ltb x limit && ..`, and the lemma itself, for the lanes that are left, says that what
+-- follows the `&&` is equal too. The case between those two can't come up: it is a list that
+-- has a lane, and whose length is 0. The line that starts with `unfolding` lets the proof
+-- look inside the definitions of `replicate` and `zip_with`.
+--
+-- The words of the proof: `refl` proves that a thing is equal to itself, and `ap f` turns a
+-- proof of `a ≡ b` into one of `f a ≡ f b`. `zero` is 0, and `suc count` is `count + 1`.
+-- `counted` is the fact that the list has that many lanes, and `omega only counted` is the
+-- tactic `omega` of `proofs3`, told to use that fact and no other. `absurd` closes a case,
+-- given a proof that it can't come up, which is what `omega` proves in the middle case.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use List, [], length, ltb, ℕ, ◌&&◌, ◌∷◌, ◌≡◌
+from Rattle.core.specs.Numbers.Simd use all
+from Rattle.simd3.specs use all_below
+from native.List use replicate
+from std.List use zip_with
+from std.Path use ap, refl
+
+pub all_lanes_below : (limit count : ℕ) (lanes : List ℕ)
+    → length lanes ≡ count
+    → all (zip_with ltb lanes (replicate count limit)) ≡ all_below limit lanes
+unfolding replicate zip_with
+all_lanes_below _ _ [] _ = refl
+all_lanes_below _ zero (_ ∷ _) counted = absurd (omega only counted)
+all_lanes_below limit (suc count) (x ∷ rest) counted =
+    ap (λ others. ltb x limit && others) (all_lanes_below limit count rest (omega only counted))

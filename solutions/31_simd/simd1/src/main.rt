@@ -1,0 +1,15 @@
+// A vector holds several numbers side by side, in lanes, and `+` adds two vectors lane by
+// lane, in one step. The build proves `main`'s claim from the contracts of `from_array`, of
+// `+` and of the square brackets: lane 2 of the sum is 3 + 30.
+
+use std::simd::prelude::*;
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 33 }
+{
+    let first_round = u8x4::from_array([1, 2, 3, 4]);
+    let second_round = u8x4::from_array([10, 20, 30, 40]);
+    let totals = first_round + second_round;
+    totals[2]
+}

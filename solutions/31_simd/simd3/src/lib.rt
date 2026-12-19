@@ -1,0 +1,26 @@
+// To a clause, a vector is the list of its lanes, so chapter 20's spec says what this function
+// gives. One comparison asks all four lanes at once, and the build proves that its mask agrees
+// with the spec for every vector and every limit. `proofs/Lanes.antt` has the lemma that
+// brings the two together, lane by lane.
+
+use std::simd::prelude::*;
+
+/// Whether each of the four readings is below the limit.
+#[total]
+pub fn all_below_wide(readings: u32x4, limit: u32) -> bool
+    ensures { result ≡ specs.all_below limit readings }
+{
+    // A vector with the limit in every lane.
+    let limits = u32x4::splat(limit);
+    readings.simd_lt(limits).all()
+}
+
+#[test]
+fn every_reading_is_below() {
+    assert!(all_below_wide(u32x4::from_array([3, 9, 4, 7]), 10));
+}
+
+#[test]
+fn one_reading_is_not() {
+    assert!(!all_below_wide(u32x4::from_array([3, 12, 4, 7]), 10));
+}

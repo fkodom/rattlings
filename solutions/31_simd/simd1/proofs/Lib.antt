@@ -1,0 +1,8 @@
+-- The default tactic's rule set, as in chapter 13. The rule set `auto` has no laws about
+-- vectors, so this chapter adds two parts of Rattle's library to it: `lanes`, a rule set about
+-- vectors, and `get_or-zip_with`, a law that says what one lane of an operator's result holds.
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Numbers.Simd use get_or-zip_with, lanes
+
+pub ruleset default_tactic = (auto, lanes, get_or-zip_with)

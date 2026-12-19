@@ -1,0 +1,41 @@
+// For a `+` on two `u8`s, the build asks for a proof that the sum fits in a `u8`. That is why
+// it refused `200 + 100` in the intro, and chapter 05 was about such goals. A `+` on two
+// vectors is never a goal. Each lane wraps around instead: past 255, a lane of `u8` goes on
+// counting from 0, as `wrapping_add` does for a single number. That is what the processor's
+// instruction does. `-` and `*` wrap as well.
+//
+// The operator's contract says so, one lane at a time. Where the `+` of a single `u8` needs a
+// proof of `x + y < 2 ^ 8`, the `+` of a lane promises the result `(x + y) % 2 ^ 8`: the
+// remainder that is left when the sum is divided by 256. What each operation does in one lane
+// is written down in `$RATTLE_HOME/rattle/library/core/specs/Numbers/Simd.antt`.
+//
+// So the build has nothing to say about a sum that it would refuse of two single numbers, and
+// nothing checks the sum when the program runs either. Such a mistake comes out only where a
+// claim depends on it.
+//
+// This program makes four pixels brighter by 100. `u8x4::splat(100)` is a vector with 100 in
+// every lane. As in `arithmetic4`, 255 is as bright as a pixel gets. The pixel in lane 3
+// starts at 200, so `main` claims that it ends at 255. But 200 + 100 wraps around to 44, which
+// is nearly black. The build fails at the claim, with the goal `returns`, and not at the `+`.
+//
+// Vectors have chapter 05's other way to add too: `a.saturating_add(b)` adds lane by lane, and
+// stops at 255 in each lane of `u8`.
+//
+// Once the build passes, put the `+` back for a moment and claim `result ≡ 44`. The build
+// proves that as well: it knows exactly what a lane holds after it has wrapped. Then undo both
+// changes.
+
+use std::simd::prelude::*;
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 255 }
+{
+    let levels = u8x4::from_array([50, 100, 150, 200]);
+    // TODO: The build has no complaint about this `+`, but lane 3 wraps around. Add with the
+    // method that stops at 255 in each lane. Leave the `ensures` line alone, and `proofs/`
+    // too: the build's error ends with a proof to paste there, but no proof makes 44 equal
+    // to 255.
+    let brighter = levels + u8x4::splat(100);
+    brighter[3]
+}

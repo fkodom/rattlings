@@ -1,0 +1,39 @@
+// A processor adds two numbers with one instruction. Most processors can also work on several
+// numbers at once: one instruction adds four numbers to four others, in the time that a single
+// addition takes. This is called SIMD, for "single instruction, multiple data", and it's how
+// programs get through pictures, sound and long texts quickly.
+//
+// Rattle's type for such a row of numbers is a vector. `Simd<u8, 4>` holds four `u8`s side by
+// side. Each of its places is called a lane, and the type's short name is `u8x4`: four lanes
+// of `u8`. A `Vec` is something else, in spite of its name: a `Vec` can grow, while a vector's
+// number of lanes is fixed by its type. The `use` line below brings in the short names, and
+// everything else that this chapter's code needs for its vectors.
+//
+// `u8x4::from_array([1, 2, 3, 4])` makes a vector from an array of four numbers. An operator
+// between two vectors works in every lane at once: lane 0 of `a + b` is the sum of the two
+// lanes 0, lane 1 is the sum of the two lanes 1, and so on. Square brackets read one lane, and
+// lanes are counted from 0, as an array's positions are.
+//
+// Each of these operations has a contract, so the build can prove what a program does with its
+// vectors, and `main` can claim its exit status as it has since the intro. Where an error
+// prints the facts that it knows, a vector shows as the list of its lanes, with lane 0 first:
+// `1 ∷ (2 ∷ (3 ∷ (4 ∷ [])))` is the first vector below.
+//
+// Four players have played two rounds of a game, and this program is to exit with the total
+// score of the player in lane 2. As handed out, it knows only the first round. It would exit
+// with 3, so its claim doesn't prove, and the build fails with the goal `returns`.
+
+use std::simd::prelude::*;
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 33 }
+{
+    let first_round = u8x4::from_array([1, 2, 3, 4]);
+    // TODO: Make a second vector, for the scores of the second round: 10, 20, 30 and 40. Then
+    // let `totals` be the sum of the two vectors. Leave `first_round` and the `ensures` line
+    // alone. The build's error ends with a proof to paste into `proofs/`, which can't help
+    // here: the goal is false until the code is right.
+    let totals = first_round;
+    totals[2]
+}

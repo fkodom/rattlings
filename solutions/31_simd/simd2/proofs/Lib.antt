@@ -1,0 +1,7 @@
+-- The default tactic's rule set, as in `simd1`: the rule set `auto`, and the library's laws
+-- about vectors.
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Numbers.Simd use get_or-zip_with, lanes
+
+pub ruleset default_tactic = (auto, lanes, get_or-zip_with)

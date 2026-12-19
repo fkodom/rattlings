@@ -115,3 +115,6 @@ quizzes/quiz3
 30_unsafe/unsafe1
 30_unsafe/unsafe2
 30_unsafe/unsafe3
+31_simd/simd1
+31_simd/simd2
+31_simd/simd3

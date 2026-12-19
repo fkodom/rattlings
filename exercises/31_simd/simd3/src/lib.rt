@@ -1,0 +1,60 @@
+// Chapter 20 said what a function should compute in a plain spec, and then made the code fast
+// under the same contract. Vectors are for that second step. Code that uses them is quick,
+// and easy to get subtly wrong, so here a plain spec earns its keep.
+//
+// The spec is chapter 20's, unchanged: `all_below limit items` is `true` if every number of
+// the list `items` is below the limit. It was written for the numbers of a slice. It fits a
+// vector as it is, because a clause sees a vector as the list of its lanes, with lane 0
+// first. So `all_below_wide` below can promise `specs.all_below limit readings` of its
+// `u32x4`, which has four lanes of `u32`. The clause needs no `.now`, since `readings` is the
+// vector itself, and not a reference to one. Among the facts of the build's error,
+// `readings-length` says that this list has a length of 4.
+//
+// Chapter 20's code visited the numbers one after another. A vector asks all four lanes at
+// once:
+//
+//     readings.simd_lt(limits)
+//
+// compares each lane of `readings` with the same lane of `limits`. The "lt" is short for
+// "less than". Four answers don't fit in one `bool`, so the result is a mask: a `bool` for
+// each lane, which is set where the comparison holds. A mask's method `all()` makes one
+// `bool` of them again: it's `true` if every lane is set. (`any()` is `true` if at least one
+// lane is set.)
+//
+// The contracts of these methods say what happens in one lane, where the spec goes through a
+// list. `proofs/Lanes.antt` has a lemma that brings the two together. It's proved already,
+// and you needn't change it. It is about `simd_lt` and `all()`, though, so code that gets to
+// the same answer by other methods would need a lemma of its own.
+//
+// As handed out, the function answers `true` whatever the readings are. That isn't what the
+// spec says, so the build fails with the goal `returns`.
+//
+// Once the build passes, try `simd_le` in place of `simd_lt`: "le" is short for "less than or
+// equal". Neither test would notice, but the build does, since the spec doesn't share the
+// mistake. Then put `simd_lt` back.
+
+use std::simd::prelude::*;
+
+/// Whether each of the four readings is below the limit.
+#[total]
+pub fn all_below_wide(readings: u32x4, limit: u32) -> bool
+    ensures { result ≡ specs.all_below limit readings }
+{
+    // A vector with the limit in every lane.
+    let limits = u32x4::splat(limit);
+    // TODO: Compare `readings` with `limits`, lane by lane, and give back whether the mask is
+    // set in every lane. That takes the place of this `true`. Leave the `ensures` line alone.
+    // The build's error ends with a proof to paste into `proofs/`, which can't help here: the
+    // goal is false as long as the function answers `true` for every vector.
+    true
+}
+
+#[test]
+fn every_reading_is_below() {
+    assert!(all_below_wide(u32x4::from_array([3, 9, 4, 7]), 10));
+}
+
+#[test]
+fn one_reading_is_not() {
+    assert!(!all_below_wide(u32x4::from_array([3, 12, 4, 7]), 10));
+}

@@ -1,0 +1,9 @@
+-- The default tactic's rule set, as in chapter 13. `pub mod Lanes` makes `proofs/Lanes.antt` a
+-- part of this crate's proofs, and the rule set has that file's lemma, which ties what the
+-- vector's methods ensure to the spec.
+
+pub mod Lanes
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.simd3.crate.proofs.Lanes use all_lanes_below
+
+pub ruleset default_tactic = (auto, all_lanes_below)

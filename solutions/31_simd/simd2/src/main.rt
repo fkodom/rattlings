@@ -1,0 +1,14 @@
+// A `+` on two vectors is never a goal: each lane wraps around, and the build has nothing to
+// say about it. With `+`, lane 3 would hold 44, and only `main`'s claim brought that out.
+// `saturating_add` stops at 255 in each lane, as it does for a single `u8`.
+
+use std::simd::prelude::*;
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 255 }
+{
+    let levels = u8x4::from_array([50, 100, 150, 200]);
+    let brighter = levels.saturating_add(u8x4::splat(100));
+    brighter[3]
+}
