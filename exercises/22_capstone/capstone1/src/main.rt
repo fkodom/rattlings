@@ -14,6 +14,9 @@
 // Four pieces are missing, each at a TODO: the type's invariant, the body of `pay` and the
 // contract of `pay_all` in this file, and the loop's invariant in `proofs/Invariants.antt`.
 // That is a good order to work in. `≤` means "at most", and `≡` means "is equal to".
+//
+// As handed out, the build also has an error for `left`, which has no TODO. It needs no
+// change: its goal, `spent ≤ limit`, is the invariant that the first TODO asks for.
 
 use std::marker::Model;
 

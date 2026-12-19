@@ -9,7 +9,9 @@
 
 #[unconfined]
 fn main() {
-    // TODO: The build fails at the next line. Read the error that `./rattlings` shows, and fix it.
+    // TODO: The build fails here. Read the error that `./rattlings` shows, and fix it. The
+    // error points at the second `println!`, where Rattle found something that it didn't
+    // expect. So the mistake is just before that.
     println!("Hello, Rattle!")
     println!("I'm ready to prove things.");
 }

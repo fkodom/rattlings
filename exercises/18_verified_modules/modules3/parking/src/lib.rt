@@ -7,10 +7,12 @@
 // a `Garage` is to every clause. A contract speaks of that number, and never of a field, so
 // the same contracts can stay true of the new inside.
 //
-// The change is half done. `new` and `cars` are ready. But the model still says that the
-// number is the field itself, and `enter` has no body yet. So this crate's own proofs fail,
-// starting with `new`: it makes a garage with 10 places free, which the stale model reads as
-// 10 cars.
+// The change is half done. The bodies of `new` and `cars` are ready, so leave them as they
+// are. But the model still says that the number is the field itself, and `enter` has no body
+// yet. So the build has an error for each of the three methods. Two of them come from the
+// stale model alone: `new` makes a garage with 10 places free, which that model reads as 10
+// cars, and `cars` returns `10 - free` where that model says `free`. Mend the model, and only
+// the error of `enter` is left.
 
 use std::marker::Model;
 

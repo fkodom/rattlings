@@ -45,8 +45,8 @@ fn fine_for(speed: u8) -> Option<u8>
     }
 {
     if speed > LIMIT {
-        // TODO: Once the contract says what the fine is, the build refuses this line. The
-        // fine is always `FINE`.
+        // TODO: Once the contract says what the fine is, the build refuses `fine_for`,
+        // because of this line. The fine is always `FINE`.
         Some(speed - LIMIT)
     } else {
         None

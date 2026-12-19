@@ -24,7 +24,7 @@
 //
 // As in the last exercise, the claim and its proof are settled, and your part is the program.
 // `write_all` below forgets a short write, so the build stops inside `proofs/Lib.antt`, at a
-// step that no longer holds.
+// step that no longer holds. Leave that step as it is, whatever the error advises.
 //
 // `./rattlings` runs the finished program with the file `input.txt` as its input, so it prints
 // that file's two lines.

@@ -7,7 +7,13 @@
 //
 // `#[total]` is a second claim: that `main` never panics, and that it finishes.
 //
-// The first claim is false as the program stands, so the build fails.
+// The first claim is false as the program stands, so the build fails. Its error is long, and
+// one line of it matters now: the one that starts with `goal`. A goal is a fact that Rattle
+// needs a proof of. That line has the goal's name, the line of this file that it's about, and
+// the fact itself.
+//
+// The error ends with a proof to put in `proofs/`. That's for a goal which is true, and which
+// Rattle can't prove by itself. This goal is false, so it's the program that has to change.
 
 #[total]
 fn main() -> u8

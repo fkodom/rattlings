@@ -41,7 +41,8 @@ struct Triangle;
 
 impl Shape for Triangle {
     // TODO: Define `side_count` for a `Triangle`, as the impl for `Polygon` does. It's 3 for
-    // every triangle, so the function can ignore its argument.
+    // every triangle, so the function can ignore its argument. The build's error names a file
+    // `specs/Impls.antt`, which is another place for such a definition. Don't use it here.
 
     fn sides(&self) -> u8 {
         3

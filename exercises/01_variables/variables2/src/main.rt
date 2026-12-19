@@ -4,7 +4,7 @@
 fn main() -> u8
     ensures { result ≡ 7 }
 {
-    // TODO: The next line changes `count`, so allow that here.
+    // TODO: `count += 4;` below changes `count`, so allow that in this `let`.
     let count = 3;
     count += 4;
     count

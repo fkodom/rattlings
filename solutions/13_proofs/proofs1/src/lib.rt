@@ -18,9 +18,11 @@
 // `known.if-x-y.branch`.
 //
 // The message ends with two ways out: the line that asks for the default tactic, and an
-// answer to paste, which is one call of a tactic. Either would do here, since this goal is an
-// easy one. But no tactic finds every proof, and then you have to know what an answer is made
-// of. The one in `proofs/Lib.antt` takes the two ways of the `if` one at a time.
+// answer to paste, which is one call of a tactic. That answer is written for one goal by
+// itself, under the name `smaller_of-returns`, where a record has all the goals of a function.
+// Either would do here, since this goal is an easy one. But no tactic finds every proof, and
+// then you have to know what an answer is made of. The record in `proofs/Lib.antt` takes the two
+// ways of the `if` one at a time.
 
 /// The smaller of two numbers.
 #[total]

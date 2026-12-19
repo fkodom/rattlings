@@ -4,7 +4,8 @@
 // `assert_eq!` fails its test unless its two values are equal.
 
 pub fn larger(a: u8, b: u8) -> u8 {
-    // TODO: This should give back the larger number, but the build says that it gives back nothing.
+    // TODO: This should give back the larger number. But the build finds `()`, which is
+    // nothing, where the header promises a `u8`.
     if a > b { a } else { b };
 }
 

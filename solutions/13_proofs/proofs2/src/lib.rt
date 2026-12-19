@@ -1,6 +1,7 @@
 // The default tactic doesn't know every law. It has a rule set: the list of the laws that it
-// may use. Every exercise so far gave it the library's rule set `auto`, which has laws about
-// numbers and about the lengths of lists. It has none about `++`, which joins two lists.
+// may use. Every exercise before `proofs1` gave it the library's rule set `auto`, which has
+// laws about numbers and about the lengths of lists. It has none about `++`, which joins two
+// lists.
 //
 // Two of this function's goals take a law about `++`, and `auto` alone leaves them open:
 //

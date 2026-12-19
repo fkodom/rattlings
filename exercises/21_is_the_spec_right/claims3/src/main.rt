@@ -26,8 +26,8 @@ fn left_after(budget: u8, cost: u8) -> Option<u8>
         ]
     }
 {
-    // TODO: Once the contract says when `None` is allowed, the build refuses this test. A
-    // budget that is equal to the cost does cover it.
+    // TODO: Once the contract says when `None` is allowed, the build refuses `left_after`,
+    // because of this test. A budget that is equal to the cost does cover it.
     if budget <= cost {
         None
     } else {

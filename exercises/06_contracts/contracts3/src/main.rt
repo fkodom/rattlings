@@ -10,7 +10,8 @@
 // their other functions could do without it.
 
 // TODO: `main` is total, but it calls `half`, which doesn't promise to finish or not to panic.
-// Mark `half` as total too.
+// Mark `half` as total too. The build's error also offers to take the mark off `main`. Leave
+// that one where it is, since removing it would only take `main`'s promise back.
 /// Half of a number, rounded down.
 fn half(n: u8) -> u8
     ensures { result ≡ n / 2 }

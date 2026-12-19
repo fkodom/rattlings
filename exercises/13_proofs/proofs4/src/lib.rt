@@ -11,9 +11,14 @@
 // go below zero, so the goal asks that what `smaller` gave back is at most `coins`. Read the
 // facts above the goal. The call's fact is named `smaller`, after the function, and its part
 // `ensures` is all that `left_after` knows of the number that it takes away.
+//
+// The build helps you to judge. Below the goal it says that the goal doesn't follow, and it
+// gives values that fit every fact and still break the goal, such as a result of 1 where the
+// purse holds 0 coins. `result ≤ a` allows that, so the contract has to rule it out.
 
 // TODO: This contract is true, but it says too little for the goal in `left_after`. Make it
-// say more. Leave both bodies as they are.
+// say more. `×` means "and", and it joins two claims that each stand in parentheses, as in
+// `(P) × (Q)`. Leave both bodies as they are.
 /// The smaller of two numbers.
 #[total]
 fn smaller(a: u32, b: u32) -> u32

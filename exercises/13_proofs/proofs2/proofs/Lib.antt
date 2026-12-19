@@ -1,5 +1,5 @@
--- The default tactic and its rule set: the laws that it may use. Until now this file had one
--- line,
+-- The default tactic and its rule set: the laws that it may use. Before `proofs1`, this file
+-- had one line,
 --
 --     pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 --

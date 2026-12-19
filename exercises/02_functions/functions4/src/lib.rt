@@ -9,6 +9,9 @@
 // build has proved this file, `./rattlings` runs its tests.
 
 // TODO: This function gives back a `bool`, which is `true` or `false`. Say so in its header.
+// A header without `->` says that the function gives back nothing, which Rattle writes `()`.
+// So the build finds a `bool` where it expected `()`, and the reverse in each test. All of
+// its errors have this one cause.
 pub fn is_teenager(age: u8) {
     age >= 13 && age <= 19
 }

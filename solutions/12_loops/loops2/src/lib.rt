@@ -1,4 +1,4 @@
-// This time the loop is right, and you write its invariant.
+// This time the loop is right, and what it lacked was its invariant.
 //
 // An invariant says how far the loop has come: what its variables hold when some values are
 // done and the others are still to come. In `loops1` it had this shape: "what I have so far,

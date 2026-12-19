@@ -5,7 +5,7 @@
 //! Prints each of its arguments on a line.
 
 // A claim can say more than an exit status. This program prints each of its arguments on a
-// line, as `echo` does: run as `programs2 one two`, it prints `one` and then `two`. Its `main`
+// line of its own: run as `programs2 one two`, it prints `one` and then `two`. Its `main`
 // claims that, and the build proves it for every list of arguments.
 //
 // A program prints by a system call: it asks Linux to write some bytes. Rattle keeps a log of
@@ -26,7 +26,8 @@
 // The claim is settled, and so is its proof. The files in `proofs/` were written for a program
 // that keeps the claim, and you needn't read them. Your part is the program, which doesn't
 // keep the claim yet. So the build stops inside `proofs/Lib.antt`, at a step that no longer
-// holds. Compare `lines` below with `lines` in `specs/Lib.antt`.
+// holds. Its error says how to mend that step, but the proof is right, and it's the program
+// that isn't. Compare `lines` below with `lines` in `specs/Lib.antt`.
 //
 // `#![never_panics]` says that no function here panics. Nothing here claims to end, as
 // `#[total]` would, since a system call may wait forever.
