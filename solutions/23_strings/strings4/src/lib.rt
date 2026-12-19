@@ -1,0 +1,45 @@
+// A number and its text are different things: the `u8` 42 is one byte, and the text "42" is
+// the two characters `4` and `2`. Two methods turn one into the other.
+//
+// - `n.to_string()` gives the text of a number, as a `String`.
+// - `text.parse::<u8>()` reads a `u8` from a `&str`. The type between `::<` and `>` says what
+//   to read. Not every text spells a number, so `parse` gives a `Result`: `Ok` with the
+//   number, or an `Err` for a text such as "abc", or "300", which is too large for a `u8`.
+//
+// Between the two calls below, `as_str()` lends the `String` as a `&str`.
+//
+// Both methods have contracts. Those are written in words that the library's own specs define,
+// in `$RATTLE_HOME/rattle/library/core/specs/Numbers/Decimal.antt`. In short:
+//
+// - `to_string` ensures that the text is the number's decimal digits, and nothing else.
+// - `parse` ensures that its result is `Ok n` exactly if the text is a row of digits that
+//   spells `n`, with or without a `+` in front, and `n` fits the type. It says nothing about
+//   which error it gives for any other text.
+//
+// So a number that is written and then read comes back as it was, and the `Err` arm of
+// `there_and_back` is never taken. The proof of that goes through the digits one by one, by
+// induction, which no tactic does. But the library has proved it, as the lemma
+// `natural_round_trip`, and with that lemma in its rule set, in `proofs/Lib.antt`, the default
+// tactic proves the goal `returns`.
+
+/// `n`, written as text and read back.
+#[total]
+pub fn there_and_back(n: u8) -> u8
+    ensures { result ≡ n }
+{
+    match n.to_string().as_str().parse::<u8>() {
+        Ok(read) => read,
+        Err(_) => 0,
+    }
+}
+
+#[test]
+fn reads_back_what_it_wrote() {
+    assert_eq!(there_and_back(42), 42);
+}
+
+#[test]
+fn reads_back_the_smallest_and_the_largest() {
+    assert_eq!(there_and_back(0), 0);
+    assert_eq!(there_and_back(255), 255);
+}

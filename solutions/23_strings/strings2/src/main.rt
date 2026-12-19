@@ -1,0 +1,22 @@
+// To a clause, a text is the list of its bytes. `exclaim` now promises which list it gives
+// back: the bytes of `text`, followed by the byte 33, which is `!`. From that, `main` proves
+// its claim. "café!" has five characters and six bytes, since `é` takes two, and `len` counts
+// bytes.
+
+/// `text` with an exclamation mark after it.
+#[total]
+fn exclaim(text: &str) -> String
+    ensures { result ≡ text.now ++ [ 33 ] }
+{
+    let mut loud = String::from(text);
+    loud.push('!');
+    loud
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 6 }
+{
+    let loud = exclaim("café");
+    loud.len() as u8
+}

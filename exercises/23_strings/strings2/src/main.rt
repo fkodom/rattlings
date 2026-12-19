@@ -1,0 +1,45 @@
+// To a clause, a text is the list of its bytes. A byte is a number from 0 to 255, and a text
+// stores each of its characters as one to four bytes, in a form called UTF-8. The letters,
+// digits and signs of English take one byte each: `!` is the byte 33. Other characters take
+// more: `é` is the two bytes 195 and 169.
+//
+// So a clause sees a `String` as it sees a `Vec<u8>`: as a list of numbers. A `&str` is a
+// reference, so for a parameter `text: &str` that list is `text.now`. Without `.now`, the build
+// says of `text` that "this has type `..str-RefStr-Value`", or `..RefValue (List ℕ)`: `text`
+// alone is the reference, where the clause needs the list. The library's contracts for text
+// are written in these terms:
+//
+// - `String::from(text)` ensures that its result is `text.now`.
+// - `push_str(text)` ensures `self.new ≡ self.old ++ text.now`, where `self` is the `String`:
+//   the new list is the old one, followed by the bytes of `text`.
+// - `push('!')` adds the bytes of one character. For `!` they are the list `[ 33 ]`. A list in
+//   a clause has a space inside each of its square brackets.
+// - `len()` ensures that its result is `length self.now`. So it counts bytes, and not
+//   characters: "café" has four characters, and its length is 5.
+//
+// `exclaim` below has no `ensures`, and a caller never sees a function's body. So `main` knows
+// nothing about the text that it gets, and the build fails with two goals. `cast-result` asks
+// that the length fits in a `u8`, and `returns` is `main`'s claim.
+
+// TODO: Give `exclaim` an `ensures` clause that says which text it gives back: the bytes of
+// `text`, followed by the byte 33. The build's error ends with an answer to paste into
+// `proofs/`. That can't work here, since what `main` lacks is a fact, and not a proof.
+/// `text` with an exclamation mark after it.
+#[total]
+fn exclaim(text: &str) -> String {
+    let mut loud = String::from(text);
+    loud.push('!');
+    loud
+}
+
+// TODO: Whoever wrote this claim counted the characters of "café!". Once `exclaim` has its
+// clause, the build knows the bytes of that text. It then proves `cast-result`, and it still
+// can't prove `returns`, because the claim is false: `len` counts bytes. Correct the number in
+// the claim, and leave the word in `main` as it is.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 5 }
+{
+    let loud = exclaim("café");
+    loud.len() as u8
+}

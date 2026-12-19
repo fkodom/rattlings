@@ -1,0 +1,48 @@
+// Square brackets with a range lend a part of a text, as a `&str` of its own. `&text[..at]` is
+// the part before position `at`, `&text[at..]` is the part from `at` on, and `&text[from..to]`
+// is the part between two positions. Positions count bytes, as `len` does.
+//
+// A `&str` holds whole characters only. So a cut has to fall between two characters, on what
+// is called a character boundary, and not every position is one. In "héllo", the `é` takes the
+// bytes at positions 1 and 2. That text can be cut at 1 and at 3, but not at 2, which would
+// split the `é`.
+//
+// Rust tests a cut when the program runs, and panics on a bad one. Rattle tests nothing then.
+// As with `items[position]`, the build asks for a proof instead: that the range lies within the
+// text, and that each of its ends is on a character boundary. The goal is `index-requires`,
+// since the brackets call the library's function `index`, and this is what that requires. The
+// build prints the goal's claim as `fits self slice`. There `fits` is the library's word for
+// all of the above, `self` is the range, and `slice` is the text.
+//
+// `before` takes any text and any position, so its goal has no proof, and the build fails.
+// Comparing `at` with `text.len()` first wouldn't mend it: that keeps the cut within the text,
+// but not out of the middle of a character.
+//
+// The method `is_char_boundary` asks the whole question when the program runs.
+// `text.is_char_boundary(at)` is `true` if `at` is at most the length of `text` and doesn't
+// split a character. So it does for a cut what `position < items.len()` did for a position in
+// `slices1`: inside an `if` with that test, the build knows that the cut is allowed.
+
+/// The part of `text` before position `at`. Where `text` can't be cut at `at`, all of it.
+#[total]
+pub fn before(text: &str, at: usize) -> &str {
+    // TODO: Cut only if `text.is_char_boundary(at)` is true, and give back `text` otherwise.
+    // The build's error ends with an answer to paste into `proofs/`. No answer can work as the
+    // code stands, since the goal is false for some texts and positions.
+    &text[..at]
+}
+
+#[test]
+fn cuts_between_two_characters() {
+    assert!(before("héllo", 3) == "hé");
+}
+
+#[test]
+fn does_not_split_a_character() {
+    assert!(before("héllo", 2) == "héllo");
+}
+
+#[test]
+fn does_not_cut_past_the_end() {
+    assert!(before("hi", 5) == "hi");
+}

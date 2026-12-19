@@ -89,3 +89,7 @@ quizzes/quiz3
 21_is_the_spec_right/claims3
 21_is_the_spec_right/claims4
 22_capstone/capstone1
+23_strings/strings1
+23_strings/strings2
+23_strings/strings3
+23_strings/strings4

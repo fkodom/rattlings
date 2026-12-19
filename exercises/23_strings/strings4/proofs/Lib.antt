@@ -1,0 +1,15 @@
+-- The default tactic and its rule set: the laws that it may use. As in `proofs2`, the last
+-- line is in the form that can list more than `auto`.
+--
+-- The lemma that this crate needs is `natural_round_trip`. It says: if `n` is at most `max`,
+-- and `result` is what `parse` may give for the text of `n` when it reads a type whose largest
+-- number is `max`, then `result` is `Ok n`. The library states and proves it in the file
+-- `$RATTLE_HOME/rattle/library/core/specs/Lemmas/Numbers/Decimal.antt`, which is the module
+-- `Rattle.core.specs.Lemmas.Numbers.Decimal`.
+
+from Rattle.core.specs.Lemmas.Auto use auto
+-- TODO: Bring in `natural_round_trip`, with a line of its own below this comment. It is in
+-- the module `Rattle.core.specs.Lemmas.Numbers.Decimal`.
+
+-- TODO: Add the lemma to the list, after `auto`.
+pub ruleset default_tactic = (auto)

@@ -1,0 +1,38 @@
+// Rattle has two types for text.
+//
+// A text between double quotes, such as "Hello, ", is a `&str`. Like a slice, it's a reference
+// to something that lies elsewhere: here to text that is a part of the program itself. It can
+// be read and passed around, but what is only lent can't be made longer.
+//
+// A `String` owns its text, and can grow as a `Vec` can. `String::from("Hello, ")` makes one
+// that starts out as a copy of that text, and `String::new()` makes an empty one. Two methods
+// add to the end of a `String`:
+//
+//     greeting.push_str("Ada");    adds a text, which it takes as a `&str`
+//     greeting.push('!');          adds one `char`, which is written between single quotes
+//
+// `greet` below tries to make a `&str` longer. So the build has three errors with one cause: a
+// `&str` has no method `push_str` and none called `push`, and it isn't the `String` that
+// `greet` is to give back.
+//
+// In the tests, `==` compares a `String` with a `&str`. The two are equal if they hold the same
+// text.
+
+/// A greeting for `name`: "Hello, Ada!" for "Ada".
+pub fn greet(name: &str) -> String {
+    // TODO: Start from a `String` that holds "Hello, ", so that the next two lines can add to it.
+    let mut greeting = "Hello, ";
+    greeting.push_str(name);
+    greeting.push('!');
+    greeting
+}
+
+#[test]
+fn greets_by_name() {
+    assert!(greet("Ada") == "Hello, Ada!");
+}
+
+#[test]
+fn greets_even_without_a_name() {
+    assert!(greet("") == "Hello, !");
+}

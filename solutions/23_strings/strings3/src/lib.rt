@@ -1,0 +1,24 @@
+// A cut of a text has to lie within the text, and on a character boundary. `is_char_boundary`
+// tests both when the program runs, and inside the `if` the build uses the answer to prove the
+// goal `index-requires`. So `before` never panics, whatever text and position it is given.
+
+/// The part of `text` before position `at`. Where `text` can't be cut at `at`, all of it.
+#[total]
+pub fn before(text: &str, at: usize) -> &str {
+    if text.is_char_boundary(at) { &text[..at] } else { text }
+}
+
+#[test]
+fn cuts_between_two_characters() {
+    assert!(before("héllo", 3) == "hé");
+}
+
+#[test]
+fn does_not_split_a_character() {
+    assert!(before("héllo", 2) == "héllo");
+}
+
+#[test]
+fn does_not_cut_past_the_end() {
+    assert!(before("hi", 5) == "hi");
+}

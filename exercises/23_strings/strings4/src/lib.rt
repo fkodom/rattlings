@@ -1,0 +1,54 @@
+// A number and its text are different things: the `u8` 42 is one byte, and the text "42" is
+// the two characters `4` and `2`. Two methods turn one into the other.
+//
+// - `n.to_string()` gives the text of a number, as a `String`.
+// - `text.parse::<u8>()` reads a `u8` from a `&str`. The type between `::<` and `>` says what
+//   to read. Not every text spells a number, so `parse` gives a `Result`: `Ok` with the
+//   number, or an `Err` for a text such as "abc", or "300", which is too large for a `u8`.
+//
+// Between the two calls below, `as_str()` lends the `String` as a `&str`.
+//
+// Both methods have contracts. Those are written in words that the library's own specs define,
+// in `$RATTLE_HOME/rattle/library/core/specs/Numbers/Decimal.antt`. In short:
+//
+// - `to_string` ensures that the text is the number's decimal digits, and nothing else.
+// - `parse` ensures that its result is `Ok n` exactly if the text is a row of digits that
+//   spells `n`, with or without a `+` in front, and `n` fits the type. It says nothing about
+//   which error it gives for any other text.
+//
+// So a number that is written and then read comes back as it was, and the `Err` arm of
+// `there_and_back` is never taken. That is true, but it doesn't follow in a step or two. Its
+// proof goes through the digits one by one, by induction, and tactics do no induction. So the
+// goal `returns` stays open, and the build fails. Above the goal, the build shows what it
+// knows from each call. There `to_string_gives` and `from_str_gives` stand for the two
+// promises above. They are ghost members of two of the library's traits, as `side_count` was
+// a ghost member of `Shape` in `traits2`.
+//
+// You needn't do that induction either. The library has proved it, as a lemma with the name
+// `natural_round_trip`. Give that lemma to the default tactic, as you gave it the laws about
+// `++` in `proofs2`. The build's own advice, an answer for `proofs/` that calls `grind_qf`,
+// fails here: that tactic doesn't know the lemma either.
+//
+// Nothing in this file has to change. The place to edit is `proofs/Lib.antt`.
+
+/// `n`, written as text and read back.
+#[total]
+pub fn there_and_back(n: u8) -> u8
+    ensures { result ≡ n }
+{
+    match n.to_string().as_str().parse::<u8>() {
+        Ok(read) => read,
+        Err(_) => 0,
+    }
+}
+
+#[test]
+fn reads_back_what_it_wrote() {
+    assert_eq!(there_and_back(42), 42);
+}
+
+#[test]
+fn reads_back_the_smallest_and_the_largest() {
+    assert_eq!(there_and_back(0), 0);
+    assert_eq!(there_and_back(255), 255);
+}

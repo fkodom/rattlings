@@ -1,0 +1,24 @@
+// A text between double quotes is a `&str`: a reference to text that lies elsewhere, which
+// can't grow. A `String` owns its text and can. `greet` starts from a `String` now, and adds to
+// its end with `push_str`, which takes a `&str`, and with `push`, which takes one `char`.
+//
+// In the tests, `==` compares a `String` with a `&str`. The two are equal if they hold the same
+// text.
+
+/// A greeting for `name`: "Hello, Ada!" for "Ada".
+pub fn greet(name: &str) -> String {
+    let mut greeting = String::from("Hello, ");
+    greeting.push_str(name);
+    greeting.push('!');
+    greeting
+}
+
+#[test]
+fn greets_by_name() {
+    assert!(greet("Ada") == "Hello, Ada!");
+}
+
+#[test]
+fn greets_even_without_a_name() {
+    assert!(greet("") == "Hello, !");
+}
