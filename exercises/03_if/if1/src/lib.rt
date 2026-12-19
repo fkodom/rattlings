@@ -1,5 +1,6 @@
 // `if` runs its block only when its condition is true. An `else` block, if there is one, runs
-// otherwise. The condition has to be a `bool`, and comparisons such as `a > b` or `a == b` give one.
+// otherwise. The condition has to be a `bool`, and comparisons such as `a > b` or `a == b` give
+// one.
 //
 // An `i32` is a whole number that may be negative.
 

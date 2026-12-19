@@ -1,5 +1,6 @@
 // `if` runs its block only when its condition is true. An `else` block, if there is one, runs
-// otherwise. The condition has to be a `bool`, and comparisons such as `a > b` or `a == b` give one.
+// otherwise. The condition has to be a `bool`, and comparisons such as `a > b` or `a == b` give
+// one.
 
 pub fn bigger(a: i32, b: i32) -> i32 {
     if a > b {
