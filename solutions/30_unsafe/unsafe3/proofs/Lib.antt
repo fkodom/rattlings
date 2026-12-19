@@ -1,0 +1,11 @@
+-- `ByHand.antt` has the proof by hand of `byte_at`. This line makes that file a part of the
+-- crate's proofs, and the build finds the proof there by its name, `byte_at-by_hand`.
+pub mod ByHand
+
+-- The default tactic and its rule set, as in `proofs2`. Beside the library's set `auto`, it has
+-- one law more: a list has nothing at a position that is at or past its length. That law
+-- proves `checked_byte_at`'s clause for the case where it returns `None`.
+from Rattle.core.specs.Lemmas.Auto use auto
+from native.List use get_elem?-eq-none
+
+pub ruleset default_tactic = (auto, get_elem?-eq-none)

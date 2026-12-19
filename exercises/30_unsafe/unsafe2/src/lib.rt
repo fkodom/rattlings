@@ -1,0 +1,61 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Modified for Rattlings
+
+// A reference such as `&[u8]` comes with guarantees. The compiler keeps track of what it
+// borrows, and for how long, so the memory behind it is always there to be read. A raw pointer
+// has none of that. It's a bare address: a number that says where in memory a value lies, or
+// once lay. Its type is `*const u8` if it's for reading a `u8`, and `*mut u8` if it's for
+// writing one too. A raw pointer can be copied, kept for too long, or moved to a place where
+// nothing lies, and the compiler keeps track of none of that.
+//
+// `byte_at` below reads one byte of a slice through a raw pointer. `bytes.as_ptr()` is the
+// address of the slice's first byte, as a raw pointer. `.add(index)` moves it on by `index`
+// bytes. The `*` in front follows the pointer: it reads the byte that lies at that address,
+// whatever it is. Moving and following are unsafe, so they stand in an `unsafe` block. And
+// `byte_at` is an `unsafe fn` in its turn, as the library's `unwrap_unchecked` was, since a
+// call with a wrong index would read outside the slice.
+//
+// For a reference, the build's own rules show that the memory may be read. For a raw pointer
+// it has no rule. Left to itself, it stops at that line of `byte_at` with the error "no rule
+// proves this statement: this makes or follows a raw pointer", and asks for a proof by hand.
+// Such a proof goes through the function a step at a time, and keeps account of the memory
+// that the function may use at each step. It's long. This one is finished, in
+// `proofs/ByHand.antt`, and you needn't read it.
+//
+// What counts is what it proves: `byte_at`'s contract. The `requires` is the one thing that
+// the proof needs from outside, an index inside the slice, so that the address is one of the
+// slice's own. The `ensures` says which byte the read gives. So all that can go wrong with
+// this pointer is now in one clause, and the build asks every caller for a proof of it. This
+// is how Rattle treats unsafe code. Its author says what it needs, and proves once that this
+// is enough. From then on the build holds each caller to it.
+//
+// `last_byte` is such a caller, and it's off by one. A slice of 3 bytes has the positions 0,
+// 1 and 2, and this code reads at position 3. Rust would compile that, and the program would
+// read whatever lies behind the slice. Here the build fails, with the goal `byte_at-requires`.
+
+ghost { from native.List use get_elem? };
+
+/// The byte at `index`, read through a raw pointer with no test.
+#[total]
+pub unsafe fn byte_at(bytes: &[u8], index: usize) -> u8
+    requires { index < length bytes.now }
+    ensures { get_elem? bytes.now index ≡ Some result }
+{
+    unsafe { *bytes.as_ptr().add(index) }
+}
+
+/// The last byte of `bytes`, which has to have at least one.
+#[total]
+pub fn last_byte(bytes: &[u8]) -> u8
+    requires { 0 < length bytes.now }
+{
+    // TODO: The last byte isn't at the position `bytes.len()`. Pass the position where it is,
+    // and leave `byte_at` and its contract alone.
+    unsafe { byte_at(bytes, bytes.len()) }
+}
+
+#[test]
+fn reads_the_last_byte() {
+    assert_eq!(last_byte(&[3, 5, 8]), 8);
+}

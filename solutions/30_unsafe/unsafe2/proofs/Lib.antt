@@ -1,0 +1,5 @@
+-- `ByHand.antt` has the proof by hand of `byte_at`. This line makes that file a part of the
+-- crate's proofs, and the build finds the proof there by its name, `byte_at-by_hand`.
+pub mod ByHand
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

@@ -1,0 +1,39 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Modified for Rattlings
+
+// `byte_at` follows a raw pointer, which no rule of the build proves. So its proof is written
+// by hand, in `proofs/ByHand.antt`, and what it proves is the function's contract. All that
+// the pointer needs is in the `requires`, and the build asks each caller for a proof of it.
+//
+// `last_byte` now gives one. Its own `requires` says that there is a byte, so `bytes.len() - 1`
+// doesn't go below 0, and is a position inside the slice. The read past the end was refused
+// before the program ever ran.
+//
+// A raw pointer buys nothing here. In plain Rattle, `bytes[index]` makes no test as the
+// program runs either, and the build proves it by its own rules. Keep raw pointers for the
+// rare place where no reference will do, since code that follows one costs a proof by hand.
+
+ghost { from native.List use get_elem? };
+
+/// The byte at `index`, read through a raw pointer with no test.
+#[total]
+pub unsafe fn byte_at(bytes: &[u8], index: usize) -> u8
+    requires { index < length bytes.now }
+    ensures { get_elem? bytes.now index ≡ Some result }
+{
+    unsafe { *bytes.as_ptr().add(index) }
+}
+
+/// The last byte of `bytes`, which has to have at least one.
+#[total]
+pub fn last_byte(bytes: &[u8]) -> u8
+    requires { 0 < length bytes.now }
+{
+    unsafe { byte_at(bytes, bytes.len() - 1) }
+}
+
+#[test]
+fn reads_the_last_byte() {
+    assert_eq!(last_byte(&[3, 5, 8]), 8);
+}

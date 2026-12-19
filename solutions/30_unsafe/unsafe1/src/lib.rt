@@ -1,0 +1,19 @@
+// An `unsafe` block is no way around a proof. `unwrap_unchecked` requires that its option isn't
+// `None`, and the build asks for a proof of that where it's called. `value_in` can't give one
+// by itself, so it requires the same of its own callers, and the goal moves to them. The test
+// passes `Some(7)`, which is easy. Nothing tests the option when the program runs.
+//
+// Try `value_in(None)` in the test. The build refuses that call, with a goal whose name ends
+// in `value_in-requires`. Then put `Some(7)` back.
+
+/// The number inside `option`, taken out with no test. Only for callers that have a `Some`.
+pub fn value_in(option: Option<u8>) -> u8
+    requires { option ≢ None }
+{
+    unsafe { option.unwrap_unchecked() }
+}
+
+#[test]
+fn takes_the_number_out() {
+    assert_eq!(value_in(Some(7)), 7);
+}

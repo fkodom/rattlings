@@ -1,0 +1,43 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Modified for Rattlings
+
+// `checked_byte_at` is a safe function with unsafe code inside. Its `if` proves what `byte_at`
+// requires, so the `unsafe` block is proved once, in here. The tests call it with no `unsafe`
+// and nothing to prove, and whatever index a caller passes, no read leaves the slice.
+//
+// `byte_at` stays private and unsafe. Other code can reach the raw pointer only through the
+// safe function and its contract.
+
+ghost { from native.List use get_elem? };
+
+/// The byte at `index`, read through a raw pointer with no test.
+#[total]
+unsafe fn byte_at(bytes: &[u8], index: usize) -> u8
+    requires { index < length bytes.now }
+    ensures { get_elem? bytes.now index ≡ Some result }
+{
+    unsafe { *bytes.as_ptr().add(index) }
+}
+
+/// The byte at `index`, or `None` if `bytes` isn't that long.
+#[total]
+pub fn checked_byte_at(bytes: &[u8], index: usize) -> Option<u8>
+    ensures { result ≡ get_elem? bytes.now index }
+{
+    if index < bytes.len() {
+        Some(unsafe { byte_at(bytes, index) })
+    } else {
+        None
+    }
+}
+
+#[test]
+fn reads_a_byte_inside() {
+    assert_eq!(checked_byte_at(&[3, 5, 8], 1), Some(5));
+}
+
+#[test]
+fn gives_none_past_the_end() {
+    assert_eq!(checked_byte_at(&[3, 5, 8], 3), None);
+}

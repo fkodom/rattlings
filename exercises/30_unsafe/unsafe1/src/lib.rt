@@ -1,0 +1,37 @@
+// `unwrap` tests its option as the program runs, and panics on a `None` (chapter 14). The
+// method `unwrap_unchecked` leaves that test out. On a `Some` it gives the value inside. On a
+// `None` nothing says what it does: the program would carry on with a value that was never
+// there, and could do anything at all from then on. That is called undefined behavior. It's
+// worse than a panic, which at least stops the program at a known place.
+//
+// An operation that can go wrong like this is called unsafe, and the library marks it:
+// `unwrap_unchecked` is an `unsafe fn`. Such a function can only be called inside a block that
+// starts with the word `unsafe`, as in the body of `value_in` below. The word marks the places
+// where the compiler's usual checks aren't enough to rule out undefined behavior.
+//
+// The word comes from Rust, where such a block is a promise. The programmer has made sure
+// that the call is all right, and the compiler takes their word for it. Rattle takes nobody's
+// word. An unsafe function says what it needs in its contract, like any other function, and
+// the build asks for a proof of that at every call. `unwrap_unchecked` has this clause, where
+// `self` is the option and `≢` means "is not equal to":
+//
+//     requires { self ≢ None }
+//
+// So in Rattle an `unsafe` block is no way around a proof. It marks a place that needs one.
+//
+// A function with no mark may panic, so `unwrap` would leave no goal here. But no function may
+// have undefined behavior, mark or no mark. `value_in` takes any option, and a `None` too. So
+// the build fails with the goal `unwrap_unchecked-requires`. Below the goal, after the word
+// `at`, it shows the option that breaks it: `std.Option.none`, which is `None`.
+
+// TODO: `value_in` can't know which option its callers will pass, so it has to ask. Give it a
+// `requires` clause that says that `option` isn't `None`. Leave the body as it is.
+/// The number inside `option`, taken out with no test. Only for callers that have a `Some`.
+pub fn value_in(option: Option<u8>) -> u8 {
+    unsafe { option.unwrap_unchecked() }
+}
+
+#[test]
+fn takes_the_number_out() {
+    assert_eq!(value_in(Some(7)), 7);
+}

@@ -1,0 +1,66 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Modified for Rattlings
+
+// Unsafe code needn't make its callers unsafe. A function can do something unsafe in its body
+// and be an ordinary function to everyone else, if it makes sure by itself of what the unsafe
+// operation requires.
+//
+// `byte_at` is the function of the last exercise, which reads through a raw pointer. It's
+// still an `unsafe fn`, so every call of it has to stand in an `unsafe` block and prove its
+// `requires`. This time it has no `pub`, so only this file can call it.
+//
+// `checked_byte_at` is what other code gets. It is to test the index as the program runs, to
+// call `byte_at` only where that test passed, and to give `None` for an index past the end.
+// The test proves what `byte_at` requires, once and in here. So a caller writes no `unsafe`
+// and proves nothing, as the two tests at the end show. Whatever index it passes, no read
+// leaves the slice.
+//
+// Its `ensures` says what comes back, with `get_elem?` from chapter 11: `get_elem? list i` is
+// `Some` of the value at position `i`, or `None` for a position past the end.
+//
+// Rust code is built the same way: a little unsafe code, wrapped in a safe function. But
+// there nothing checks the wrapper, and its author has to make sure that no caller can make
+// the unsafe code go wrong. Here the build proves it, for every caller at the same time.
+//
+// An `unsafe` block is an expression, as an `if` is. Its value is that of the last expression
+// in it, so it can stand wherever a value can: `let first = unsafe { byte_at(bytes, 0) };`.
+//
+// As handed out, `checked_byte_at` calls `byte_at` with no block and no test, so the build
+// fails.
+
+ghost { from native.List use get_elem? };
+
+/// The byte at `index`, read through a raw pointer with no test.
+#[total]
+unsafe fn byte_at(bytes: &[u8], index: usize) -> u8
+    requires { index < length bytes.now }
+    ensures { get_elem? bytes.now index ≡ Some result }
+{
+    unsafe { *bytes.as_ptr().add(index) }
+}
+
+/// The byte at `index`, or `None` if `bytes` isn't that long.
+#[total]
+pub fn checked_byte_at(bytes: &[u8], index: usize) -> Option<u8>
+    ensures { result ≡ get_elem? bytes.now index }
+{
+    // TODO: The build refuses this call of an unsafe function: "this needs an `unsafe`
+    // block". Put the call in one, as in `unsafe { byte_at(bytes, index) }`.
+    //
+    // The block proves nothing by itself, so the build then stops at the goal
+    // `byte_at-requires`. Settle it here: compare the index with `bytes.len()` first, and
+    // give `None` where it is past the end. Don't give this function a `requires` instead,
+    // since its second test passes such an index.
+    Some(byte_at(bytes, index))
+}
+
+#[test]
+fn reads_a_byte_inside() {
+    assert_eq!(checked_byte_at(&[3, 5, 8], 1), Some(5));
+}
+
+#[test]
+fn gives_none_past_the_end() {
+    assert_eq!(checked_byte_at(&[3, 5, 8], 3), None);
+}

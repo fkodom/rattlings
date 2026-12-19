@@ -112,3 +112,6 @@ quizzes/quiz3
 29_async/async1
 29_async/async2
 29_async/async3
+30_unsafe/unsafe1
+30_unsafe/unsafe2
+30_unsafe/unsafe3
