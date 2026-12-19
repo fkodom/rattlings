@@ -79,7 +79,7 @@ All 23 chapters are written, and **Rattle has checked all 87 exercises**. The co
 
 What has been checked, all with that compiler:
 
-- **Every solution is proved and passes its tests, and every exercise fails as it is handed out**, by `tools/check-all.sh`. A workflow runs that on each push, from an empty machine and `tools/setup.sh`. No solution needed a change, and no exercise did beyond its comments.
+- **Every solution is proved and passes its tests, and every exercise fails as it is handed out**, by `tools/check-all.sh`. A workflow runs that on each push, from an empty machine and `tools/setup.sh`. On the first run no solution failed, and no exercise passed as it was handed out. The changes since then are to comments and hints, and to the six structs below.
 - **Each exercise fails for the reason that it teaches**: each was run through `./rattlings` as handed out, and what it printed was compared with its header, TODOs and hint. About thirty of those texts were then corrected.
 - **The steps on the way that the texts describe**: the second error of `contracts1` and of `enums1`, the test of `primitive_types3` that fails once it builds, the goal `loop-left-smaller` of `loops3`, the two other ways out of `proofs1`, `modules3` with only its model mended, `capstone1` after each of its four pieces, and the middle step of `claims1` to `claims4`, where the contract is mended and the build then refuses the planted bug.
 - **`./rattlings`**: `next`, `check`, `hint`, `list`, `skip` and `reset` on real builds, for programs, libraries with tests, exercises of two crates, and programs with arguments and input.
