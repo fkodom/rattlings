@@ -1,0 +1,19 @@
+-- This file gives each loop its invariant, as in chapter 12.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.iterators2.crate.given use add_up-given
+from Rattle.iterators2.specs use sum
+from RattleGenerated.Prelude use ◌+◌, ◌≡◌
+
+-- TODO: Once `add_up` has its loop, give the loop its invariant below this comment. The build
+-- asks for it then, and its error shows what such a file has. This one has all of that but
+-- the last two lines, where `..` stands for the claim:
+--
+--     abbrev pub add_up {𝓁} : add_up-given {𝓁, _}
+--     add_up = record { loop-reading = ..; }
+--
+-- The claim is that of `loops1`. It starts with `λ now.`, and says that `now.so_far`, plus the
+-- sum of the readings that are still to come, is equal to the sum of all the readings. Those
+-- two lists are `now.reading-iterator` and `now.readings.now`, and `sum` is this crate's spec.

@@ -99,3 +99,7 @@ quizzes/quiz3
 25_mod_and_use/mods1
 25_mod_and_use/mods2
 25_mod_and_use/mods3
+26_closures_and_iterators/closures1
+26_closures_and_iterators/closures2
+26_closures_and_iterators/iterators1
+26_closures_and_iterators/iterators2

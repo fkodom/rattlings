@@ -1,0 +1,58 @@
+// An iterator hands out values one at a time. `row.iter()` makes one that goes through a
+// slice. A range such as `0..width` is one as it stands: it counts up from 0, and stops before
+// `width`.
+//
+// A chain puts an iterator to work without a loop:
+//
+//     row.iter().map(|pixel| ..).collect()
+//
+// `map` is an adaptor: it wraps an iterator in a new one, which passes each value through a
+// closure. An adaptor does no work by itself. The last call of the chain runs it: `collect()`
+// gathers the values in a `Vec`.
+//
+// A slice's iterator lends its values. So the closure's `pixel` below is a reference, a `&u8`,
+// and `*pixel` is the number that it points to. The type isn't written out: a closure's
+// parameter needs none where Rattle can work it out.
+//
+// The last exercise's `apply` asked its caller for what its closure requires. An adaptor can't
+// do that, since nobody knows ahead which values will come down a chain. So an adaptor takes
+// only a closure that requires nothing. The library's bound for that is `Unconditional`, which
+// goes beside an `Fn` bound as `Drop` did.
+//
+// For a closure that is passed that way, the build reads no `requires` off the body. Each goal
+// of the body has to be proved inside the closure, for every argument of its type: here for
+// each of the 256 values of a `u8`, and not just for the pixels of some row. `*pixel + 40`
+// overflows from 216 on, so the build fails. Its error is about
+// `brighter-closure-1-FnMut-call_mut`, which is its name for the first closure of `brighter`.
+// It says that the closure is passed as `Unconditional`, and the goal is `overflow_add-result`.
+
+/// A row of `width` pixels that go from black to lighter and lighter gray: 0, 1, 2 and so on.
+#[total]
+pub fn fade(width: u8) -> Vec<u8> {
+    (0..width).collect()
+}
+
+/// Makes every pixel of a row brighter by 40. 255 is as bright as it gets, so a pixel stops
+/// there.
+#[total]
+pub fn brighter(row: &[u8]) -> Vec<u8> {
+    // TODO: Make this closure work for every `u8`. `saturating_add`, the method of
+    // `arithmetic4`, adds and stops at 255. A method call reads through a reference by itself,
+    // so it needs no `*`.
+    row.iter().map(|pixel| *pixel + 40).collect()
+}
+
+#[test]
+fn a_fade_counts_up_from_black() {
+    assert_eq!(fade(3), [0, 1, 2]);
+}
+
+#[test]
+fn every_pixel_gets_brighter() {
+    assert_eq!(brighter(&fade(3)), [40, 41, 42]);
+}
+
+#[test]
+fn a_bright_pixel_stops_at_255() {
+    assert_eq!(brighter(&[100, 250]), [140, 255]);
+}

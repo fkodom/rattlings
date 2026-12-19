@@ -1,0 +1,52 @@
+// What can be proved about a chain depends on what the library's contracts say of each call
+// in it, and on whether a tactic can use it.
+//
+// - `over` claims that its count is at most the number of readings. This crate's
+//   `proofs/Lib.antt` gives the tactic the library's rule set `with_iterators`, which has laws
+//   about what `collect()` and `count()` give. With those, the build proves the claim.
+// - `add_up` promises the sum of the readings, as `specs.sum` defines it, and never to panic.
+//   Of a chain that ends in `sum()`, the default tactic proves neither. So `add_up` is a plain
+//   loop. Its invariant, in `proofs/Invariants.antt`, is written in the words of the spec, and
+//   the tactic proves the loop's goals from it, as in chapter 12. One of them is that
+//   `so_far += reading` doesn't overflow, which follows from the `requires` and the invariant.
+//
+// When a contract speaks of the values, a loop with an invariant is often the short way to a
+// proof.
+
+/// How many of the readings are over the limit.
+///
+/// `filter` is an adaptor, as `map` is. It keeps only the values for which its closure gives
+/// `true`, and `count()` at the end of the chain counts those.
+///
+/// `filter` lends each value to its closure, and the values of a slice's iterator are
+/// references already. So `reading` is a reference to a reference, and `**reading` is the
+/// number.
+#[total]
+pub fn over(readings: &[u32], limit: u32) -> usize
+    ensures { result ≤ length readings.now }
+{
+    readings.iter().filter(|reading| **reading > limit).count()
+}
+
+/// The sum of the readings.
+#[total]
+pub fn add_up(readings: &[u32]) -> u32
+    requires { specs.sum readings.now < 2 ^ 32 }
+    ensures { result ≡ specs.sum readings.now }
+{
+    let mut so_far = 0;
+    for &reading in readings {
+        so_far += reading;
+    }
+    so_far
+}
+
+#[test]
+fn counts_the_readings_over_the_limit() {
+    assert_eq!(over(&[3, 9, 4, 12], 5), 2);
+}
+
+#[test]
+fn adds_up_the_readings() {
+    assert_eq!(add_up(&[3, 9, 4, 12]), 28);
+}

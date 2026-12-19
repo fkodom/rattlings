@@ -1,0 +1,13 @@
+-- The default tactic and its rule set, as in `proofs2`. Nothing here has to change.
+--
+-- `with_iterators` is a rule set of the library. It has all of `auto`, and laws about what
+-- `collect()` and `count()` give at the end of a chain. Those are what proves the claim of
+-- `over`, which `auto` alone leaves open.
+--
+-- The rule set's module takes a target and a level. So this file starts as a file that answers
+-- a goal does, binds the level as `{𝓁}` in its second line, and passes it on in its last.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.alloc.specs.Lemmas.Collecting {𝓁} use with_iterators as default_tactic

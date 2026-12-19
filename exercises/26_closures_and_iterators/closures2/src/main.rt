@@ -1,0 +1,48 @@
+// A closure has a contract too: what it requires of its arguments, and what it ensures of its
+// result. The build reads both off the closure's body, as in the last exercise, unless the
+// closure states them itself. Then its clauses follow the type of its result, and its body is
+// a block in braces. `next` in `main` below is written that way.
+//
+// A closure can be handed to a function, which then calls it. `apply` below takes one as
+// `change`. Every closure has a type of its own, so `apply` is generic: `F` stands for the
+// closure's type, and the bound `Fn(u8) -> u8` allows any type whose values can be called with
+// a `u8` and give a `u8` back. `+` adds a second bound: with `Drop`, the closure may go out of
+// scope when `apply` is done.
+//
+// `apply` is proved once, for every closure that it may ever be handed. It can't see their
+// contracts, but its own clauses can name them through the bound, as the clauses of `traits2`
+// named a trait's ghost member:
+//
+//     F-Fn.pre change n            what the closure `change` requires, for the argument `n`
+//     F-Fn.post change n result    what it ensures of `result`, for the argument `n`
+//
+// The `ensures` of `apply` uses the second: whatever the closure promises of its result,
+// `apply` promises of its own. That's how `main` learns what `apply(next, 41)` is.
+//
+// But a closure's `requires` has to be proved wherever the closure is called, as a function's
+// has. `apply` calls `change`, and it knows nothing of what that closure requires. So the
+// build fails with the goal `change-requires`, which asks for the closure's `pre`.
+//
+// As in `contracts1`, a function that can't prove a fact by itself can ask its callers for it.
+
+// TODO: Give `apply` a `requires` clause that asks its caller for what `change` requires of
+// `n`. Leave `main` as it is.
+/// What the closure `change` makes of `n`.
+fn apply<F: Fn(u8) -> u8 + Drop>(change: F, n: u8) -> u8
+    ensures { F-Fn.post change n result }
+{
+    change(n)
+}
+
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    // This closure states its contract itself: it requires an argument below 255, and ensures
+    // that its result is one more than that.
+    let next = |n: u8| -> u8
+        requires { n < 255 }
+        ensures { result ≡ n + 1 }
+    { n + 1 };
+
+    apply(next, 41)
+}

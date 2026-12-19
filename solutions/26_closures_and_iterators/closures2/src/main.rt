@@ -1,0 +1,28 @@
+// `apply` can't know what a closure that it's handed requires, so it asks its own caller for
+// that: `F-Fn.pre change n` is the `requires` of the closure `change`, for the argument `n`.
+// `main` knows which closure it passes. There the clause says that 41 is below 255, which the
+// build proves.
+//
+// The `ensures` of `apply` hands on what the closure promises in the same way, so `main` also
+// learns that the result is 41 + 1.
+
+/// What the closure `change` makes of `n`.
+fn apply<F: Fn(u8) -> u8 + Drop>(change: F, n: u8) -> u8
+    requires { F-Fn.pre change n }
+    ensures { F-Fn.post change n result }
+{
+    change(n)
+}
+
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    // This closure states its contract itself: it requires an argument below 255, and ensures
+    // that its result is one more than that.
+    let next = |n: u8| -> u8
+        requires { n < 255 }
+        ensures { result ≡ n + 1 }
+    { n + 1 };
+
+    apply(next, 41)
+}

@@ -1,0 +1,46 @@
+// A closure is a function with no name, written right where it's used. Its parameters stand
+// between two bars, and its body comes after them:
+//
+//     let double = |n: u8| n * 2;
+//
+// The variable `double` now holds the closure, and `double(4)` calls it.
+//
+// Unlike a function, a closure may use the variables of the function that it's written in. It
+// is said to capture them. Both closures below capture `bonus`.
+//
+// A closure that only reads a variable borrows it, for as long as the closure itself is in
+// use. `move` in front of the bars, as in `move |n: u8| n + step`, makes a closure take what it
+// captures instead. A number is `Copy`, so the closure then gets a copy of its own, made where
+// the closure is written. Whatever happens to the variable after that, the closure doesn't
+// notice.
+//
+// One more thing sets a closure apart from a function, and this one is Rattle's. A caller never
+// sees a function's body, only its contract. A closure needs no contract while it stays in the
+// function that it's written in: the build reads its body, and works out from that what the
+// closure needs and what it gives back. That's how `main` can prove its claim here.
+//
+// `first_half` borrows `bonus` until the last line, which calls it. Before that, `main` gives
+// `bonus` a new value, and a variable can't change while it's lent. So the build fails. Its
+// error says of the new value that "this is assigned while it is borrowed", and its note shows
+// the closure that borrows.
+
+/// The score of a game of two halves. Each half's points count with a bonus on top, which is 2
+/// in the first half and 10 in the second.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    let mut bonus = 2;
+
+    // TODO: This closure is to go on adding the bonus of the first half, whatever becomes of
+    // `bonus` later. Make it take a copy of `bonus` instead of borrowing it. Leave the rest of
+    // `main` as it is.
+    let first_half = |points: u8| points + bonus;
+
+    // This closure is written after the change, and `bonus` doesn't change again. So it may
+    // borrow `bonus`.
+    bonus = 10;
+    let second_half = |points: u8| points + bonus;
+
+    first_half(20) + second_half(10)
+}

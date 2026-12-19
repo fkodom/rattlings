@@ -1,0 +1,74 @@
+// A chain is quick to write. What can be proved about its result is another matter. That
+// depends on what the library's contracts say of each call in the chain, and on whether a
+// tactic can use it.
+//
+// - Some claims prove by themselves. `over` below claims that its count is at most the number
+//   of readings. This crate's `proofs/Lib.antt` gives the tactic the library's rule set
+//   `with_iterators`, which has laws about what `collect()` and `count()` give. With those,
+//   the build proves the claim.
+// - Some take a proof by hand. How many readings `over` counts, or what a `sum()` comes to,
+//   depends on each value that the chain yields. For these iterators the contracts do say
+//   that, but one step of the iterator at a time. To get from there to a spec of your own, you
+//   have to cite the library's lemmas yourself, and often prove one by induction.
+// - Some can't be proved yet. Rattle's guide lists among what is missing: "you can't prove
+//   anything that depends on what some iterators yield". Their contracts don't say it.
+//   `$RATTLE_HOME/rattle/library/core/README.md` tells which do, under "What isn't proved".
+//
+// A plain loop has none of these limits. Its invariant is yours to write, in the words of your
+// own spec, and the default tactic proves the loop's goals from it, as in chapter 12. A goal
+// in its body may also use the function's `requires` and the invariant, where an adaptor's
+// closure has to work for every value. So when a contract speaks of the values, a loop with an
+// invariant is often the short way to a proof.
+//
+// `add_up` below promises the sum of the readings, as `specs.sum` defines it, and it's marked
+// `#[total]`. Its chain ends in `sum()`, which adds the values up, and panics if the sum
+// doesn't fit in its type. The build leaves two goals open:
+//
+// - `sum-allowed` says that if this `sum()` panics, then `add_up` is allowed to panic, which
+//   a total function never is.
+// - `returns` asks for the `ensures`. Above it, the fact named `sum` shows all that the call
+//   ensures: a statement about the iterator's steps, with no `specs.sum` in it.
+//
+// Both goals are true, but the default tactic proves neither. Don't paste the answer that the
+// error offers. It only calls another tactic, `grind_qf`, which finds no proof of these goals
+// either. (As offered it doesn't even fit `proofs/Lib.antt`, whose `mod` line binds `{𝓁}`
+// already.) The code has to change.
+
+/// How many of the readings are over the limit.
+///
+/// `filter` is an adaptor, as `map` is. It keeps only the values for which its closure gives
+/// `true`, and `count()` at the end of the chain counts those.
+///
+/// `filter` lends each value to its closure, and the values of a slice's iterator are
+/// references already. So `reading` is a reference to a reference, and `**reading` is the
+/// number.
+#[total]
+pub fn over(readings: &[u32], limit: u32) -> usize
+    ensures { result ≤ length readings.now }
+{
+    readings.iter().filter(|reading| **reading > limit).count()
+}
+
+/// The sum of the readings.
+#[total]
+pub fn add_up(readings: &[u32]) -> u32
+    requires { specs.sum readings.now < 2 ^ 32 }
+    ensures { result ≡ specs.sum readings.now }
+{
+    // TODO: Replace this chain by a loop, like the one of `loops1`: a variable `so_far` that
+    // starts at 0, a `for &reading in readings` that adds each reading to it, and `so_far` as
+    // the result. Leave the contract and `#[total]` as they are. The build then stops at the
+    // goals `overflow_add-so_far` and `returns`, and asks for the loop's invariant. That is the
+    // second TODO, in `proofs/Invariants.antt`.
+    readings.iter().sum()
+}
+
+#[test]
+fn counts_the_readings_over_the_limit() {
+    assert_eq!(over(&[3, 9, 4, 12], 5), 2);
+}
+
+#[test]
+fn adds_up_the_readings() {
+    assert_eq!(add_up(&[3, 9, 4, 12]), 28);
+}

@@ -1,0 +1,24 @@
+// `first_half` took a copy of `bonus` where it was written, so it goes on adding 2.
+// `second_half` borrows `bonus`, which is 10 by then, and nothing changes it while it's lent.
+//
+// Neither closure has a contract. The build read their bodies instead, and so it could prove
+// that this program exits with 22 + 20.
+
+/// The score of a game of two halves. Each half's points count with a bonus on top, which is 2
+/// in the first half and 10 in the second.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    let mut bonus = 2;
+
+    // `move` makes this closure take a copy of `bonus`, which is 2 here.
+    let first_half = move |points: u8| points + bonus;
+
+    // This closure is written after the change, and `bonus` doesn't change again. So it may
+    // borrow `bonus`.
+    bonus = 10;
+    let second_half = |points: u8| points + bonus;
+
+    first_half(20) + second_half(10)
+}
