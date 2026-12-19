@@ -1,0 +1,42 @@
+-- The words of `main`'s claim. A text is a list of bytes, and a byte is a number.
+--
+-- `Own`, `Exchange` and `WritesOn` come from Rattle's library, as in `io1`. `Behind` and
+-- `Printing` are the same as there too.
+
+from Prim.Native.Nat use ℕ
+pub from Rattle.std.specs.System.Io use Own
+from Rattle.std.specs.System.Io use Exchange, WritesOn
+from RattleGenerated.Prelude use List, [], ◌++◌, ◌∷◌
+
+-- The text `Hello, `, with its comma and its space.
+abbrev pub hello : List ℕ
+hello = [ 72, 101, 108, 108, 111, 44, 32 ]
+
+-- What the program is to print, given the list of its arguments.
+--
+-- A definition by cases can take a list apart. The pattern `first ∷ rest` fits a list of one
+-- value or more: `first` is its first value, and `rest` is the list of the others. A `_` fits
+-- anything, and gives it no name. So `_ ∷ second ∷ _` fits a list of two values or more, and
+-- names the second. Such a pattern goes in parentheses. The lines are tried from the top, and
+-- the first one that fits counts.
+--
+-- On the right of the `=`, `a ++ b` is the list `a` followed by the list `b`, and `[ 10 ]` is
+-- the list of the one byte 10, which ends a line. Keep the spaces inside its brackets.
+abbrev pub greeting : List (List ℕ) → List ℕ
+-- TODO: Write the line for a list that has a name in it. It goes here, above the line for
+-- every other list. Its text is `hello`, then the name, then the byte 10. The name isn't the
+-- first value of the list: that one is the program's own path.
+greeting _ = []
+
+-- `Behind text calls waiting`: the program is on its way through the text. Each of the calls
+-- was a write to file 1, the standard output, of all the bytes of the text that were waiting
+-- then. Linux took some of those bytes from the front, or none if the write failed, and
+-- `waiting` is what is left now.
+abbrev pub Behind : (text : List ℕ) (calls : List Exchange) (waiting : List ℕ) → Type 0
+Behind text calls waiting = WritesOn 1 text [] calls waiting
+
+-- What `main` claims of every moment: the calls so far are behind the text by some list of
+-- bytes. So they have written a start of the text, and the program has made no other call.
+-- `(x : A) × ..` reads "there is an `x` for which ..".
+abbrev pub Printing : (text : List ℕ) → List Exchange → Type 0
+Printing text calls = (waiting : List ℕ) × Behind text calls waiting

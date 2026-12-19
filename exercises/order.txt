@@ -106,3 +106,6 @@ quizzes/quiz3
 27_threads/threads1
 27_threads/threads2
 27_threads/threads3
+28_io_contracts/io1
+28_io_contracts/io2
+28_io_contracts/io3

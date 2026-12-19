@@ -1,0 +1,28 @@
+-- The words of `main`'s claim. A text is a list of bytes, and a byte is a number.
+--
+-- `Own`, `Exchange` and `WritesOn` come from Rattle's library, as in `io1`, and so does
+-- `all_calls`: the list of all the calls in a log. The other words are those of `io1`.
+
+from Prim.Native.Nat use ℕ
+pub from Rattle.std.specs.System.Io use Own, all_calls
+from Rattle.std.specs.System.Io use Exchange, WritesOn
+from RattleGenerated.Prelude use List, [], ◌∷◌
+
+-- The line that the program is to print: `H`, `i` and the byte 10, which ends a line.
+abbrev pub line : List ℕ
+line = [ 72, 105, 10 ]
+
+-- `Behind text calls waiting`: the program is on its way through the text. Each of the calls
+-- was a write to file 1, the standard output, of all the bytes of the text that were waiting
+-- then. Linux took some of those bytes from the front, or none if the write failed, and
+-- `waiting` is what is left now.
+--
+-- So `Behind text calls []` says that the calls have written all of the text.
+abbrev pub Behind : (text : List ℕ) (calls : List Exchange) (waiting : List ℕ) → Type 0
+Behind text calls waiting = WritesOn 1 text [] calls waiting
+
+-- What `main` claims of every moment: the calls so far are behind the text by some list of
+-- bytes. So they have written a start of the text, and the program has made no other call.
+-- `(x : A) × ..` reads "there is an `x` for which ..".
+abbrev pub Printing : (text : List ℕ) → List Exchange → Type 0
+Printing text calls = (waiting : List ℕ) × Behind text calls waiting

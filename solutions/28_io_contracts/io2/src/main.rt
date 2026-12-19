@@ -1,0 +1,38 @@
+// `main` claims what this program writes for every list of arguments that it could be given.
+// `this-call.inputs.arguments` is that list, and its first value is the program's own path.
+// At every moment of a run, each system call so far was a write to file 1, and together they
+// have written a start of the text that `specs.greeting` makes of the arguments.
+//
+// `greeting` is the program's spec, in `specs/Lib.antt`. For a list with a name in it, the
+// text is `Hello, `, the name and the byte that ends a line. For any other list, it is empty.
+// Those two lines say what the output should be, and nothing about how to produce it. The
+// build proves that the code below agrees with them.
+//
+// A spec can be wrong too, and then the proof fails just as it does for wrong code. Take the
+// first `_ ∷` out of `greeting`'s first line, so that it greets the program's own path. The
+// build fails with the goal `write_all-always` again. Then put it back.
+
+use std::env;
+use std::io;
+
+const OUTPUT: u32 = 1;
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own (specs.Printing (specs.greeting this-call.inputs.arguments)) io.log }
+{
+    // `env::args()` gives the program's arguments. `next_bytes` takes the next one off that
+    // list, or gives `None` if none is left. The first is the path, which isn't used here.
+    let mut arguments = env::args();
+    let _path = arguments.next_bytes();
+    // The text is put together in a vector. `extend_from_slice` adds a slice's bytes at the
+    // end of one, and `&text` lends the vector to `write_all` as a slice.
+    let mut text = Vec::new();
+    if let Some(name) = arguments.next_bytes() {
+        text.extend_from_slice(b"Hello, ");
+        text.extend_from_slice(name);
+        text.push(b'\n');
+    }
+    let _ = io::write_all(OUTPUT, &text);
+    0
+}

@@ -1,0 +1,51 @@
+// The last program printed one fixed line. This one greets whoever its first argument names:
+// run as `io2 Ada`, it prints `Hello, Ada`. What it writes depends on its arguments, so its
+// claim has to say what it writes for every list of arguments that it could be given.
+//
+// A clause of `main` can name that list: `this-call.inputs.arguments` is the program's
+// arguments. Each argument is a text, which is a list of bytes, and the first of them is the
+// program's own path. So for `io2 Ada` the list has two texts, and the name is the second.
+//
+// The clause below is the one of `io1`, but its text is worked out from the arguments:
+//
+//     specs.Printing (specs.greeting this-call.inputs.arguments)
+//
+// `greeting` is a function from the list of arguments to the text that the program is to
+// print. It is the program's spec: a few lines of `specs/Lib.antt` that say what the output
+// should be, and nothing about how to produce it. The build then proves, for every list of
+// arguments, that the program writes a start of that text and nothing else.
+//
+// The program is right, and so is its clause. What isn't finished is the spec. As handed out,
+// `greeting` says that the text is empty whatever the arguments are, so the claim allows the
+// program to write no byte at all. The build fails in `main` with the goal `write_all-always`,
+// which asks that `main`'s clause allows every call that `write_all` may make. Its error
+// lists all that is known in `main`, and the line to look for starts with `goal`. That goal
+// is false for as long as the spec is, so the proof that the error offers to paste is no way
+// out.
+//
+// Nothing in this file has to change. The place to edit is `specs/Lib.antt`.
+
+use std::env;
+use std::io;
+
+const OUTPUT: u32 = 1;
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own (specs.Printing (specs.greeting this-call.inputs.arguments)) io.log }
+{
+    // `env::args()` gives the program's arguments. `next_bytes` takes the next one off that
+    // list, or gives `None` if none is left. The first is the path, which isn't used here.
+    let mut arguments = env::args();
+    let _path = arguments.next_bytes();
+    // The text is put together in a vector. `extend_from_slice` adds a slice's bytes at the
+    // end of one, and `&text` lends the vector to `write_all` as a slice.
+    let mut text = Vec::new();
+    if let Some(name) = arguments.next_bytes() {
+        text.extend_from_slice(b"Hello, ");
+        text.extend_from_slice(name);
+        text.push(b'\n');
+    }
+    let _ = io::write_all(OUTPUT, &text);
+    0
+}

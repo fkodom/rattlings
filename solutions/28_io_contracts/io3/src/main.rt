@@ -1,0 +1,45 @@
+// `main` now claims two things. `always io` is about every moment of a run: each system call
+// so far was a write to file 1, and together they have written a start of the line.
+// `ensures io` is about the end: if the program exits with status 0, its calls have written
+// all of the line.
+//
+// `main` proves the second from `print`'s `ensures io`, since a caller knows only a contract.
+// In a function that isn't `main`, `io.old` is the list of the program's calls when the
+// function is called, and `io.new` is that list when it returns. One line of `proofs/Lib.antt`
+// takes `main` from its own calls to `specs.all_calls io.log`, the list of all the calls.
+//
+// With its `ensures io`, `print` can no longer give back 0 after a write that failed. To see
+// the other status, send the output to `/dev/full`, a file of Linux that takes no byte. From
+// the folder of `./rattlings`, this prints 1:
+//
+//     bazel-bin/exercises/28_io_contracts/io3/io3 > /dev/full; echo $?
+//
+// As in chapter 21, ask what the claim still doesn't say. It says nothing of a status other
+// than 0, so a program that wrote nothing and exited with 1 would keep it. The claim of
+// `programs2` also said when that status is allowed. And no claim here says that the program
+// ends: a system call may wait forever.
+
+use std::io;
+
+const OUTPUT: u32 = 1;
+
+/// Writes the text to the standard output, and gives back the program's exit status.
+#[never_panics]
+fn print(text: &[u8]) -> u8
+    requires io { io.old ≡ [] }
+    always io { specs.Own (specs.Printing text.now) io.log }
+    ensures io { result ≡ 0 → specs.Behind text.now io.new [] }
+{
+    match io::write_all(OUTPUT, text) {
+        Ok(()) => 0,
+        Err(_) => 1,
+    }
+}
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own (specs.Printing specs.line) io.log }
+    ensures io { result ≡ 0 → specs.Behind specs.line (specs.all_calls io.log) [] }
+{
+    print(b"Hi\n")
+}

@@ -1,0 +1,32 @@
+// `main` claims what this program writes, and the build proves it. At every moment of a run,
+// each system call so far was a write to file 1, and together they have written a start of
+// the line `Hi`. So no run of this program prints another text, writes to another file, or
+// reads anything.
+//
+// The clause `always io` has to hold after each call that the program makes. `io.log` is the
+// log up to that moment, and `specs.Own (CLAIM) io.log` says that CLAIM holds of the list of
+// the calls so far. `specs/Lib.antt` defines the words of this CLAIM.
+//
+// The build compares the call that the code makes with the claim. Change a letter of the text
+// below, and it fails with the goal `write_all-always`. Then put the letter back.
+//
+// The build checks that a claim is true, and not that it says much. `always io { ⊤ }` would
+// build too, and `⊤` is the claim that is always true. So read a program's `always io` before
+// you trust its output, as you would read any contract.
+//
+// `#[never_panics]` promises that `main` doesn't panic. Nothing here promises that it ends, as
+// `#[total]` would, since a system call may wait forever.
+
+use std::io;
+
+const OUTPUT: u32 = 1;
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own (specs.Printing specs.line) io.log }
+{
+    // `b"Hi\n"` is a text as bytes: `H`, `i` and `\n`, the byte that ends a line. `write_all`
+    // gives back a `Result` that says whether the write worked, and `let _ =` throws it away.
+    let _ = io::write_all(OUTPUT, b"Hi\n");
+    0
+}

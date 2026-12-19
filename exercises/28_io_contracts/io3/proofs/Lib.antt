@@ -1,0 +1,22 @@
+-- The default tactic, and the answer to the one goal of `main` that it can't find by itself.
+-- This file is right for the finished program, so there is nothing here to change.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattle.io3.crate.needs use main-returns-goal
+from Rattle.std.specs.Lemmas.Claims use only_own
+
+-- The goal `returns` of `main` asks for its `ensures io`, which speaks of `all_calls log`:
+-- every call in the program's log, when `main` returns. What `main` knows is about the calls
+-- that it has made itself, which are the ones that `print`'s contract speaks of. The library's
+-- lemma `only_own` says that the two lists are the same, for a program whose `always io` uses
+-- `Own`. `rw` rewrites the goal by that equation. `grind` then proves it from `main`'s facts,
+-- with the default tactic's rule set.
+--
+-- An answer to a single goal is named after its function and the goal. `known` has the facts,
+-- and `log` is the program's log when `main` returns. `ends` says that `main`'s `always io`
+-- held after each call in that log, which is what `only_own` needs.
+pub main-returns {𝓁} : main-returns-goal {𝓁}
+main-returns known log ends = rw (only_own ends) (grind default_tactic)

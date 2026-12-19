@@ -1,0 +1,45 @@
+// Chapter 19 handed you programs whose claims about their output were written already. In this
+// chapter you write such claims yourself, and this is the smallest one.
+//
+// This program prints one line. `io::write_all(file, bytes)` writes bytes to a file that the
+// program has open. Linux numbers those files, and 1 is the standard output. Writing is a
+// system call: the program asks Linux to do it.
+//
+// A function may make a system call only if its contract says so. The `main` of `intro1` said
+// it with `#[unconfined]`: it may do any IO at all, and so it could claim nothing. A verified
+// program says instead what its calls are, in a clause of `main` that starts with `always io`.
+// The clause stands where an `ensures` would, and it has this shape:
+//
+//     always io { specs.Own (CLAIM) io.log }
+//
+// Rattle keeps a log of a program's system calls, and this clause has to hold after each call
+// that the program makes. `io.log` is the log up to that moment, so the clause is about every
+// moment of a run. `specs.Own (CLAIM) io.log` says that CLAIM holds of the list of the calls
+// so far. `Own` is a word of Rattle's library, which `specs/Lib.antt` passes on to clauses.
+//
+// The CLAIM is made of this crate's own words, which that file defines. Here it is
+// `specs.Printing specs.line`: each call so far was a write to file 1, and together they have
+// written a start of the line `Hi`. A start may be nothing yet, or the whole line.
+//
+// As handed out, `main` has no clause about IO. So it may make no system call, and the build
+// refuses its call of `write_all`. Its error says that `write_all` "may do any IO". That is
+// only how it counts for a caller with no clause about IO. `write_all` has `io` clauses of its
+// own, which say just what it writes, and a caller that has an `io` clause can use them.
+//
+// `#[never_panics]` promises that `main` doesn't panic. Nothing here promises that it ends, as
+// `#[total]` would, since a system call may wait forever.
+
+use std::io;
+
+const OUTPUT: u32 = 1;
+
+// TODO: Give `main` an `always io` clause of the shape above, with `specs.Printing specs.line`
+// as its CLAIM. The build's error advises `#[unconfined]` instead. Don't follow it: that mark
+// would let `main` do any IO, and the program would claim nothing.
+#[never_panics]
+fn main() -> u8 {
+    // `b"Hi\n"` is a text as bytes: `H`, `i` and `\n`, the byte that ends a line. `write_all`
+    // gives back a `Result` that says whether the write worked, and `let _ =` throws it away.
+    let _ = io::write_all(OUTPUT, b"Hi\n");
+    0
+}

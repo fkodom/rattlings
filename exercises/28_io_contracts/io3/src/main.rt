@@ -1,0 +1,67 @@
+// The last two claims were about every moment of a run. Such a claim can't say that a program
+// gets anything done: "what it has written so far is a start of the line" is true of a program
+// that never writes a byte. It is also true of the program of `io1` when its write fails, and
+// that program then exits with status 0, as if all were well.
+//
+// What a program has done by its end is for a second clause, `ensures io`. It holds when
+// `main` returns, and in it `result` is the exit status. The one below says: if the status is
+// 0, then the program's calls have written all of the line. It has two new words:
+//
+// - `specs.all_calls io.log` is the list of all the calls in the log.
+// - `specs.Behind text calls waiting` is what `Printing` is made of. Each of the calls was a
+//   write of the bytes of the text that were waiting then, and `waiting` is what is left. With
+//   `[]` in that place, which is the empty list, no byte is left.
+//
+// `main` leaves the writing to `print`, and a caller knows only its callee's contract. A
+// function that isn't `main` has `io` clauses of its own, about the list of the calls that
+// the program has made:
+//
+// - `requires io { .. }` is about `io.old`, that list when the function is called. `print`
+//   asks for an empty one, so it has to make the program's first call.
+// - `always io { .. }` is as in `main`: it holds of `io.log` after each call.
+// - `ensures io { .. }` is about `io.new`, that list when the function returns, and `result`.
+//
+// `print` has the first two, and no `ensures io` yet. So `main` learns nothing about the calls
+// that `print` has made by the time it returns, and can't prove its own `ensures io`.
+//
+// Work as in chapter 21. First give `print` the clause that `main` needs. The build then
+// refuses `print`'s body, which it accepted before. Fix that last. Even then the claim allows
+// a program that always exits with 1, since it speaks only of status 0. The `Exits` of
+// `programs2` shows how to close that: it allows a 1 only if the last call failed.
+//
+// The goal for `main`'s `ensures io` is called `returns`, and it is beyond the default
+// tactic. One line of `proofs/Lib.antt` answers it, and that line is written for you. As
+// handed out, the build stops there, since `grind` found no proof. Its error says that the
+// goal fails where it asks for `WritesOn 1 line [] known.print.io []`. That is `Behind` with
+// its definition filled in, and `known.print.io` is the list of the calls when `print` has
+// returned. The error advises a lemma. Leave the line as it is: what it lacks is a fact about
+// `print`, and only `print`'s contract can give one.
+
+use std::io;
+
+const OUTPUT: u32 = 1;
+
+// TODO: Give `print` an `ensures io` clause, on a line below its `always io`. It says: if the
+// result is 0, then no byte of the text is left when `print` returns. "If P, then Q" is
+// written `P → Q`, and here Q is `specs.Behind text.now io.new []`. Leave `main`'s clauses
+// as they are.
+/// Writes the text to the standard output, and gives back the program's exit status.
+#[never_panics]
+fn print(text: &[u8]) -> u8
+    requires io { io.old ≡ [] }
+    always io { specs.Own (specs.Printing text.now) io.log }
+{
+    // TODO: Once `print` has its clause, the build refuses this body with the goal `returns`,
+    // since it gives back 0 even if the write failed. Give back 0 for an `Ok(())` from
+    // `write_all`, and 1 for an `Err(_)`.
+    let _ = io::write_all(OUTPUT, text);
+    0
+}
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own (specs.Printing specs.line) io.log }
+    ensures io { result ≡ 0 → specs.Behind specs.line (specs.all_calls io.log) [] }
+{
+    print(b"Hi\n")
+}
