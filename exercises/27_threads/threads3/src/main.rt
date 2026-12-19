@@ -1,0 +1,87 @@
+// Locks can bring a program to a halt. Say that one thread holds lock A and waits for lock B,
+// while another holds B and waits for A. Neither ever gets its second lock. That is a
+// deadlock. Nothing rules it out for a plain `Mutex`, which is why the last `main` couldn't be
+// `#[total]`.
+//
+// The cure is an old one: give each lock a level, and let a thread that holds a lock take only
+// locks of a lower level. Then no two threads can wait for each other. In Rattle, the build
+// proves that every thread keeps to that rule. A `Mutex<T, Leveled>` is a lock with a level,
+// and each `lock()` of one is a goal, which asks that this lock may be taken there. Where a
+// variable NAME gets the guard, the goal is `lock-NAME-ends`.
+//
+// So this `main` is `#[total]` again: the build proves that the program ends, whichever thread
+// gets which lock when. It can't deadlock.
+//
+// A price tag has two numbers: a draft, which the staff edit, and the price that is shown to
+// customers. One thread publishes the draft while the other throws it away. As handed out,
+// `revert` could deadlock with `publish`, and the build refuses it. Its error says which rule
+// is broken, in the first two lines that start with `--` below the goal.
+//
+// The comments beside the code say how a lock gets its level, and how to read the clauses of
+// `publish` and of the two closures. The fix needs none of that.
+
+use std::sync::{Leveled, Mutex};
+use std::thread;
+
+/// A price tag. The staff edit the draft, and the customers see what is shown.
+///
+/// To a clause, a lock with a level is that level, and level 2 is written `Some 2`. So the
+/// invariant `levels` says which lock has which level. `main` proves it where it makes the
+/// tag, and every function that is handed a tag may assume it.
+#[derive(Drop)]
+struct PriceTag {
+    draft: Mutex<u8, Leveled>,
+    shown: Mutex<u8, Leveled>,
+    ghost levels: { (draft ≡ Some 2) × (shown ≡ Some 1) },
+}
+
+/// Shows the draft to the customers.
+///
+/// `#[total]` promises that a function never panics, and that it ends. A function that locks
+/// can't promise the second outright, since that depends on the locks that its caller holds.
+/// So `publish` has `#[never_panics]` for the first, and for the second a `total_if` clause,
+/// which says when a call ends. Read this one as: wherever a lock of level 2 may be taken.
+/// The 3 is that level plus 1.
+#[never_panics]
+fn publish(tag: &PriceTag)
+    total_if { 3 < this-call.lock_limit }
+{
+    let draft = tag.draft.lock();
+    let mut shown = tag.shown.lock();
+    // `*draft` is the number behind the guard `draft`.
+    *shown = *draft;
+}
+
+/// Throws the draft away, and starts again from the price that is shown.
+#[never_panics]
+fn revert(tag: &PriceTag)
+    total_if { 3 < this-call.lock_limit }
+{
+    // TODO: These two lines take the lock of level 1 and then, while they hold it, the lock of
+    // level 2. Swap them, so that the higher level is taken first, as in `publish`. Delete
+    // nothing, and leave the levels and the clauses as they are.
+    let shown = tag.shown.lock();
+    let mut draft = tag.draft.lock();
+    *draft = *shown;
+}
+
+#[total]
+fn main() -> u8 {
+    // `with_level` makes a lock with a level. A level is a number that only proofs see, so it
+    // isn't written here: `proofs/Invariants.antt` gives it, 2 for `draft` and 1 for `shown`.
+    let draft = Mutex::with_level(7);
+    let shown = Mutex::with_level(3);
+    let tag = PriceTag { draft, shown };
+    // A closure's clauses go between its bars and its body. Each of these two has to end,
+    // since `main` is `#[total]`, and with no clause it would have to end wherever it's
+    // called. Like `publish`, it can't promise that. So it says when it ends, with the clause
+    // of the function that it calls.
+    thread::join(
+        || total_if { 3 < this-call.lock_limit } { publish(&tag) },
+        || total_if { 3 < this-call.lock_limit } { revert(&tag) },
+    );
+    // The exit status is the price that is shown in the end: 7 if `publish` got its locks
+    // first, and 3 if `revert` did.
+    let price = *tag.shown.lock();
+    price
+}

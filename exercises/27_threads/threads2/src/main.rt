@@ -1,0 +1,71 @@
+// The two threads of the last exercise shared nothing: each worked out a number of its own. To
+// change one value together, threads need a lock.
+//
+// `Mutex::new(value)` puts a value behind a lock. `lock()` waits until no other thread holds
+// that lock, and gives back a guard. Whoever has the guard has the value: a method that is
+// called on the guard works on the value behind it, as `guard.add_one()` does below. When the
+// guard goes out of scope, the lock is free for the next thread. (As with `join`, there is
+// nothing to `unwrap`.) In the end, `into_inner()` uses the lock up and gives back the value.
+//
+// `thread::join` returns only when both closures are done, so they may borrow from `main`:
+// each of these gets a `&tally`. (A closure for `thread::spawn` can't borrow so, since its
+// thread may outlive `main`'s variables. There, as in Rust, each thread would own an `Arc`,
+// which is a pointer that lets several owners share one value.)
+//
+// A plain `Mutex` like this one asks for no proof. In return, the build can say little of it:
+//
+//   - It doesn't know what is behind the lock. Each function is proved by itself, and whenever
+//     a thread gets the lock, another may just have changed the value. All that a proof can
+//     rely on is what holds for every value of the type, which is the type's invariant.
+//   - It can't rule out that a `lock()` waits forever. So code that locks a plain `Mutex` can't
+//     be `#[total]`, and this `main` isn't. The next exercise is about that.
+//
+// A hall has room for 200 people. It has two doors, and each lets 60 people in, on a thread of
+// its own. `main` exits with the tally, and claims that it's at most 200, whichever thread gets
+// the lock when. `add_one` sees to that. But `Tally` doesn't say so, and `main` knows only the
+// type of what it takes out of the lock: the fact `into_inner-total` has just a range for
+// `count`. So the build fails with the goal `returns`, and shows a count that fits that fact
+// and breaks the claim.
+
+use std::sync::Mutex;
+use std::thread;
+
+/// How many people are in the hall.
+#[derive(Drop)]
+struct Tally {
+    count: u8,
+    // TODO: State here, as an invariant, that `count` is at most 200. An invariant is a line
+    // such as `ghost is_even: { count % 2 ≡ 0 },`, and `≤` means "is at most". Leave `main` and
+    // its claim alone.
+}
+
+impl Tally {
+    /// Counts one more, unless the hall is full.
+    #[total]
+    fn add_one(&mut self) {
+        if self.count < 200 {
+            self.count += 1;
+        }
+    }
+}
+
+/// Lets 60 people in at one door, and counts each of them. The loop needs no invariant, since
+/// nothing has to be known once it's done, and no measure, since this function isn't total.
+fn open_door(tally: &Mutex<Tally>) {
+    let mut people: u8 = 0;
+    while people < 60 {
+        // The guard goes out of scope at the end of each turn, which frees the lock.
+        let mut guard = tally.lock();
+        guard.add_one();
+        people += 1;
+    }
+}
+
+fn main() -> u8
+    ensures { result ≤ 200 }
+{
+    let tally = Mutex::new(Tally { count: 0 });
+    thread::join(|| open_door(&tally), || open_door(&tally));
+    let total = tally.into_inner();
+    total.count
+}

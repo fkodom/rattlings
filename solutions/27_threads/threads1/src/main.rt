@@ -1,0 +1,27 @@
+// `thread::join` runs its first closure on a new thread and its second on this one, waits for
+// both, and ensures what the two ensure. So the build proves that this program exits with
+// status 42, though one of the two areas is worked out on another thread. `#[total]` covers
+// that thread too: the program ends, and it leaves no thread behind.
+//
+// `thread::spawn` and `handle.join()` are still the way to start a thread that outlives the
+// function that started it. They move a value from one thread to another, but what the closure
+// ensures of that value comes along only in a proof by hand.
+
+use std::thread;
+
+/// The floor of a room, in square meters.
+#[total]
+fn area(width: u8, length: u8) -> u8
+    requires { width * length ≤ 255 }
+    ensures { result ≡ width * length }
+{
+    width * length
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    let (kitchen, hall) = thread::join(|| area(3, 4), || area(6, 5));
+    kitchen + hall
+}

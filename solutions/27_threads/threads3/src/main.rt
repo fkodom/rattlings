@@ -1,0 +1,73 @@
+// Both functions now take `draft`, of level 2, before `shown`, of level 1. A thread that holds
+// `shown` never waits for `draft`, so the two threads can't wait for each other.
+//
+// `main` is `#[total]`, so the build has proved that this program ends, whichever thread gets
+// which lock when. That is a claim about every run. A test could only try a few, and a
+// deadlock tends to show up in none of them.
+//
+// The program has no claim about its exit status. That is 7 if `publish` got the locks first,
+// and 3 if `revert` did, and nothing says which of them does. When we ran it, `revert` always
+// did: it is on the thread that is running already, and a new thread takes a moment to start.
+
+use std::sync::{Leveled, Mutex};
+use std::thread;
+
+/// A price tag. The staff edit the draft, and the customers see what is shown.
+///
+/// To a clause, a lock with a level is that level, and level 2 is written `Some 2`. So the
+/// invariant `levels` says which lock has which level. `main` proves it where it makes the
+/// tag, and every function that is handed a tag may assume it.
+#[derive(Drop)]
+struct PriceTag {
+    draft: Mutex<u8, Leveled>,
+    shown: Mutex<u8, Leveled>,
+    ghost levels: { (draft ≡ Some 2) × (shown ≡ Some 1) },
+}
+
+/// Shows the draft to the customers.
+///
+/// `#[total]` promises that a function never panics, and that it ends. A function that locks
+/// can't promise the second outright, since that depends on the locks that its caller holds.
+/// So `publish` has `#[never_panics]` for the first, and for the second a `total_if` clause,
+/// which says when a call ends. Read this one as: wherever a lock of level 2 may be taken.
+/// The 3 is that level plus 1.
+#[never_panics]
+fn publish(tag: &PriceTag)
+    total_if { 3 < this-call.lock_limit }
+{
+    let draft = tag.draft.lock();
+    let mut shown = tag.shown.lock();
+    // `*draft` is the number behind the guard `draft`.
+    *shown = *draft;
+}
+
+/// Throws the draft away, and starts again from the price that is shown.
+#[never_panics]
+fn revert(tag: &PriceTag)
+    total_if { 3 < this-call.lock_limit }
+{
+    let mut draft = tag.draft.lock();
+    let shown = tag.shown.lock();
+    *draft = *shown;
+}
+
+#[total]
+fn main() -> u8 {
+    // `with_level` makes a lock with a level. A level is a number that only proofs see, so it
+    // isn't written here: `proofs/Invariants.antt` gives it, 2 for `draft` and 1 for `shown`.
+    let draft = Mutex::with_level(7);
+    let shown = Mutex::with_level(3);
+    let tag = PriceTag { draft, shown };
+    // A closure's clauses go between its bars and its body. Each of these two has to end,
+    // since `main` is `#[total]`, and with no clause it would have to end wherever it's
+    // called. Like `publish`, it can't promise that. So it says when it ends, with the clause
+    // of the function that it calls.
+    thread::join(
+        || total_if { 3 < this-call.lock_limit } { publish(&tag) },
+        || total_if { 3 < this-call.lock_limit } { revert(&tag) },
+    );
+    // The exit status is the price that is shown in the end: 7 if `publish` got its locks
+    // first, and 3 if `revert` did.
+    let price = *tag.shown.lock();
+    price
+}

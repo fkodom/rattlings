@@ -1,0 +1,61 @@
+// A program can do several things at once, each on a thread of its own.
+//
+// `thread::spawn` starts a thread. It takes a closure, which is a function with no name,
+// written where it's used. In `|| area(3, 4)`, the two bars hold the closure's parameters, of
+// which there are none, and the call after them is its body. Unlike a function, a closure may
+// use the variables of the function that it's written in, as those of the next exercise do. The
+// new thread runs the closure while the thread that started it carries on. `spawn` gives back a
+// handle, and `handle.join()` waits until the new thread is done and gives back what the
+// closure returned. (In Rust, `join` gives a `Result`, which says whether the thread panicked.
+// In Rattle a panic stops the whole program at once, so `join` gives the value itself, with
+// nothing to `unwrap`.)
+//
+// This `main` measures two rooms, the kitchen on a new thread, and claims to exit with the
+// area of both. The build can't prove that. `spawn` and `join` do say what comes back through
+// a handle, but in another kind of clause, which the build calls `ensures*`. A proof can use
+// that only by hand, in the logic underneath Rattle, and this course doesn't go there. Without
+// such a proof, as the build's own note says, a call forgets its `ensures*`. Compare two of the
+// facts that the build prints among the goals: `area-hall` has an `ensures`, and `join-kitchen`
+// has only a `range`, which says that the number is a `u8`.
+//
+// So three goals are open. `main` is `#[total]`, so each of its calls has to end, and nothing
+// says that the wait for the thread does (`join-kitchen-ends`). Nor does anything say that the
+// two areas fit in a `u8` together (`overflow_add-result`), or that they come to 42 (`returns`).
+//
+// Rattle's library has a second way to start a thread, which Rust's lacks: the function
+// `thread::join(first, second)`, which isn't a handle's `join()`. It takes two closures. It
+// runs `first` on a new thread and `second` on the thread that called it, waits for both, and
+// gives back their two results as a pair:
+//
+//     let (left, right) = thread::join(|| .., || ..);
+//
+// One call starts the thread and waits for it, so its contract is an ordinary one: it ensures
+// what the two closures ensure, and it ends if they do. Rattle works out a closure's contract
+// from its body, so these closures need no clauses. (The build's error starts with the
+// contract that it worked out for the closure below.)
+
+use std::thread;
+
+/// The floor of a room, in square meters.
+#[total]
+fn area(width: u8, length: u8) -> u8
+    requires { width * length ≤ 255 }
+    ensures { result ≡ width * length }
+{
+    width * length
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    // TODO: Measure the two rooms with one call of `thread::join`, in place of the next three
+    // lines. Leave `#[total]` and the `ensures` line alone. Two calls of `area` with no thread
+    // would build too, but then the program would do one thing at a time. Don't follow the
+    // build's advice here: no tactic proves these goals from the facts that it shows, and its
+    // note about `Invariants.antt` is where a proof by hand would start.
+    let handle = thread::spawn(|| area(3, 4));
+    let hall = area(6, 5);
+    let kitchen = handle.join();
+    kitchen + hall
+}

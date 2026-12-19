@@ -1,0 +1,52 @@
+// A proof knows nothing of the value behind a lock but its type, since any thread may have
+// changed it. So what the threads have to agree on is an invariant of that type. Each of them
+// keeps it, in `add_one`, and each may assume it, whichever thread had the lock before.
+//
+// That is how the build proves a claim about this program's exit status that holds whichever
+// thread gets the lock when: it is at most 200. Run it, and it exits with 120. The build can't
+// prove that number. It would take a proof by hand of what each thread has added so far, like
+// the one in `$RATTLE_HOME/rattle/tests/programs/counter`.
+//
+// `main` isn't `#[total]`, since nothing rules out that a `lock()` on a plain `Mutex` waits
+// forever. The next exercise is about that.
+
+use std::sync::Mutex;
+use std::thread;
+
+/// How many people are in the hall.
+#[derive(Drop)]
+struct Tally {
+    count: u8,
+    ghost fits: { count ≤ 200 },
+}
+
+impl Tally {
+    /// Counts one more, unless the hall is full.
+    #[total]
+    fn add_one(&mut self) {
+        if self.count < 200 {
+            self.count += 1;
+        }
+    }
+}
+
+/// Lets 60 people in at one door, and counts each of them. The loop needs no invariant, since
+/// nothing has to be known once it's done, and no measure, since this function isn't total.
+fn open_door(tally: &Mutex<Tally>) {
+    let mut people: u8 = 0;
+    while people < 60 {
+        // The guard goes out of scope at the end of each turn, which frees the lock.
+        let mut guard = tally.lock();
+        guard.add_one();
+        people += 1;
+    }
+}
+
+fn main() -> u8
+    ensures { result ≤ 200 }
+{
+    let tally = Mutex::new(Tally { count: 0 });
+    thread::join(|| open_door(&tally), || open_door(&tally));
+    let total = tally.into_inner();
+    total.count
+}

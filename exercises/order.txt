@@ -103,3 +103,6 @@ quizzes/quiz3
 26_closures_and_iterators/closures2
 26_closures_and_iterators/iterators1
 26_closures_and_iterators/iterators2
+27_threads/threads1
+27_threads/threads2
+27_threads/threads3

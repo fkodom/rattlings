@@ -1,0 +1,24 @@
+-- The levels of the two locks that `main` makes. There is nothing here to change. This file is
+-- written in AnTT, like the `proofs/Invariants.antt` of a loop.
+--
+-- A level exists only in proofs. So `Mutex::with_level` takes it as a ghost argument: one that
+-- isn't written in the call, and that this file gives instead. The function that makes the call
+-- gets a record here, under its own name. In it, `with_level-draft-ghosts` stands for the ghost
+-- arguments of the call of `with_level` whose result goes to the variable `draft`. There is one
+-- such argument, `level`, and `Some 2` is level 2.
+--
+-- The first two lines below are the same in every `proofs/Invariants.antt`, and the two after
+-- them bring in the names that this file uses. The record's first line has `{𝓁}` twice here,
+-- where a function with a loop has `{𝓁}` and `{𝓁, _}`.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.threads3.crate.given use main-given
+from RattleGenerated.Prelude use Some
+
+abbrev pub main {𝓁} : main-given {𝓁}
+main = record {
+  with_level-draft-ghosts = record { level = Some 2 };
+  with_level-shown-ghosts = record { level = Some 1 };
+}
