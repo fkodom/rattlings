@@ -1,0 +1,55 @@
+# For maintainers: publishes a prebuilt Rattle compiler as a release of Rattlings.
+#
+# tools/pack-release.sh writes the release's files into a folder. Push that folder, named
+# `release`, as the only content of a branch that shares no history with main. Then run this
+# workflow from main with that branch's name, and delete the branch once the release is there.
+# The files come by a branch because they are too large to attach in any other way that needs
+# no more than a push.
+
+name: Release the prebuilt toolchain
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch whose folder `release` has the files
+        required: true
+      tag:
+        description: The release's tag, named for Rattle's commit, such as rattle-3237c14
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+
+      # A push can't hold a file above 100 MB, so pack-release.sh cuts the larger ones into parts.
+      - name: Join the parts and check every file
+        working-directory: release
+        run: |
+          for first in *.part-aa; do
+            [ -e "$first" ] || continue
+            cat "${first%aa}"* > "${first%.part-aa}"
+            rm "${first%aa}"*
+          done
+          sha256sum --check --strict SHA256SUMS
+
+      # The tag goes on main, so that it doesn't keep the branch's files in the repository.
+      - name: Publish the release
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          title=$(head -n 1 NOTES.md)
+          tail -n +3 NOTES.md > body.md
+          rm NOTES.md
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target main \
+            --title "${title#\# }" --notes-file body.md --latest=false \
+            $(ls | grep -v '^body\.md$')
