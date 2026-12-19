@@ -30,6 +30,14 @@ right are in Rattle's folder rattle/.
   proofs/Invariants.antt of tests/programs/inputs/echo.
 - 19_verified_programs/programs3 has src/main.rt, specs/Lib.antt, proofs/Lib.antt,
   proofs/Invariants.antt and proofs/Events.antt of tests/programs/cat.
+- 29_async/async1, async2 and async3 have the function `run` of tests/programs/blocks/src/main.rt,
+  and its loop's invariant, proofs/Invariants.antt, from the same place. async2 and async3 also
+  have `Pause` and its impl of tests/programs/cancel/src/main.rt.
+- 30_unsafe/unsafe2 and unsafe3 have the function `byte_at` of
+  tests/programs/by_hand/slice/src/lib.rt, and its proof, proofs/Lib.antt of the same place, as
+  proofs/ByHand.antt.
+- 32_assembly/assembly1 and assembly2 have, as proofs/Lib.antt, a proof after `same-asm-by_hand`
+  of tests/programs/levels/assembly/proofs/Lib.antt.
 
 Each exercise's file is under both exercises/ and solutions/. They differ from Rattle's in the
 crate's name, in comments that are written for learners, in a default tactic's line, and in the
@@ -43,3 +51,18 @@ as any Rattle program of their kind would. The closest are 13_proofs/proofs1 (te
 13_proofs/proofs2 and proofs3 (the crate `sift` of the rattle skill), 15_invariants_and_models/models1
 and models2 (`Tally` in tests/programs/separate/a) and 16_generics_and_traits/traits2 (`Score` in
 docs/REFERENCE.md).
+
+In the later chapters, the closest are:
+
+- 23_strings/strings4: `again` in tests/programs/text.
+- 24_hash_maps/hash_maps2: library/std/tests/porting/cited.
+- 26_closures_and_iterators/closures2: `apply` in
+  compiler/proving/proof-terms/tests/examples/closures/inferred, and the closure under "Each clause"
+  in docs/REFERENCE.md.
+- 26_closures_and_iterators/iterators2: the default tactic's lines of
+  library/std/tests/iterators/collected/proofs/Lib.antt.
+- 27_threads/threads3: tests/programs/counter/proofs/Invariants.antt, and
+  compiler/proving/proof-terms/tests/examples/resources/guards.
+- 28_io_contracts: library/std/tests/system/whole_writes and tests/programs/inputs/echo.
+- 29_async/async3: `take_ticket` in tests/programs/cancel.
+- 32_assembly/assembly1: `same` in tests/programs/asm_identity.
