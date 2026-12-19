@@ -20,8 +20,8 @@ An instance is Agent 37's word for one of their machines. Create one in the dash
 | Choice | Pick | Why |
 |---|---|---|
 | Template | `agent37-base` | A plain Linux machine with a terminal in the browser. It has `git`, `curl`, `xz` and `gcc`, which the setup needs, and the editors `nano` and `vim`. |
-| Size | 4 vCPU and 8 GB of memory | 4 GB would do, but the smallest size can't have the disk below. |
-| Disk | 20 GB | The course fills about 12 GB as you go. |
+| Size | 4 vCPU and 8 GB of memory | The smallest size, 2 vCPU and 4 GB, has memory enough, but its disk stops at 12 GB. |
+| Disk | 20 GB | The course takes 9 GB once it is set up, and about 12 GB by its end. |
 | Auto-sleep | On | The instance sleeps when you leave it, and then you pay for its disk alone. Without it, it bills for every hour of the month. |
 
 Leave everything else as it is. If you'd rather create the instance from your own terminal, see [with Agent 37's API](#with-agent-37s-api) at the end.
