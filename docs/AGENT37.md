@@ -3,7 +3,7 @@
 This page takes you from nothing to your first Rattle exercise in about ten minutes, with only a browser. Rattle only runs on x86-64 Linux, so the course runs on a Linux machine that you rent from [Agent 37](https://www.agent37.com).
 
 > [!NOTE]
-> Agent 37 is a paid service. Neither it nor Rattle's authors have any part in Rattlings, and the compiler that the setup fetches is an unofficial build of Rattle's. Prices and the dashboard are described as Agent 37's docs gave them on 2026-12-19. If something differs, please [open an issue](https://github.com/fkodom/rattlings/issues).
+> Agent 37 is a paid service. Neither it nor Rattle's authors have any part in Rattlings, and the compiler that the setup fetches is an unofficial build of Rattle's. Prices, the dashboard and SSH are described as Agent 37's docs gave them on 2026-12-19. If something differs, please [open an issue](https://github.com/fkodom/rattlings/issues).
 
 ## 1. Create a machine
 
@@ -17,7 +17,20 @@ This page takes you from nothing to your first Rattle exercise in about ten minu
    | Disk | 20 GB. The course takes about 12 GB, and the smallest size can't have more. |
    | Auto-sleep | On, so that you pay only for the disk while you are away |
 
-3. Open the instance's terminal.
+3. Open the instance's terminal from the dashboard.
+
+   **Or connect over SSH**, to work in your own terminal or editor. That needs Node.js 20 or later on your computer, and an API key from the dashboard's [API keys](https://www.agent37.com/dashboard/cloud/api-keys) page. On your computer, once:
+
+   ```sh
+   npm install -g agent37     # Agent 37's command-line tool
+   agent37 ssh setup          # asks for the API key, and registers your SSH key
+   ssh node@ID.agent37.app    # ID is the instance's id, the first part of https://ID.agent37.app
+   ```
+
+   - **Log in as `node`**, as above, and not as `root`, which the setup makes the default.
+   - **In VS Code**, install the extension Remote - SSH, run **Remote-SSH: Connect to Host**, and enter `node@ID.agent37.app`.
+   - **Keep the API key to yourself.** The setup saves it in `~/.config/agent37/config.json`, and it controls every instance in your Agent 37 account, and the money in it.
+   - **Close the connection when you finish**, VS Code's window too. While it is open, the instance stays awake and bills.
 
 ## 2. Set up the course
 
@@ -76,7 +89,7 @@ If a hint isn't enough, `solutions/` has every exercise solved. If you know Rust
 
 ## Coming back
 
-Open the instance in the dashboard. It wakes in a few seconds. In its terminal, type `su - node` if `whoami` says `root`, and then:
+Open the instance in the dashboard, or connect with `ssh node@ID.agent37.app`. Either wakes it in a few seconds. In the dashboard's terminal, type `su - node` if `whoami` says `root`. Then:
 
 ```sh
 cd ~/rattlings
